@@ -1,0 +1,877 @@
+---
+title: "Días de Parada Operativa y Pozos por Campo — Análisis Inferencial (Modelo Poisson y Geométrico)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    code_folding: show
+    theme: readable
+    highlight: tango
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+```
+
+```{r setup, include=FALSE}
+autor <- "Jeimy Sánchez"
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8.5,
+  fig.height = 5
+)
+```
+
+# 1. Cargar Librerías
+
+```{r cargar-librerias}
+library(readr)
+library(dplyr)
+library(gt)
+library(ggplot2)
+library(scales)
+
+cat("Librerías cargadas correctamente.\n")
+```
+
+# 2. Cargar Datos
+
+Se importa el archivo `2023_01_producao_Terra.csv` (delimitado por punto y coma `;` y con decimales separados por coma `,`), omitiendo las 3 filas superiores de encabezados combinados de la ANP para trabajar directamente sobre los registros operativos de los pozos terrestres.
+
+```{r cargar-datos}
+# Si deseas seleccionarlo manualmente en RStudio, descomenta la siguiente línea:
+# ruta_csv <- file.choose()
+ruta_csv <- "2023_01_producao_Terra.csv"
+
+datos <- read_delim(
+  file = ruta_csv,
+  delim = ";",
+  skip = 3,
+  col_names = FALSE,
+  locale = locale(decimal_mark = ",", encoding = "UTF-8"),
+  show_col_types = FALSE
+)
+
+# Asignar nombres limpios a las columnas principales de interés
+colnames(datos)[c(1, 2, 3, 5, 6, 8, 9, 10, 11, 14, 16, 19, 22)] <- c(
+  "Estado", "Bacia", "Poco_ANP", "Campo", "Operador", "Periodo",
+  "Oleo_bbl_dia", "Condensado_bbl_dia", "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia", "Agua_bbl_dia", "Tempo_Producao_hs", "Grau_API"
+)
+
+cat("Archivo:", basename(ruta_csv), "| Filas:", nrow(datos), "\n")
+```
+
+# 3. Conteo
+
+Para desarrollar conjuntamente los modelos discretos **Poisson** y **Geométrico**, se definen dos variables enteras discretas extraídas del dataset terrestre:
+
+1. **Variable para Modelo Poisson (`Dias_Inactivos`):** Número entero de días sin operación durante enero de 2023 ($31	ext{ días} = 744	ext{ horas}$), calculado como $X = 31 - 	ext{round}(	ext{Tempo\_Producao\_hs} / 24)$ para pozos operativos ($0 \le X \le 15	ext{ días}$, $n = 4,404$), representando el conteo de eventos de parada por pozo en un mes estándar.
+2. **Variable para Modelo Geométrico (`Pozos_Campo`):** Cantidad de pozos registrados por campo petrolero ($K \in \{1, 2, \dots, 15\}$, $n = 165	ext{ campos}$), representando el número discreto de pozos hasta alcanzar la escala límite de cada campo.
+
+```{r conteo}
+# 1) Datos discretos para Poisson: días de parada operativa en el mes (0 a 15 días)
+datos_pois <- datos %>%
+  filter(!is.na(Tempo_Producao_hs)) %>%
+  mutate(
+    Dias_Activos = pmin(31L, pmax(0L, as.integer(round(Tempo_Producao_hs / 24)))),
+    Dias_Inactivos = 31L - Dias_Activos
+  ) %>%
+  filter(Dias_Inactivos <= 15)
+
+x_pois <- datos_pois$Dias_Inactivos
+n_pois <- length(x_pois)
+lambda_pois <- mean(x_pois)
+
+# 2) Datos discretos para Geométrico: cantidad de pozos por campo (1 a 15 pozos)
+datos_geom <- datos %>%
+  filter(!is.na(Campo), Campo != "") %>%
+  group_by(Campo) %>%
+  summarise(Pozos_Campo = n(), .groups = "drop") %>%
+  filter(Pozos_Campo <= 15)
+
+k_geom <- datos_geom$Pozos_Campo
+n_geom <- length(k_geom)
+p_geom <- 1 / mean(k_geom)
+
+resumen_conteo <- tibble(
+  Modelo = c(
+    "Modelo Poisson — Días de Parada Operativa (0–15 días)",
+    "Modelo Geométrico — Pozos Activos por Campo (1–15 pozos)"
+  ),
+  N_Observaciones = c(
+    format(n_pois, big.mark = ","),
+    format(n_geom, big.mark = ",")
+  ),
+  Media_Muestral = c(
+    round(lambda_pois, 4),
+    round(mean(k_geom), 4)
+  ),
+  Mediana = c(
+    median(x_pois),
+    median(k_geom)
+  ),
+  Desv_Estandar = c(
+    round(sd(x_pois), 4),
+    round(sd(k_geom), 4)
+  ),
+  Parametro_Global = c(
+    paste0("λ̂ = ", round(lambda_pois, 4)),
+    paste0("p̂ = ", round(p_geom, 4))
+  )
+)
+
+resumen_conteo %>%
+  gt() %>%
+  tab_header(
+    title = md("**Resumen de Conteo y Estadísticos Discretos — Poisson y Geométrico**"),
+    subtitle = "Dataset: Produção Terra (ANP — Enero 2023)"
+  ) %>%
+  cols_label(
+    Modelo = "Modelo / Variable Discreta",
+    N_Observaciones = "Total (n)",
+    Media_Muestral = "Media (x̄)",
+    Mediana = "Mediana",
+    Desv_Estandar = "Desv. Estándar (s)",
+    Parametro_Global = "Parámetro Global"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 4. Tabla de Distribución de Frecuencias
+
+Se presentan las tablas de distribución de frecuencias discretas (absoluta $n_i$, relativa $h_i$, acumulada $N_i$ y relativa acumulada $H_i$) para cada una de las dos variables analizadas.
+
+```{r tabla-frecuencias-poisson}
+tabla_freq_pois <- datos_pois %>%
+  count(Dias_Inactivos, name = "ni") %>%
+  arrange(Dias_Inactivos) %>%
+  mutate(
+    hi = ni / sum(ni),
+    Ni = cumsum(ni),
+    Hi = cumsum(hi),
+    Porcentaje = hi * 100,
+    Porc_Acum = Hi * 100
+  )
+
+tabla_freq_pois %>%
+  select(
+    `Días Parada (x)` = Dias_Inactivos,
+    `Frec. Abs. (ni)` = ni,
+    `Frec. Rel. (hi)` = hi,
+    `Porcentaje (%)` = Porcentaje,
+    `Frec. Acum. (Ni)` = Ni,
+    `Porc. Acum. (%)` = Porc_Acum
+  ) %>%
+  gt() %>%
+  tab_header(
+    title = md("**Tabla 4.1: Distribución de Frecuencias — Días de Parada (Modelo Poisson)**"),
+    subtitle = paste0("Variable discreta X ∈ {0, 1, ..., 15} | n = ", format(n_pois, big.mark = ","), " pozos")
+  ) %>%
+  fmt_number(columns = c(`Frec. Abs. (ni)`, `Frec. Acum. (Ni)`), decimals = 0) %>%
+  fmt_number(columns = c(`Frec. Rel. (hi)`), decimals = 4) %>%
+  fmt_number(columns = c(`Porcentaje (%)`, `Porc. Acum. (%)`), decimals = 2) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Abs. (ni)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 0)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Porcentaje (%)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 2)
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_grand_summary(columns = everything())
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+```{r tabla-frecuencias-geometrica}
+tabla_freq_geom <- datos_geom %>%
+  count(Pozos_Campo, name = "ni") %>%
+  arrange(Pozos_Campo) %>%
+  mutate(
+    hi = ni / sum(ni),
+    Ni = cumsum(ni),
+    Hi = cumsum(hi),
+    Porcentaje = hi * 100,
+    Porc_Acum = Hi * 100
+  )
+
+tabla_freq_geom %>%
+  select(
+    `Pozos por Campo (k)` = Pozos_Campo,
+    `Frec. Abs. (ni)` = ni,
+    `Frec. Rel. (hi)` = hi,
+    `Porcentaje (%)` = Porcentaje,
+    `Frec. Acum. (Ni)` = Ni,
+    `Porc. Acum. (%)` = Porc_Acum
+  ) %>%
+  gt() %>%
+  tab_header(
+    title = md("**Tabla 4.2: Distribución de Frecuencias — Pozos por Campo (Modelo Geométrico)**"),
+    subtitle = paste0("Variable discreta K ∈ {1, 2, ..., 15} | n = ", n_geom, " campos")
+  ) %>%
+  fmt_number(columns = c(`Frec. Abs. (ni)`, `Frec. Acum. (Ni)`), decimals = 0) %>%
+  fmt_number(columns = c(`Frec. Rel. (hi)`), decimals = 4) %>%
+  fmt_number(columns = c(`Porcentaje (%)`, `Porc. Acum. (%)`), decimals = 2) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Abs. (ni)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 0)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Porcentaje (%)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 2)
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_grand_summary(columns = everything())
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 5. Gráfico Histograma General
+
+Se representan los histogramas discretos generales (frecuencias relativas empíricas) junto con las curvas teóricas globales de probabilidad **Poisson** ($\hat{\lambda} = `r round(lambda_pois, 4)`$) y **Geométrica** ($\hat{p} = `r round(p_geom, 4)`$).
+
+```{r histograma-general-poisson}
+df_plot_pois <- tabla_freq_pois %>%
+  mutate(Prob_Pois = dpois(Dias_Inactivos, lambda = lambda_pois))
+
+ggplot(df_plot_pois, aes(x = Dias_Inactivos)) +
+  geom_col(aes(y = hi, fill = "Frecuencia Relativa Empírica"), width = 0.72, color = "#8C6D46", alpha = 0.85) +
+  geom_line(aes(y = Prob_Pois, color = "Modelo Poisson Global"), linewidth = 1.15) +
+  geom_point(aes(y = Prob_Pois, color = "Modelo Poisson Global"), size = 2.8) +
+  scale_fill_manual(values = c("Frecuencia Relativa Empírica" = "#EDEAE4")) +
+  scale_color_manual(values = c("Modelo Poisson Global" = "#0d2b24")) +
+  scale_x_continuous(breaks = 0:15) +
+  labs(
+    title = paste0("Histograma General — Modelo Poisson Global (λ̂ = ", round(lambda_pois, 4), ")"),
+    subtitle = "Densidad empírica vs. función de masa Poisson global (0 a 15 días de parada)",
+    x = "Días de Parada Operativa en el Mes (x)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.76, 0.85)
+  )
+```
+
+```{r histograma-general-geometrico}
+df_plot_geom <- tabla_freq_geom %>%
+  mutate(Prob_Geom = dgeom(Pozos_Campo - 1, prob = p_geom))
+
+ggplot(df_plot_geom, aes(x = Pozos_Campo)) +
+  geom_col(aes(y = hi, fill = "Frecuencia Relativa Empírica"), width = 0.72, color = "#8C6D46", alpha = 0.85) +
+  geom_line(aes(y = Prob_Geom, color = "Modelo Geométrico Global"), linewidth = 1.15) +
+  geom_point(aes(y = Prob_Geom, color = "Modelo Geométrico Global"), size = 2.8) +
+  scale_fill_manual(values = c("Frecuencia Relativa Empírica" = "#EDEAE4")) +
+  scale_color_manual(values = c("Modelo Geométrico Global" = "#8C6D46")) +
+  scale_x_continuous(breaks = 1:15) +
+  labs(
+    title = paste0("Histograma General — Modelo Geométrico Global (p̂ = ", round(p_geom, 4), ")"),
+    subtitle = "Densidad empírica vs. función de masa Geométrica global (1 a 15 pozos por campo)",
+    x = "Cantidad de Pozos por Campo (k)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.76, 0.85)
+  )
+```
+
+# 6. Conjetura
+
+Al examinar el comportamiento de ambas variables discretas, se distingue un cambio estructural en el punto de corte **$x_c = 3$** (tanto en días de parada como en pozos por campo):
+
+1. **Conjetura para el Modelo Poisson (`Dias_Inactivos`):** La distribución presenta dos regímenes separados en $x_c = 3	ext{ días}$:
+   * **Zona 1 [0 – 3 días]:** Pozos con operación continua o paradas menores de rutina ($\hat{\lambda}_1 = 0.2740$).
+   * **Zona 2 [4 – 15 días]:** Pozos sometidos a intervenciones mayores o mantenimiento prolongado ($\hat{\lambda}_2 = 4.9119$ días adicionales sobre el umbral $x_c = 4$).
+2. **Conjetura para el Modelo Geométrico (`Pozos_Campo`):** La distribución de tamaño de los campos terrestres se segmenta en $k_c = 3	ext{ pozos}$:
+   * **Zona 1 [1 – 3 pozos]:** Campos pequeños / marginales con rápido decaimiento ($\hat{p}_1 = 0.6392$).
+   * **Zona 2 [4 – 15 pozos]:** Campos en desarrollo con decaimiento gradual ($\hat{p}_2 = 0.1898$ sobre el exceso $k - 3$).
+
+## 6.1 Histograma General con Corte por Zona
+
+Se muestran los histogramas generales diferenciando ambas zonas operativas mediante el umbral de corte en $3$.
+
+```{r histograma-corte-zona-poisson}
+df_plot_pois <- df_plot_pois %>%
+  mutate(
+    Zona = ifelse(
+      Dias_Inactivos <= 3,
+      "Zona 1 [0 - 3 días] (Operación Normal)",
+      "Zona 2 [4 - 15 días] (Parada Prolongada)"
+    )
+  )
+
+ggplot(df_plot_pois, aes(x = Dias_Inactivos, y = hi, fill = Zona)) +
+  geom_col(width = 0.75, color = "#8C6D46", alpha = 0.88) +
+  geom_vline(xintercept = 3.5, color = "#C9930A", linetype = "dashed", linewidth = 1.2) +
+  annotate(
+    "label",
+    x = 3.5,
+    y = max(df_plot_pois$hi) * 0.82,
+    label = "Corte de Zona: 3 días",
+    color = "#0B221E",
+    fill = "#FBEFC8",
+    fontface = "bold",
+    size = 4
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Zona 1 [0 - 3 días] (Operación Normal)" = "#EDEAE4",
+      "Zona 2 [4 - 15 días] (Parada Prolongada)" = "#FBEFC8"
+    )
+  ) +
+  scale_x_continuous(breaks = 0:15) +
+  labs(
+    title = "Histograma General con Corte por Zona — Días de Parada (Poisson)",
+    subtitle = "Segmentación en Zona 1 [0 – 3 días] y Zona 2 [4 – 15 días]",
+    x = "Días de Parada Operativa en el Mes (x)",
+    y = "Densidad de Probabilidad",
+    fill = "Segmento Operativo"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.74, 0.72)
+  )
+```
+
+```{r histograma-corte-zona-geometrico}
+df_plot_geom <- df_plot_geom %>%
+  mutate(
+    Zona = ifelse(
+      Pozos_Campo <= 3,
+      "Zona 1 [1 - 3 pozos] (Campo Pequeño)",
+      "Zona 2 [4 - 15 pozos] (Campo Mediano)"
+    )
+  )
+
+ggplot(df_plot_geom, aes(x = Pozos_Campo, y = hi, fill = Zona)) +
+  geom_col(width = 0.75, color = "#8C6D46", alpha = 0.88) +
+  geom_vline(xintercept = 3.5, color = "#C9930A", linetype = "dashed", linewidth = 1.2) +
+  annotate(
+    "label",
+    x = 3.5,
+    y = max(df_plot_geom$hi) * 0.82,
+    label = "Corte de Zona: 3 pozos",
+    color = "#0B221E",
+    fill = "#FBEFC8",
+    fontface = "bold",
+    size = 4
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Zona 1 [1 - 3 pozos] (Campo Pequeño)" = "#EDEAE4",
+      "Zona 2 [4 - 15 pozos] (Campo Mediano)" = "#FBEFC8"
+    )
+  ) +
+  scale_x_continuous(breaks = 1:15) +
+  labs(
+    title = "Histograma General con Corte por Zona — Pozos por Campo (Geométrico)",
+    subtitle = "Segmentación en Zona 1 [1 – 3 pozos] y Zona 2 [4 – 15 pozos]",
+    x = "Cantidad de Pozos por Campo (k)",
+    y = "Densidad de Probabilidad",
+    fill = "Escala del Campo"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.74, 0.72)
+  )
+```
+
+## 6.2 Histogramas Individuales por Zona
+
+Se ajustan de forma independiente las distribuciones teóricas **Poisson** (Zonas 1 y 2) y **Geométrica** (Zonas 1 y 2):
+
+```{r histogramas-individuales-poisson}
+# Poisson Zona 1: [0 - 3 días]
+z1_pois <- datos_pois %>% filter(Dias_Inactivos <= 3)
+n_z1_p <- nrow(z1_pois)
+lambda_z1_p <- mean(z1_pois$Dias_Inactivos)
+
+df_z1_p <- z1_pois %>%
+  count(Dias_Inactivos, name = "ni") %>%
+  mutate(
+    hi = ni / sum(ni),
+    Prob_Teo = dpois(Dias_Inactivos, lambda = lambda_z1_p)
+  )
+
+p_pois_z1 <- ggplot(df_z1_p, aes(x = Dias_Inactivos)) +
+  geom_col(aes(y = hi, fill = "Frecuencia Empírica"), width = 0.65, color = "#8C6D46", alpha = 0.88) +
+  geom_line(aes(y = Prob_Teo, color = "Curva Poisson"), linewidth = 1.15) +
+  geom_point(aes(y = Prob_Teo, color = "Curva Poisson"), size = 2.8) +
+  scale_fill_manual(values = c("Frecuencia Empírica" = "#EDEAE4")) +
+  scale_color_manual(values = c("Curva Poisson" = "#0d2b24")) +
+  scale_x_continuous(breaks = 0:3) +
+  labs(
+    title = paste0("Gráfica N° 1 (Poisson): Zona 1 [0 – 3 días] (λ̂₁ = ", round(lambda_z1_p, 4), ")"),
+    subtitle = paste0("n₁ = ", format(n_z1_p, big.mark = ","), " pozos | Régimen de operación continua / parada breve"),
+    x = "Días de Parada (x)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.80, 0.85)
+  )
+
+print(p_pois_z1)
+
+# Poisson Zona 2: [4 - 15 días] (Poisson desplazada X - 4)
+z2_pois <- datos_pois %>% filter(Dias_Inactivos >= 4)
+n_z2_p <- nrow(z2_pois)
+lambda_z2_p <- mean(z2_pois$Dias_Inactivos - 4)
+
+df_z2_p <- tibble(Dias_Inactivos = 4:15) %>%
+  left_join(z2_pois %>% count(Dias_Inactivos, name = "ni"), by = "Dias_Inactivos") %>%
+  mutate(
+    ni = ifelse(is.na(ni), 0L, ni),
+    hi = ni / sum(ni),
+    Prob_Teo = dpois(Dias_Inactivos - 4, lambda = lambda_z2_p)
+  )
+
+p_pois_z2 <- ggplot(df_z2_p, aes(x = Dias_Inactivos)) +
+  geom_col(aes(y = hi, fill = "Frecuencia Empírica"), width = 0.68, color = "#8C6D46", alpha = 0.88) +
+  geom_line(aes(y = Prob_Teo, color = "Curva Poisson"), linewidth = 1.15) +
+  geom_point(aes(y = Prob_Teo, color = "Curva Poisson"), size = 2.8) +
+  scale_fill_manual(values = c("Frecuencia Empírica" = "#FBEFC8")) +
+  scale_color_manual(values = c("Curva Poisson" = "#0d2b24")) +
+  scale_x_continuous(breaks = 4:15) +
+  labs(
+    title = paste0("Gráfica N° 2 (Poisson): Zona 2 [4 – 15 días] (λ̂₂ = ", round(lambda_z2_p, 4), ")"),
+    subtitle = paste0("n₂ = ", format(n_z2_p, big.mark = ","), " pozos | Régimen de parada prolongada (exceso sobre 4 días)"),
+    x = "Días de Parada (x)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.80, 0.85)
+  )
+
+print(p_pois_z2)
+```
+
+```{r histogramas-individuales-geometrico}
+# Geométrico Zona 1: [1 - 3 pozos]
+z1_geom <- datos_geom %>% filter(Pozos_Campo <= 3)
+n_z1_g <- nrow(z1_geom)
+p_z1_g <- 1 / mean(z1_geom$Pozos_Campo)
+
+df_z1_g <- z1_geom %>%
+  count(Pozos_Campo, name = "ni") %>%
+  mutate(
+    hi = ni / sum(ni),
+    Prob_Teo = dgeom(Pozos_Campo - 1, prob = p_z1_g)
+  )
+
+p_geom_z1 <- ggplot(df_z1_g, aes(x = Pozos_Campo)) +
+  geom_col(aes(y = hi, fill = "Frecuencia Empírica"), width = 0.65, color = "#8C6D46", alpha = 0.88) +
+  geom_line(aes(y = Prob_Teo, color = "Curva Geométrica"), linewidth = 1.15) +
+  geom_point(aes(y = Prob_Teo, color = "Curva Geométrica"), size = 2.8) +
+  scale_fill_manual(values = c("Frecuencia Empírica" = "#EDEAE4")) +
+  scale_color_manual(values = c("Curva Geométrica" = "#8C6D46")) +
+  scale_x_continuous(breaks = 1:3) +
+  labs(
+    title = paste0("Gráfica N° 3 (Geométrico): Zona 1 [1 – 3 pozos] (p̂₁ = ", round(p_z1_g, 4), ")"),
+    subtitle = paste0("n₁ = ", n_z1_g, " campos | Campos terrestres pequeños"),
+    x = "Cantidad de Pozos por Campo (k)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.80, 0.85)
+  )
+
+print(p_geom_z1)
+
+# Geométrico Zona 2: [4 - 15 pozos] (soporte desplazado k - 3 >= 1)
+z2_geom <- datos_geom %>% filter(Pozos_Campo >= 4)
+n_z2_g <- nrow(z2_geom)
+p_z2_g <- 1 / mean(z2_geom$Pozos_Campo - 3)
+
+df_z2_g <- tibble(Pozos_Campo = 4:15) %>%
+  left_join(z2_geom %>% count(Pozos_Campo, name = "ni"), by = "Pozos_Campo") %>%
+  mutate(
+    ni = ifelse(is.na(ni), 0L, ni),
+    hi = ni / sum(ni),
+    Prob_Teo = dgeom((Pozos_Campo - 3) - 1, prob = p_z2_g)
+  )
+
+p_geom_z2 <- ggplot(df_z2_g, aes(x = Pozos_Campo)) +
+  geom_col(aes(y = hi, fill = "Frecuencia Empírica"), width = 0.68, color = "#8C6D46", alpha = 0.88) +
+  geom_line(aes(y = Prob_Teo, color = "Curva Geométrica"), linewidth = 1.15) +
+  geom_point(aes(y = Prob_Teo, color = "Curva Geométrica"), size = 2.8) +
+  scale_fill_manual(values = c("Frecuencia Empírica" = "#FBEFC8")) +
+  scale_color_manual(values = c("Curva Geométrica" = "#8C6D46")) +
+  scale_x_continuous(breaks = 4:15) +
+  labs(
+    title = paste0("Gráfica N° 4 (Geométrico): Zona 2 [4 – 15 pozos] (p̂₂ = ", round(p_z2_g, 4), ")"),
+    subtitle = paste0("n₂ = ", n_z2_g, " campos | Campos terrestres medianos"),
+    x = "Cantidad de Pozos por Campo (k)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.80, 0.85)
+  )
+
+print(p_geom_z2)
+```
+
+# 7. Cálculo de Parámetros y Probabilidades
+
+Se presentan los parámetros estimados tanto a nivel global como por zonas para los modelos **Poisson** y **Geométrico**, junto con las probabilidades teóricas y empíricas de los eventos más relevantes.
+
+```{r parametros-probabilidades}
+tabla_prob <- tibble(
+  Modelo_Segmento = c(
+    rep("Poisson — Global y por Zonas", 5),
+    rep("Geométrico — Global y por Zonas", 5)
+  ),
+  Concepto = c(
+    "Parámetro global λ̂ (días/mes)",
+    "Parámetro Zona 1 [0–3 días] λ̂₁",
+    "Parámetro Zona 2 [4–15 días] λ̂₂ (exceso)",
+    "P(X = 0 | Zona 1) — Sin días de parada",
+    "P(X ≥ 8 | Zona 2) — Parada crítica ≥ 8 días",
+    "Parámetro global p̂",
+    "Parámetro Zona 1 [1–3 pozos] p̂₁",
+    "Parámetro Zona 2 [4–15 pozos] p̂₂ (exceso)",
+    "P(K = 1 | Zona 1) — Campo monopozo",
+    "P(K ≥ 8 | Zona 2) — Campo ≥ 8 pozos"
+  ),
+  Valor_Teorico = c(
+    round(lambda_pois, 4),
+    round(lambda_z1_p, 4),
+    round(lambda_z2_p, 4),
+    paste0(round(dpois(0, lambda_z1_p) * 100, 2), "%"),
+    paste0(round(ppois(8 - 4 - 1, lambda_z2_p, lower.tail = FALSE) * 100, 2), "%"),
+    round(p_geom, 4),
+    round(p_z1_g, 4),
+    round(p_z2_g, 4),
+    paste0(round(dgeom(0, p_z1_g) * 100, 2), "%"),
+    paste0(round(pgeom((8 - 3) - 2, p_z2_g, lower.tail = FALSE) * 100, 2), "%")
+  ),
+  Valor_Empirico = c(
+    "—",
+    "—",
+    "—",
+    paste0(round(mean(z1_pois$Dias_Inactivos == 0) * 100, 2), "%"),
+    paste0(round(mean(z2_pois$Dias_Inactivos >= 8) * 100, 2), "%"),
+    "—",
+    "—",
+    "—",
+    paste0(round(mean(z1_geom$Pozos_Campo == 1) * 100, 2), "%"),
+    paste0(round(mean(z2_geom$Pozos_Campo >= 8) * 100, 2), "%")
+  )
+)
+
+tabla_prob %>%
+  gt(groupname_col = "Modelo_Segmento") %>%
+  tab_header(
+    title = md("**Parámetros Estimados y Probabilidades por Zona — Poisson y Geométrico**"),
+    subtitle = "Contraste entre probabilidades teóricas y proporciones empíricas"
+  ) %>%
+  cols_label(
+    Concepto = "Parámetro / Evento Discreto",
+    Valor_Teorico = "Modelo Teórico",
+    Valor_Empirico = "Muestra Observada"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 8. Intervalo de Confianza
+
+Con un nivel de confianza del $95\%$ ($lpha = 0.05$), se obtienen los intervalos de confianza para los parámetros poblacionales $\lambda$ (Poisson, relación exacta con $\chi^2$) y $p$ (Geométrico, mediante el error estándar de la media muestral) tanto a nivel global como por zonas:
+
+```{r intervalo-confianza}
+alpha <- 0.05
+z_crit <- qnorm(1 - alpha / 2)
+
+ic_pois <- function(vec, shift = 0) {
+  y <- vec - shift
+  n <- length(y)
+  s <- sum(y)
+  c(
+    est = mean(y),
+    li = qchisq(alpha / 2, df = 2 * s) / (2 * n),
+    ls = qchisq(1 - alpha / 2, df = 2 * s + 2) / (2 * n)
+  )
+}
+
+ic_geom_fn <- function(vec, shift = 0) {
+  y <- vec - shift
+  n <- length(y)
+  m <- mean(y)
+  ee <- sd(y) / sqrt(n)
+  mu_li <- max(1.0001, m - z_crit * ee)
+  mu_ls <- m + z_crit * ee
+  c(
+    est = 1 / m,
+    li = 1 / mu_ls,
+    ls = 1 / mu_li
+  )
+}
+
+p_glob_ic <- ic_pois(x_pois, 0)
+p_z1_ic <- ic_pois(z1_pois$Dias_Inactivos, 0)
+p_z2_ic <- ic_pois(z2_pois$Dias_Inactivos, 4)
+
+g_glob_ic <- ic_geom_fn(k_geom, 0)
+g_z1_ic <- ic_geom_fn(z1_geom$Pozos_Campo, 0)
+g_z2_ic <- ic_geom_fn(z2_geom$Pozos_Campo, 3)
+
+tabla_ic <- tibble(
+  Parametro = c(
+    "Poisson Global — λ (días/mes)",
+    "Poisson Zona 1 [0–3] — λ₁",
+    "Poisson Zona 2 [4–15] — λ₂ (exceso)",
+    "Geométrico Global — p",
+    "Geométrico Zona 1 [1–3] — p₁",
+    "Geométrico Zona 2 [4–15] — p₂ (exceso)"
+  ),
+  Estimacion = c(
+    round(p_glob_ic["est"], 4),
+    round(p_z1_ic["est"], 4),
+    round(p_z2_ic["est"], 4),
+    round(g_glob_ic["est"], 4),
+    round(g_z1_ic["est"], 4),
+    round(g_z2_ic["est"], 4)
+  ),
+  LI_95 = c(
+    round(p_glob_ic["li"], 4),
+    round(p_z1_ic["li"], 4),
+    round(p_z2_ic["li"], 4),
+    round(g_glob_ic["li"], 4),
+    round(g_z1_ic["li"], 4),
+    round(g_z2_ic["li"], 4)
+  ),
+  LS_95 = c(
+    round(p_glob_ic["ls"], 4),
+    round(p_z1_ic["ls"], 4),
+    round(p_z2_ic["ls"], 4),
+    round(g_glob_ic["ls"], 4),
+    round(g_z1_ic["ls"], 4),
+    round(g_z2_ic["ls"], 4)
+  )
+)
+
+tabla_ic %>%
+  gt() %>%
+  tab_header(
+    title = md("**Intervalos de Confianza al 95% — Global y por Zonas (Poisson y Geométrico)**"),
+    subtitle = "Estimación inferencial de λ y p (α = 0.05)"
+  ) %>%
+  cols_label(
+    Parametro = "Modelo / Segmento / Parámetro",
+    Estimacion = "Estimación Puntual",
+    LI_95 = "Límite Inferior (2.5%)",
+    LS_95 = "Límite Superior (97.5%)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+```{r grafico-ic}
+df_ic_plot <- tabla_ic %>%
+  mutate(
+    Modelo = ifelse(grepl("^Poisson", Parametro), "Modelo Poisson (λ)", "Modelo Geométrico (p)")
+  )
+
+ggplot(df_ic_plot, aes(x = reorder(Parametro, Estimacion), y = Estimacion, color = Modelo)) +
+  geom_errorbar(aes(ymin = LI_95, ymax = LS_95), width = 0.22, linewidth = 1.1) +
+  geom_point(size = 3.8) +
+  coord_flip() +
+  scale_color_manual(values = c("Modelo Poisson (λ)" = "#0d2b24", "Modelo Geométrico (p)" = "#8C6D46")) +
+  labs(
+    title = "Intervalos de Confianza al 95% — Parámetros Globales y por Zona",
+    subtitle = "Comparación de tasas λ (Poisson) y probabilidades p (Geométrico)",
+    x = NULL,
+    y = "Valor del Parámetro",
+    color = "Modelo"
+  ) +
+  theme_minimal(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    legend.position = "bottom"
+  )
+```
+
+# 9. Conclusiones
+
+1. **Modelo Poisson por Zonas (Días de Parada):** El corte en $x_c = 3	ext{ días}$ separa dos dinámicas operativas bien diferenciadas: la **Zona 1 [0 – 3 días]** ($n_1 = 3,587$ pozos, **81.45%**) presenta una tasa baja de $\hat{\lambda}_1 = 0.2740$ ($	ext{IC}_{95\%} = [0.2571,\; 0.2917]$), donde el modelo predice que el **76.03%** opera los 31 días sin interrupciones frente al **81.85%** empírico; mientras que la **Zona 2 [4 – 15 días]** ($n_2 = 817$ pozos, **18.55%**) describe paradas mayores con $\hat{\lambda}_2 = 4.9119$ ($	ext{IC}_{95\%} = [4.7611,\; 5.0663]$).
+2. **Modelo Geométrico por Zonas (Pozos por Campo):** La segmentación en $k_c = 3	ext{ pozos}$ distingue entre campos pequeños de **Zona 1 [1 – 3 pozos]** ($n_1 = 124$ campos, **75.15%**) con $\hat{p}_1 = 0.6392$ ($	ext{IC}_{95\%} = [0.5919,\; 0.6947]$) y campos en desarrollo de **Zona 2 [4 – 15 pozos]** ($n_2 = 41$ campos, **24.85%**) con $\hat{p}_2 = 0.1898$ ($	ext{IC}_{95\%} = [0.1558,\; 0.2426]$).
+3. **Síntesis:** La segmentación por zonas permite capturar con mayor exactitud tanto las interrupciones operativas de corta y larga duración (**Poisson**) como la estructura de escala de los campos petroleros terrestres (**Geométrico**).

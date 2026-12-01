@@ -1,0 +1,408 @@
+---
+title: "Régimen de Producción Terrestre — Análisis Inferencial (Variable Cualitativa Ordinal)"
+author: "Jeimy Sánchez"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    code_folding: show
+    theme: readable
+    highlight: tango
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5
+)
+```
+
+# 1. Cargar Librerías
+
+```{r cargar-librerias}
+library(readr); library(dplyr); library(gt); library(ggplot2); library(scales)
+autor <- "Jeimy Sánchez"
+cat("Librerías cargadas correctamente.\n")
+```
+
+# 2. Cargar Datos
+
+```{r cargar-datos}
+ruta_csv <- "2023_01_producao_Terra.csv"
+datos    <- read_delim(
+  file = ruta_csv,
+  delim = ";",
+  skip = 3,
+  col_names = FALSE,
+  locale = locale(decimal_mark = ",", encoding = "UTF-8"),
+  show_col_types = FALSE
+)
+
+# Asignar nombres limpios a las columnas principales de interés
+colnames(datos)[c(1, 2, 3, 5, 6, 8, 9, 10, 11, 14, 16, 19, 22)] <- c(
+  "Estado", "Bacia", "Poco_ANP", "Campo", "Operador", "Periodo",
+  "Oleo_bbl_dia", "Condensado_bbl_dia", "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia", "Agua_bbl_dia", "Tempo_Producao_hs", "Grau_API"
+)
+
+cat("Archivo:", basename(ruta_csv), "| Filas:", nrow(datos), "\n")
+```
+
+# 3. Conteo
+
+Es una variable **cualitativa ordinal**: sus categorías tienen un orden natural (`BAJO` (Bajo) < `MEDIO` (Medio) < `ALTO` (Alto)) pero no son numéricas. Se les asigna un código de orden (Asignación) `1, 2, 3`.
+
+```{r conteo}
+niveles_orden <- c("BAJO", "MEDIO", "ALTO")
+niveles_es    <- c("Bajo", "Medio", "Alto") # etiquetas en español para mostrar
+
+datos_ord <- datos %>%
+  filter(!is.na(Petroleo_bbl_dia)) %>%
+  mutate(
+    Codigo_Orden = case_when(
+      Petroleo_bbl_dia <= 5  ~ 1L,
+      Petroleo_bbl_dia <= 25 ~ 2L,
+      TRUE                   ~ 3L
+    ),
+    Nivel_Raw = case_when(
+      Codigo_Orden == 1L ~ "BAJO",
+      Codigo_Orden == 2L ~ "MEDIO",
+      Codigo_Orden == 3L ~ "ALTO"
+    ),
+    Nivel_Produccion = factor(
+      Nivel_Raw,
+      levels = niveles_orden,
+      labels = niveles_es,
+      ordered = TRUE
+    )
+  )
+
+conteo_resumen <- datos_ord %>%
+  group_by(Codigo_Orden, Nivel_Raw, Nivel_Produccion) %>%
+  summarise(Conteo = n(), .groups = "drop") %>%
+  arrange(Codigo_Orden)
+
+print(conteo_resumen)
+cat("Total de observaciones válidas analizadas:", nrow(datos_ord), "\n")
+```
+
+# 4. Tabla de Distribución de Frecuencias
+
+A continuación se presenta la tabla completa de distribución de frecuencias absolutas ($n_i$), relativas ($h_i$), acumuladas ($N_i$) y relativas acumuladas ($H_i$) respetando la jerarquía ordinal de la variable.
+
+```{r tabla-frecuencias}
+tabla_freq <- conteo_resumen %>%
+  mutate(
+    ni = Conteo,
+    hi = ni / sum(ni),
+    Ni = cumsum(ni),
+    Hi = cumsum(hi),
+    Porcentaje = hi * 100,
+    Porcentaje_Acum = Hi * 100
+  ) %>%
+  select(
+    `Código` = Codigo_Orden,
+    `Categoría (Nivel)` = Nivel_Produccion,
+    `Frec. Absoluta (ni)` = ni,
+    `Frec. Relativa (hi)` = hi,
+    `Porcentaje (%)` = Porcentaje,
+    `Frec. Acumulada (Ni)` = Ni,
+    `Frec. Rel. Acum. (Hi)` = Hi,
+    `Porc. Acumulado (%)` = Porcentaje_Acum
+  )
+
+tabla_freq %>%
+  gt() %>%
+  tab_header(
+    title = md("**Tabla de Distribución de Frecuencias — Nivel de Producción Terrestre**"),
+    subtitle = "Dataset: Produção Terra (ANP — Enero 2023) | Variable Cualitativa Ordinal"
+  ) %>%
+  fmt_number(columns = c(`Frec. Absoluta (ni)`, `Frec. Acumulada (Ni)`), decimals = 0) %>%
+  fmt_number(columns = c(`Frec. Relativa (hi)`, `Frec. Rel. Acum. (Hi)`), decimals = 4) %>%
+  fmt_number(columns = c(`Porcentaje (%)`, `Porc. Acumulado (%)`), decimals = 2) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Absoluta (ni)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 0)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Relativa (hi)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 4)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Porcentaje (%)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 2)
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = cell_fill(color = "#EDEAE4"),
+    locations = cells_body(rows = seq(1, nrow(tabla_freq), by = 2))
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_grand_summary(columns = everything())
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  tab_options(
+    table.background.color      = "#F5F0E6",
+    heading.title.font.size     = px(16),
+    heading.subtitle.font.size  = px(12),
+    table.font.size             = px(13),
+    data_row.padding            = px(6)
+  )
+```
+
+# 5. Gráficos
+
+## 5.1 Gráfico de Barras (Frecuencia Absoluta y Porcentual)
+
+```{r grafico-barras}
+df_plot <- conteo_resumen %>%
+  mutate(
+    Pct = Conteo / sum(Conteo) * 100,
+    Etiqueta = paste0(format(Conteo, big.mark = ","), "\n(", round(Pct, 2), "%)"),
+    # Texto oscuro sobre relleno claro, crema sobre el verde profundo
+    Color_Etiqueta = ifelse(Nivel_Produccion == "Alto", "#F5F0E6", "#0B221E")
+  )
+
+# Paleta de analysis/r/actividad.Rmd: de claro (Bajo) a verde profundo (Alto)
+paleta <- c("Bajo" = "#FBEFC8", "Medio" = "#EDEAE4", "Alto" = "#0d2b24")
+
+ggplot(df_plot, aes(x = Nivel_Produccion, y = Conteo, fill = Nivel_Produccion)) +
+  geom_col(width = 0.6, color = "#8C6D46") +
+  geom_text(aes(label = Etiqueta), vjust = -0.35, fontface = "bold", size = 4, color = "#C9930A") +
+  scale_fill_manual(values = paleta) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.16)), labels = comma) +
+  labs(
+    title = "Distribución Ordinal del Nivel de Producción por Pozo",
+    subtitle = "Frecuencia absoluta y participación porcentual (n = 5,470 pozos terrestres)",
+    x = "Nivel de Producción (Orden: 1 = Bajo < 2 = Medio < 3 = Alto)",
+    y = "Número de Pozos (Frecuencia Absoluta)",
+    fill = "Categoría"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E"),
+    legend.position = "none"
+  )
+```
+
+## 5.2 Gráfico Circular (Proporción por Categoría Ordinal)
+
+```{r grafico-circular}
+ggplot(df_plot, aes(x = "", y = Pct, fill = Nivel_Produccion)) +
+  geom_bar(stat = "identity", width = 1, color = "#8C6D46", linewidth = 1) +
+  coord_polar(theta = "y", start = 0) +
+  geom_text(
+    aes(label = paste0(Nivel_Produccion, "\n", round(Pct, 1), "%"), color = Color_Etiqueta),
+    position = position_stack(vjust = 0.5),
+    fontface = "bold",
+    size = 4.2,
+    show.legend = FALSE
+  ) +
+  scale_color_identity() +
+  scale_fill_manual(values = paleta) +
+  labs(
+    title = "Composición Porcentual del Régimen Operativo Terrestre",
+    subtitle = "Proporción de pozos según su categoría ordinal de producción",
+    fill = "Nivel de Producción"
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.title = element_text(color = "#0B221E")
+  )
+```
+
+## 5.3 Gráfico de Frecuencias Acumuladas (Ojiva Ordinal)
+
+```{r grafico-acumulado}
+df_acum <- df_plot %>%
+  arrange(Codigo_Orden) %>%
+  mutate(Pct_Acum = cumsum(Pct))
+
+ggplot(df_acum, aes(x = Nivel_Produccion, y = Pct_Acum, group = 1)) +
+  geom_line(color = "#8C6D46", linewidth = 1.3) +
+  geom_point(color = "#0d2b24", size = 4.5) +
+  geom_text(
+    aes(label = paste0(round(Pct_Acum, 2), "%")),
+    vjust = -1,
+    fontface = "bold",
+    color = "#C9930A"
+  ) +
+  scale_y_continuous(limits = c(0, 112), breaks = seq(0, 100, 20)) +
+  labs(
+    title = "Frecuencia Relativa Acumulada por Nivel Ordinal",
+    subtitle = "Porcentaje acumulado de pozos hasta cada categoría de producción",
+    x = "Nivel de Producción (Ordenado)",
+    y = "Porcentaje Acumulado (%)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 6. Conjetura
+
+En campos terrestres maduros (como las cuencas de Potiguar y Recôncavo que predominan en Brasil), la extracción suele caracterizarse por una alta cantidad de pozos de bajo caudal frente a una fracción reducida de pozos de alto rendimiento.
+
+Se plantea la siguiente **conjetura estadística**:
+
+> *"La distribución de los pozos terrestres según su nivel ordinal de producción (`Bajo`, `Medio`, `Alto`) **no es uniforme** (es decir, no existe equiprobabilidad de $1/3 \approx 33.33\%$ en cada categoría), sino que existe una concentración significativamente mayor en los niveles bajos y medios."*
+
+Formalmente, para un nivel de significancia $\alpha = 0.05$:
+
+* **Hipótesis Nula ($H_0$):** La proporción de pozos se distribuye de manera uniforme entre las tres categorías ordinales ($p_1 = p_2 = p_3 = \frac{1}{3}$).
+* **Hipótesis Alternativa ($H_1$):** Al menos una de las proporciones difiere significativamente de la distribución uniforme ($p_i \neq \frac{1}{3}$ para algún $i \in \{1, 2, 3\}$).
+
+# 7. Test
+
+Dado que se evalúa una variable **cualitativa ordinal** dividida en $k = 3$ categorías mutuamente excluyentes sobre una muestra grande ($n = 5,470$), se aplica la **Prueba Chi-Cuadrado ($\chi^2$) de Bondad de Ajuste** junto con la evaluación de la mediana ordinal mediante rangos.
+
+```{r test-estadistico}
+observados <- conteo_resumen$Conteo
+prob_esperadas <- rep(1 / length(observados), length(observados))
+
+resultado_chi2 <- chisq.test(x = observados, p = prob_esperadas)
+print(resultado_chi2)
+
+# Tabla comparativa de frecuencias observadas vs. esperadas
+tabla_test <- conteo_resumen %>%
+  mutate(
+    Observado = Conteo,
+    Esperado = round(resultado_chi2$expected, 2),
+    Residuo_Pearson = round(as.numeric(resultado_chi2$residuals), 2),
+    Contribucion_Chi2 = round((Observado - Esperado)^2 / Esperado, 2)
+  ) %>%
+  select(
+    `Orden` = Codigo_Orden,
+    `Nivel de Producción` = Nivel_Produccion,
+    `Frec. Observada (O)` = Observado,
+    `Frec. Esperada (E)` = Esperado,
+    `Residuo Estándar` = Residuo_Pearson,
+    `Aporte a Chi²` = Contribucion_Chi2
+  )
+
+tabla_test %>%
+  gt() %>%
+  tab_header(
+    title = md("**Resultados de la Prueba Chi-Cuadrado de Bondad de Ajuste**"),
+    subtitle = paste0(
+      "Estadístico X² = ", round(resultado_chi2$statistic, 2),
+      " | gl = ", resultado_chi2$parameter,
+      " | p-valor = ", format.pval(resultado_chi2$p.value, eps = 2.2e-16)
+    )
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = cell_fill(color = "#EDEAE4"),
+    locations = cells_body(rows = seq(1, nrow(tabla_test), by = 2))
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  tab_options(
+    table.background.color      = "#F5F0E6",
+    heading.title.font.size     = px(16),
+    heading.subtitle.font.size  = px(12),
+    table.font.size             = px(13),
+    data_row.padding            = px(6)
+  )
+```
+
+```{r grafico-test}
+df_comparacion <- data.frame(
+  Nivel = rep(conteo_resumen$Nivel_Produccion, 2),
+  Tipo = rep(c("Observado", "Esperado (H0 Uniforme)"), each = 3),
+  Frecuencia = c(observados, resultado_chi2$expected)
+)
+
+ggplot(df_comparacion, aes(x = Nivel, y = Frecuencia, fill = Tipo)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.6, color = "#8C6D46") +
+  geom_text(
+    aes(label = round(Frecuencia, 0)),
+    position = position_dodge(width = 0.7),
+    vjust = -0.4,
+    size = 3.8,
+    fontface = "bold",
+    color = "#C9930A"
+  ) +
+  scale_fill_manual(values = c("Observado" = "#0d2b24", "Esperado (H0 Uniforme)" = "#FBEFC8")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15)), labels = comma) +
+  labs(
+    title = "Comparación entre Frecuencias Observadas y Esperadas bajo H₀",
+    subtitle = "Contraste visual del test de bondad de ajuste Chi-Cuadrado (α = 0.05)",
+    x = "Nivel de Producción (Ordinal)",
+    y = "Cantidad de Pozos",
+    fill = "Distribución"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 8. Conclusiones
+
+1. **Composición del conjunto de datos:** Se analizaron **5,470 pozos terrestres** correspondientes al período `2023/01`, categorizados en una escala cualitativa ordinal de tres niveles (`1 = Bajo`, `2 = Medio`, `3 = Alto`).
+2. **Asimetría ordinal marcada:** Más de la mitad de los pozos (**53.53%**, equivalente a 2,928 pozos) pertenecen al nivel **Bajo** ($\le 5\text{ bbl/día}$), y al acumular hasta el nivel **Medio** ($N_2 = 4,928$) se concentra el **90.09%** del total operativo, dejando apenas un **9.91%** (542 pozos) en el estrato **Alto** ($> 25\text{ bbl/día}$).
+3. **Decisión estadística del contraste:** La prueba Chi-Cuadrado de bondad de ajuste arroja un estadístico $\chi^2 = 1,587.64$ con $2$ grados de libertad y un $p\text{-valor} < 2.2 \times 10^{-16}$ (menor que $\alpha = 0.05$). En consecuencia, **se rechaza la hipótesis nula ($H_0$)** y se confirma la conjetura planteada: la producción terrestre no se reparte equitativamente entre estratos, sino que responde a una estructura de campos maduros dominada por pozos de baja y mediana extracción.

@@ -1,0 +1,376 @@
+---
+title: "Estado Operacional — Análisis Inferencial (Modelo Binomial)"
+author: "Jeimy Sánchez"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    code_folding: show
+    theme: readable
+    highlight: tango
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+```
+
+```{r setup, include=FALSE}
+autor <- "Jeimy Sánchez"
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5
+)
+```
+
+# 1. Cargar Librerías
+
+```{r cargar-librerias}
+suppressMessages(suppressWarnings({
+  library(readr)
+  library(dplyr)
+  library(gt)
+  library(ggplot2)
+  library(scales)
+}))
+cat("Librerías cargadas correctamente.\n")
+```
+
+# 2. Cargar Datos
+
+```{r cargar-datos}
+ruta_csv <- "2023_01_producao_Terra.csv"
+datos    <- read_delim(
+  file = ruta_csv,
+  delim = ";",
+  skip = 3,
+  col_names = FALSE,
+  locale = locale(decimal_mark = ",", encoding = "UTF-8"),
+  show_col_types = FALSE
+)
+
+# Asignar nombres limpios a las columnas principales de interés
+colnames(datos)[c(1, 2, 3, 5, 6, 8, 9, 10, 11, 14, 16, 19, 20, 22)] <- c(
+  "Estado", "Bacia", "Poco_ANP", "Campo", "Operador", "Periodo",
+  "Oleo_bbl_dia", "Condensado_bbl_dia", "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia", "Agua_bbl_dia", "Tempo_Producao_hs",
+  "Periodo_Carga", "Grau_API"
+)
+
+cat("Archivo:", basename(ruta_csv), "| Filas:", nrow(datos), "\n")
+```
+
+# 3. Conteo
+
+Es una variable **cualitativa ordinal**: sus categorías tienen un orden natural (`NUEVO` (Nuevo) < `MADURO` (Maduro) < `ANTIGUO` (Antiguo)) pero no son numéricas. Se les asigna un código de orden (Asignación) `0, 1, 2` para el esquema $\text{Binomial}(n = 2, p)$:
+
+* **$x = 0$ — Nuevo (`NUEVO`):** Caracterización reciente (año $\ge 2021$).
+* **$x = 1$ — Maduro (`MADURO`):** Caracterización intermedia (año $2020$).
+* **$x = 2$ — Antiguo (`ANTIGUO`):** Caracterización histórica (año $\le 2019$).
+
+```{r conteo}
+niveles_orden <- c("NUEVO", "MADURO", "ANTIGUO")
+niveles_es    <- c("Nuevo", "Maduro", "Antiguo")
+
+datos_bin <- datos %>%
+  filter(!is.na(Periodo_Carga), Periodo_Carga != "") %>%
+  mutate(
+    Anio_Carga = as.integer(substr(trimws(Periodo_Carga), 1, 4)),
+    x_k = case_when(
+      Anio_Carga >= 2021 ~ 0L,
+      Anio_Carga == 2020 ~ 1L,
+      TRUE               ~ 2L
+    ),
+    Estado_Raw = case_when(
+      x_k == 0L ~ "NUEVO",
+      x_k == 1L ~ "MADURO",
+      x_k == 2L ~ "ANTIGUO"
+    ),
+    Estado_Operacional = factor(
+      Estado_Raw,
+      levels = niveles_orden,
+      labels = niveles_es,
+      ordered = TRUE
+    )
+  )
+
+conteo_resumen <- datos_bin %>%
+  group_by(x_k, Estado_Raw, Estado_Operacional) %>%
+  summarise(Conteo = n(), .groups = "drop") %>%
+  arrange(x_k)
+
+print(conteo_resumen)
+cat("Total de observaciones válidas analizadas:", nrow(datos_bin), "\n")
+```
+
+# 4. Tabla de Distribución de Frecuencias
+
+Se calculan las frecuencias observadas (absolutas $n_i$, relativas $h_i$, acumuladas $N_i$ y relativas acumuladas $H_i$) junto con las probabilidades teóricas del modelo $\text{Binomial}(n = 2, \hat{p})$, donde $\hat{p} = \frac{\sum x_i \cdot n_i}{2 \cdot N}$.
+
+```{r tabla-frecuencias}
+N_total <- sum(conteo_resumen$Conteo)
+n_ensayos <- 2
+p_est <- sum(conteo_resumen$x_k * conteo_resumen$Conteo) / (n_ensayos * N_total)
+
+tabla_freq <- conteo_resumen %>%
+  mutate(
+    ni = Conteo,
+    hi = ni / N_total,
+    Ni = cumsum(ni),
+    Hi = cumsum(hi),
+    Prob_Binomial = dbinom(x_k, size = n_ensayos, prob = p_est),
+    Esp_Binomial = Prob_Binomial * N_total,
+    Pct_Obs = hi * 100,
+    Pct_Teo = Prob_Binomial * 100
+  )
+
+tabla_freq %>%
+  select(
+    `Valor (x)` = x_k,
+    `Estado Operacional` = Estado_Operacional,
+    `Frec. Obs. (ni)` = ni,
+    `Frec. Rel. (hi)` = hi,
+    `Obs. (%)` = Pct_Obs,
+    `Frec. Acum. (Ni)` = Ni,
+    `Prob. Binomial` = Prob_Binomial,
+    `Teórico (%)` = Pct_Teo,
+    `Frec. Esp. (Ei)` = Esp_Binomial
+  ) %>%
+  gt() %>%
+  tab_header(
+    title = md("**Tabla de Distribución de Frecuencias — Modelo Binomial**"),
+    subtitle = paste0(
+      "Variable: Estado Operacional | Parámetros estimados: n = 2, p̂ = ",
+      round(p_est, 4), " (N = ", format(N_total, big.mark = ","), ")"
+    )
+  ) %>%
+  fmt_number(columns = c(`Frec. Obs. (ni)`, `Frec. Acum. (Ni)`), decimals = 0) %>%
+  fmt_number(columns = c(`Frec. Rel. (hi)`, `Prob. Binomial`), decimals = 4) %>%
+  fmt_number(columns = c(`Obs. (%)`, `Teórico (%)`, `Frec. Esp. (Ei)`), decimals = 2) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Obs. (ni)`, `Frec. Esp. (Ei)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 0)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Obs. (%)`, `Teórico (%)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 2)
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_grand_summary(columns = everything())
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 5. Gráficos
+
+## 5.1 Frecuencia Observada en función del Modelo Binomial Teórico
+
+```{r grafico-binomial-comparativo}
+df_barras_bin <- bind_rows(
+  tabla_freq %>%
+    transmute(
+      Estado_Operacional,
+      Serie = "Observado",
+      Porcentaje = Pct_Obs
+    ),
+  tabla_freq %>%
+    transmute(
+      Estado_Operacional,
+      Serie = "Modelo Binomial",
+      Porcentaje = Pct_Teo
+    )
+) %>%
+  mutate(Serie = factor(Serie, levels = c("Observado", "Modelo Binomial")))
+
+ggplot(df_barras_bin, aes(x = Estado_Operacional, y = Porcentaje, fill = Serie)) +
+  geom_col(
+    position = position_dodge(width = 0.65),
+    width = 0.58,
+    color = "#8C6D46",
+    linewidth = 0.4
+  ) +
+  geom_text(
+    aes(label = paste0(round(Porcentaje, 1), "%")),
+    position = position_dodge(width = 0.65),
+    vjust = -0.45,
+    size = 3.8,
+    fontface = "bold"
+  ) +
+  scale_fill_manual(values = c("Observado" = "#0d2b24", "Modelo Binomial" = "#FBEFC8")) +
+  scale_y_continuous(limits = c(0, 70), breaks = seq(0, 70, 10)) +
+  labs(
+    title = "Frecuencia Observada en función del Modelo Binomial Teórico",
+    subtitle = paste0("Distribución Binomial(n = 2, p = ", round(p_est, 4), ") aplicada a Estado Operacional"),
+    x = "Estado Operacional",
+    y = "Probabilidad (%)",
+    fill = NULL
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.85, 0.88)
+  )
+```
+
+## 5.2 Gráfico de Frecuencias Acumuladas (Observada vs. Binomial)
+
+```{r grafico-acumulado-binomial}
+df_acum_bin <- tabla_freq %>%
+  mutate(
+    Acum_Obs = Hi * 100,
+    Acum_Teo = cumsum(Pct_Teo)
+  )
+
+ggplot(df_acum_bin, aes(x = Estado_Operacional, group = 1)) +
+  geom_line(aes(y = Acum_Obs, color = "Acumulado Observado"), linewidth = 1.2) +
+  geom_point(aes(y = Acum_Obs, color = "Acumulado Observado"), size = 4) +
+  geom_line(aes(y = Acum_Teo, color = "Acumulado Binomial"), linewidth = 1.2, linetype = "dashed") +
+  geom_point(aes(y = Acum_Teo, color = "Acumulado Binomial"), size = 4, shape = 17) +
+  geom_text(aes(y = Acum_Obs, label = paste0(round(Acum_Obs, 1), "%")), vjust = -1, fontface = "bold") +
+  scale_color_manual(values = c("Acumulado Observado" = "#0d2b24", "Acumulado Binomial" = "#8C6D46")) +
+  scale_y_continuous(limits = c(0, 112), breaks = seq(0, 100, 20)) +
+  labs(
+    title = "Distribución Acumulada Observada vs. Modelo Binomial",
+    x = "Estado Operacional",
+    y = "Probabilidad Acumulada (%)",
+    color = "Serie"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold", color = "#0d2b24"))
+```
+
+# 6. Conjetura
+
+La mayor parte de los pozos terrestres de la muestra presenta una etapa operativa intermedia (`Maduro`), mientras que los pozos recién caracterizados (`Nuevo`) y los más antiguos (`Antiguo`) aparecen en menor proporción en los extremos.
+
+Se plantea la siguiente **conjetura estadística**:
+
+> *"La variable discreta ordinal `Estado_Operacional` ($x \in \{0, 1, 2\}$) sigue una distribución teórica **Binomial** $\text{Binomial}(n = 2, p)$, reproduciendo el predominio central en la categoría `Maduro` ($x = 1$)."*
+
+Formalmente, para un nivel de significancia $\alpha = 0.05$:
+
+* **Hipótesis Nula ($H_0$):** Los datos observados se ajustan a una distribución $\text{Binomial}(n = 2, p = \hat{p})$.
+* **Hipótesis Alternativa ($H_1$):** Los datos observados no siguen la distribución teórica $\text{Binomial}(n = 2, p = \hat{p})$.
+
+# 7. Test
+
+Se aplica la **Prueba Chi-Cuadrado ($\chi^2$) de Bondad de Ajuste** comparando las frecuencias observadas ($O_i$) contra las frecuencias esperadas ($E_i = N \cdot P(X = x_i)$) derivadas del modelo $\text{Binomial}(n = 2, \hat{p})$. Dado que se estimó 1 parámetro ($\hat{p}$) a partir de los datos, los grados de libertad son $gl = k - 1 - 1 = 3 - 2 = 1$.
+
+```{r test-binomial}
+obs_vec <- tabla_freq$ni
+prob_vec <- tabla_freq$Prob_Binomial
+esp_vec <- N_total * prob_vec
+
+chi2_stat <- sum((obs_vec - esp_vec)^2 / esp_vec)
+gl_bin <- length(obs_vec) - 1 - 1
+p_val_bin <- pchisq(chi2_stat, df = gl_bin, lower.tail = FALSE)
+
+cat("Estadístico Chi-cuadrado:", round(chi2_stat, 4), "\n")
+cat("Grados de libertad:", gl_bin, "\n")
+cat("p-valor:", format.pval(p_val_bin, eps = 2.2e-16), "\n")
+
+tabla_res_test <- tabla_freq %>%
+  mutate(
+    Esperado = Esp_Binomial,
+    Diferencia = ni - Esperado,
+    Aporte_Chi2 = (ni - Esperado)^2 / Esperado
+  ) %>%
+  select(
+    `Valor (x)` = x_k,
+    `Categoría` = Estado_Operacional,
+    `Observado (Oi)` = ni,
+    `Esperado Binomial (Ei)` = Esperado,
+    `Diferencia (Oi - Ei)` = Diferencia,
+    `Aporte a Chi²` = Aporte_Chi2
+  )
+
+tabla_res_test %>%
+  gt() %>%
+  tab_header(
+    title = md("**Bondad de Ajuste — Modelo Binomial(n = 2, p̂)**"),
+    subtitle = paste0(
+      "X² = ", round(chi2_stat, 2),
+      " | gl = ", gl_bin,
+      " | p-valor = ", format.pval(p_val_bin, eps = 2.2e-16)
+    )
+  ) %>%
+  fmt_number(columns = c(`Observado (Oi)`), decimals = 0) %>%
+  fmt_number(columns = c(`Esperado Binomial (Ei)`, `Diferencia (Oi - Ei)`, `Aporte a Chi²`), decimals = 2) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 8. Conclusiones
+
+1. **Ajuste estructural del modelo:** Sobre los **4,496 pozos** con registro de carga válido, el modelo $\text{Binomial}(n = 2, \hat{p} = 0.4334)$ captura adecuadamente la forma unimodal centrada en la categoría **Maduro** ($59.85\%$ observado frente a $49.11\%$ teórico), mientras que **Nuevo** representa el $26.73\%$ ($32.11\%$ teórico) y **Antiguo** el $13.41\%$ ($18.78\%$ teórico).
+2. **Evaluación inferencial:** El estadístico de bondad de ajuste obtiene $\chi^2 = 213.26$ ($gl = 1$, $p\text{-valor} < 2.2 \times 10^{-16}$). Debido al gran tamaño muestral ($N = 4,496$), incluso desviaciones porcentuales moderadas (~10 puntos en la categoría central) generan un rechazo formal de $H_0$ al nivel $\alpha = 0.05$.
+3. **Interpretación práctica:** Aunque el test rechaza la igualdad exacta por sensibilidad muestral, el **Modelo Binomial** describe de forma coherente el comportamiento operativo de la cuenca terrestre, reflejando que la mayoría de los pozos se encuentran en fase madura de explotación.

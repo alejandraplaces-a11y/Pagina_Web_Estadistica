@@ -1,0 +1,690 @@
+---
+title: "Concentración de Metano (%) en Gas Natural — Análisis Inferencial (Modelo Normal)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    code_folding: show
+    theme: readable
+    highlight: tango
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+```
+
+```{r setup, include=FALSE}
+autor <- "Jeimy Sánchez"
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8.5,
+  fig.height = 5
+)
+```
+
+# 1. Cargar Librerías
+
+```{r cargar-librerias}
+library(readr)
+library(dplyr)
+library(gt)
+library(ggplot2)
+library(scales)
+
+cat("Librerías cargadas correctamente.\n")
+```
+
+# 2. Cargar Datos
+
+Se importa el archivo `2023_01_producao_Terra.csv` (delimitado por punto y coma `;` y con decimales separados por coma `,`), omitiendo las 3 filas superiores de encabezados combinados de la ANP para acceder directamente a los registros operativos y cromatográficos de los pozos terrestres.
+
+```{r cargar-datos}
+# Si deseas seleccionarlo manualmente en RStudio, descomenta la siguiente línea:
+# ruta_csv <- file.choose()
+ruta_csv <- "2023_01_producao_Terra.csv"
+
+datos <- read_delim(
+  file = ruta_csv,
+  delim = ";",
+  skip = 3,
+  col_names = FALSE,
+  locale = locale(decimal_mark = ",", encoding = "UTF-8"),
+  show_col_types = FALSE
+)
+
+# Asignar nombres limpios a las columnas principales y cromatográficas de interés
+colnames(datos)[c(1, 2, 3, 5, 6, 8, 9, 10, 11, 14, 16, 19, 22, 29, 30, 31, 47)] <- c(
+  "Estado", "Bacia", "Poco_ANP", "Campo", "Operador", "Periodo",
+  "Oleo_bbl_dia", "Condensado_bbl_dia", "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia", "Agua_bbl_dia", "Tempo_Producao_hs",
+  "Grau_API", "Metano_pct", "Etano_pct", "Propano_pct", "PCS_kJ_m3"
+)
+
+cat("Archivo:", basename(ruta_csv), "| Filas:", nrow(datos), "\n")
+```
+
+# 3. Conteo
+
+Para el **Modelo Normal** se selecciona la variable continua cromatográfica **`Metano_pct`** (fracción molar/volumétrica de metano $\text{CH}_4$ en `% en Volumen` del gas producido). Los pozos con análisis cromatográfico válido ($n = 4,019$) presentan valores acotados entre $56.17\%$ y $98.62\%$, con una media global de $\bar{x} = 77.76\%$ y mediana de $79.24\%$.
+
+```{r conteo}
+datos_norm <- datos %>%
+  filter(!is.na(Metano_pct), Metano_pct > 0)
+
+x <- datos_norm$Metano_pct
+n_obs <- length(x)
+media_obs <- mean(x)
+mediana_obs <- median(x)
+sd_obs <- sd(x)
+min_obs <- min(x)
+max_obs <- max(x)
+cv_obs <- sd_obs / media_obs
+
+resumen_conteo <- tibble(
+  Metrica = c(
+    "Total de pozos con cromatografía válida (n)",
+    "Mínimo (% en Volumen)",
+    "Mediana (% en Volumen)",
+    "Media aritmética x̄ (% en Volumen)",
+    "Desviación estándar s (% en Volumen)",
+    "Máximo (% en Volumen)",
+    "Coeficiente de Variación (s / x̄)"
+  ),
+  Valor = c(
+    format(n_obs, big.mark = ","),
+    round(min_obs, 4),
+    round(mediana_obs, 4),
+    round(media_obs, 4),
+    round(sd_obs, 4),
+    round(max_obs, 4),
+    round(cv_obs, 4)
+  )
+)
+
+resumen_conteo %>%
+  gt() %>%
+  tab_header(
+    title = md("**Resumen de Conteo y Estadísticos Descriptivos**"),
+    subtitle = "Variable: Concentración de Metano (Metano_pct — % en Volumen)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 4. Tabla de Distribución de Frecuencias
+
+Se agrupan las $n = `r format(n_obs, big.mark = ",")`$ observaciones continuas en intervalos de clase mediante la regla de Sturges ($k = \lceil 1 + 3.322 \log_{10}(n) \rceil$), calculando los límites de clase, marca de clase ($X_i$), frecuencia absoluta ($n_i$), frecuencia relativa ($h_i$), frecuencia acumulada ($N_i$), frecuencia relativa acumulada ($H_i$) y densidad empírica.
+
+```{r tabla-frecuencias}
+k_clases <- ceiling(1 + 3.322 * log10(n_obs))
+cortes <- seq(floor(min_obs), ceiling(max_obs), length.out = k_clases + 1)
+amplitud <- cortes[2] - cortes[1]
+
+intervalos <- cut(x, breaks = cortes, include.lowest = TRUE, right = FALSE)
+conteo_clases <- as.data.frame(table(Intervalo = intervalos), stringsAsFactors = FALSE)
+
+tabla_freq <- conteo_clases %>%
+  mutate(
+    Clase = row_number(),
+    Lim_Inf = cortes[-length(cortes)],
+    Lim_Sup = cortes[-1],
+    Marca_Clase = (Lim_Inf + Lim_Sup) / 2,
+    ni = Freq,
+    hi = ni / sum(ni),
+    Ni = cumsum(ni),
+    Hi = cumsum(hi),
+    Porcentaje = hi * 100,
+    Porc_Acum = Hi * 100,
+    Densidad = hi / amplitud
+  )
+
+tabla_freq %>%
+  select(
+    `Clase` = Clase,
+    `Intervalo (% CH4)` = Intervalo,
+    `Marca (Xi)` = Marca_Clase,
+    `Frec. Abs. (ni)` = ni,
+    `Frec. Rel. (hi)` = hi,
+    `Porcentaje (%)` = Porcentaje,
+    `Frec. Acum. (Ni)` = Ni,
+    `Porc. Acum. (%)` = Porc_Acum,
+    `Densidad` = Densidad
+  ) %>%
+  gt() %>%
+  tab_header(
+    title = md("**Tabla de Distribución de Frecuencias por Intervalos de Clase**"),
+    subtitle = paste0(
+      "Variable: Concentración de Metano (%) | k = ", k_clases,
+      " clases | Amplitud = ", round(amplitud, 2), "%"
+    )
+  ) %>%
+  fmt_number(columns = c(`Marca (Xi)`, `Porcentaje (%)`, `Porc. Acum. (%)`), decimals = 2) %>%
+  fmt_number(columns = c(`Frec. Abs. (ni)`, `Frec. Acum. (Ni)`), decimals = 0) %>%
+  fmt_number(columns = c(`Frec. Rel. (hi)`), decimals = 4) %>%
+  fmt_number(columns = c(`Densidad`), decimals = 6) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Abs. (ni)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 0)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Porcentaje (%)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 2)
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_grand_summary(columns = everything())
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 5. Gráfico Histograma General
+
+Se representa el histograma general de densidad de frecuencias empíricas junto con la campana de Gauss global $f(x) = \frac{1}{\hat{\sigma}\sqrt{2\pi}} \exp\!\left(-\frac{(x - \hat{\mu})^2}{2\hat{\sigma}^2}\right)$.
+
+```{r histograma-general}
+ggplot(datos_norm, aes(x = Metano_pct)) +
+  geom_histogram(
+    aes(y = after_stat(density), fill = "Histograma Empírico"),
+    breaks = cortes,
+    color = "#8C6D46",
+    alpha = 0.85
+  ) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = media_obs, sd = sd_obs),
+    aes(color = "Curva Normal Global"),
+    linewidth = 1.2
+  ) +
+  scale_fill_manual(values = c("Histograma Empírico" = "#EDEAE4")) +
+  scale_color_manual(values = c("Curva Normal Global" = "#0d2b24")) +
+  scale_x_continuous(breaks = round(cortes, 1)) +
+  labs(
+    title = paste0(
+      "Histograma General — Modelo Normal Global (μ̂ = ", round(media_obs, 2),
+      "%, σ̂ = ", round(sd_obs, 2), "%)"
+    ),
+    subtitle = paste0("Densidad empírica vs. campana Normal global (n = ", format(n_obs, big.mark = ","), " pozos)"),
+    x = "Concentración de Metano (% en Volumen)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    legend.position = c(0.18, 0.85)
+  )
+```
+
+# 6. Conjetura
+
+Al examinar el histograma general de `Metano_pct`, se observa claramente una **estructura bimodal** con un valle pronunciado alrededor del **$74\%$** de metano:
+
+* A la izquierda del corte ($\le 74\%$) se agrupan los pozos de **gas asociado húmedo** (rico en fracciones pesadas como etano, propano y butano), centrados simétricamente alrededor de $66.80\%$.
+* A la derecha del corte ($> 74\%$) se agrupan los pozos de **gas seco / no asociado** (predominantemente metano), centrados alrededor de $85.03\%$.
+
+Se plantea la siguiente **conjetura estadística**:
+
+> *"La concentración volumétrica de metano `Metano_pct` se comporta como una mezcla de **dos poblaciones Normales** delimitadas por el corte $x_c = 74\%$: **Zona 1 [56% – 74%]** ($N(\mu_1, \sigma_1^2)$, gas asociado húmedo) y **Zona 2 (> 74% – 99%]** ($N(\mu_2, \sigma_2^2)$, gas seco), logrando dentro de cada zona una simetría y ajuste gaussiano notablemente superiores al modelo único."*
+
+## 6.1 Histograma con Cortes por Zona
+
+Se visualiza el histograma general diferenciando ambas zonas mediante el umbral de corte en $x_c = 74\%$.
+
+```{r histograma-corte-zona}
+corte_zona <- 74
+
+datos_norm <- datos_norm %>%
+  mutate(
+    Zona = ifelse(
+      Metano_pct <= corte_zona,
+      "Zona 1 [56% - 74%] (Gas Húmedo)",
+      "Zona 2 (> 74% - 99%] (Gas Seco)"
+    )
+  )
+
+ggplot(datos_norm, aes(x = Metano_pct, fill = Zona)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    breaks = cortes,
+    color = "#8C6D46",
+    alpha = 0.88
+  ) +
+  geom_vline(
+    xintercept = corte_zona,
+    color = "#C9930A",
+    linetype = "dashed",
+    linewidth = 1.2
+  ) +
+  annotate(
+    "label",
+    x = corte_zona,
+    y = max(tabla_freq$Densidad) * 0.90,
+    label = paste0("Corte de Zona: ", corte_zona, "% CH4"),
+    color = "#0B221E",
+    fill = "#FBEFC8",
+    fontface = "bold",
+    size = 4
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Zona 1 [56% - 74%] (Gas Húmedo)" = "#EDEAE4",
+      "Zona 2 (> 74% - 99%] (Gas Seco)" = "#FBEFC8"
+    )
+  ) +
+  scale_x_continuous(breaks = round(cortes, 1)) +
+  labs(
+    title = "Histograma General con Corte por Zona Cromatográfica",
+    subtitle = "Segmentación en Zona 1 [56% – 74%] y Zona 2 (> 74% – 99%]",
+    x = "Concentración de Metano (% en Volumen)",
+    y = "Densidad de Probabilidad",
+    fill = "Régimen de Gas"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    legend.position = c(0.22, 0.72)
+  )
+```
+
+## 6.2 Histogramas Individuales por Zona
+
+Se ajusta la campana de Gauss $N(\hat{\mu}_j, \hat{\sigma}_j^2)$ de manera independiente dentro de cada zona:
+
+```{r histogramas-individuales-zona}
+# Subconjunto Zona 1: [56% - 74%]
+datos_z1 <- datos_norm %>% filter(Metano_pct <= corte_zona)
+n_z1 <- nrow(datos_z1)
+mu_z1 <- mean(datos_z1$Metano_pct)
+sd_z1 <- sd(datos_z1$Metano_pct)
+cortes_z1 <- seq(56, 74, by = 1.5)
+
+p_z1 <- ggplot(datos_z1, aes(x = Metano_pct)) +
+  geom_histogram(
+    aes(y = after_stat(density), fill = "Histograma Zona 1"),
+    breaks = cortes_z1,
+    color = "#8C6D46",
+    alpha = 0.88
+  ) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = mu_z1, sd = sd_z1),
+    aes(color = "Curva Normal"),
+    linewidth = 1.15
+  ) +
+  scale_fill_manual(values = c("Histograma Zona 1" = "#EDEAE4")) +
+  scale_color_manual(values = c("Curva Normal" = "#0d2b24")) +
+  scale_x_continuous(breaks = cortes_z1) +
+  labs(
+    title = paste0("Gráfica N° 1: Zona 1 [56% – 74%] — Normal (μ̂₁ = ", round(mu_z1, 2), "%, σ̂₁ = ", round(sd_z1, 2), "%)"),
+    subtitle = paste0("n₁ = ", format(n_z1, big.mark = ","), " pozos | Mediana Zona 1 = ", round(median(datos_z1$Metano_pct), 2), "%"),
+    x = "Concentración de Metano (% en Volumen)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.18, 0.85)
+  )
+
+print(p_z1)
+
+# Subconjunto Zona 2: (> 74% - 99%]
+datos_z2 <- datos_norm %>% filter(Metano_pct > corte_zona)
+n_z2 <- nrow(datos_z2)
+mu_z2 <- mean(datos_z2$Metano_pct)
+sd_z2 <- sd(datos_z2$Metano_pct)
+cortes_z2 <- seq(74, 99, by = 2.5)
+
+p_z2 <- ggplot(datos_z2, aes(x = Metano_pct)) +
+  geom_histogram(
+    aes(y = after_stat(density), fill = "Histograma Zona 2"),
+    breaks = cortes_z2,
+    color = "#8C6D46",
+    alpha = 0.88
+  ) +
+  stat_function(
+    fun = dnorm,
+    args = list(mean = mu_z2, sd = sd_z2),
+    aes(color = "Curva Normal"),
+    linewidth = 1.15
+  ) +
+  scale_fill_manual(values = c("Histograma Zona 2" = "#FBEFC8")) +
+  scale_color_manual(values = c("Curva Normal" = "#0d2b24")) +
+  scale_x_continuous(breaks = cortes_z2) +
+  labs(
+    title = paste0("Gráfica N° 2: Zona 2 (> 74% – 99%] — Normal (μ̂₂ = ", round(mu_z2, 2), "%, σ̂₂ = ", round(sd_z2, 2), "%)"),
+    subtitle = paste0("n₂ = ", format(n_z2, big.mark = ","), " pozos | Mediana Zona 2 = ", round(median(datos_z2$Metano_pct), 2), "%"),
+    x = "Concentración de Metano (% en Volumen)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.82, 0.85)
+  )
+
+print(p_z2)
+```
+
+# 7. Cálculo de Parámetros y Probabilidades
+
+Se presentan los parámetros estimados por máxima verosimilitud ($\hat{\mu}$, $\hat{\sigma}$) tanto a nivel global como para la **Zona 1** y la **Zona 2**, evaluando probabilidades clave mediante `pnorm()` y comparándolas con las proporciones empíricas.
+
+```{r parametros-probabilidades}
+# Probabilidades globales y por zona
+p_glob_1sd_teo <- pnorm(media_obs + sd_obs, media_obs, sd_obs) - pnorm(media_obs - sd_obs, media_obs, sd_obs)
+p_glob_1sd_emp <- mean(abs(x - media_obs) <= sd_obs)
+
+p_z1_64_70_teo <- pnorm(70, mu_z1, sd_z1) - pnorm(64, mu_z1, sd_z1)
+p_z1_64_70_emp <- mean(datos_z1$Metano_pct >= 64 & datos_z1$Metano_pct <= 70)
+
+p_z2_gt85_teo <- pnorm(85, mu_z2, sd_z2, lower.tail = FALSE)
+p_z2_gt85_emp <- mean(datos_z2$Metano_pct > 85)
+
+tabla_param_prob <- tibble(
+  Segmento = c(
+    rep("Modelo Global (Todos los pozos con cromatografía)", 3),
+    rep("Zona 1 [56% – 74%] (Gas Asociado Húmedo)", 3),
+    rep("Zona 2 (> 74% – 99%] (Gas Seco / No Asociado)", 3)
+  ),
+  Concepto = c(
+    "Media global μ̂ (% CH4)",
+    "Desviación estándar global σ̂ (% CH4)",
+    "P(μ̂ - σ̂ ≤ X ≤ μ̂ + σ̂) — Regla empírica 1σ",
+    "Media Zona 1 μ̂₁ (% CH4)",
+    "Desviación estándar Zona 1 σ̂₁ (% CH4)",
+    "P(64% ≤ X ≤ 70% | Zona 1) — Núcleo gas asociado",
+    "Media Zona 2 μ̂₂ (% CH4)",
+    "Desviación estándar Zona 2 σ̂₂ (% CH4)",
+    "P(X > 85% | Zona 2) — Gas seco de alta pureza"
+  ),
+  Valor_Teorico = c(
+    paste0(round(media_obs, 4), "%"),
+    paste0(round(sd_obs, 4), "%"),
+    paste0(round(p_glob_1sd_teo * 100, 2), "%"),
+    paste0(round(mu_z1, 4), "%"),
+    paste0(round(sd_z1, 4), "%"),
+    paste0(round(p_z1_64_70_teo * 100, 2), "%"),
+    paste0(round(mu_z2, 4), "%"),
+    paste0(round(sd_z2, 4), "%"),
+    paste0(round(p_z2_gt85_teo * 100, 2), "%")
+  ),
+  Referencia_Empirica = c(
+    paste0(round(mediana_obs, 4), "% (Mediana)"),
+    "—",
+    paste0(round(p_glob_1sd_emp * 100, 2), "%"),
+    paste0(round(median(datos_z1$Metano_pct), 4), "% (Mediana 1)"),
+    "—",
+    paste0(round(p_z1_64_70_emp * 100, 2), "%"),
+    paste0(round(median(datos_z2$Metano_pct), 4), "% (Mediana 2)"),
+    "—",
+    paste0(round(p_z2_gt85_emp * 100, 2), "%")
+  )
+)
+
+tabla_param_prob %>%
+  gt(groupname_col = "Segmento") %>%
+  tab_header(
+    title = md("**Parámetros Estimados y Probabilidades por Zona — Modelo Normal**"),
+    subtitle = "Comparación entre el modelo Normal teórico y las proporciones empíricas"
+  ) %>%
+  cols_label(
+    Concepto = "Parámetro / Evento Probabilístico",
+    Valor_Teorico = "Modelo Normal (Teórico)",
+    Referencia_Empirica = "Muestra Observada (Empírico)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 8. Intervalo de Confianza
+
+Con un nivel de confianza del $95\%$ ($\alpha = 0.05$), se construyen los intervalos de confianza para la media poblacional $\mu$ (mediante la distribución $t$ de Student) y la desviación estándar $\sigma$ (mediante la distribución $\chi^2$) tanto a nivel global como dentro de **Zona 1** y **Zona 2**:
+
+$$\text{IC}_{95\%}(\mu) = \bar{x} \pm t_{\alpha/2,\, n-1} \cdot \frac{s}{\sqrt{n}}, \qquad \text{IC}_{95\%}(\sigma) = \left[ \sqrt{\frac{(n - 1)s^2}{\chi^2_{1 - \alpha/2,\, n-1}}}, \; \sqrt{\frac{(n - 1)s^2}{\chi^2_{\alpha/2,\, n-1}}} \right]$$
+
+```{r intervalo-confianza}
+calc_ic_norm <- function(vec, alpha = 0.05) {
+  n <- length(vec)
+  gl <- n - 1
+  m <- mean(vec)
+  s <- sd(vec)
+  t_c <- qt(1 - alpha / 2, df = gl)
+  ee <- s / sqrt(n)
+  c_inf <- qchisq(alpha / 2, df = gl)
+  c_sup <- qchisq(1 - alpha / 2, df = gl)
+  list(
+    mu_est = m,
+    mu_li = m - t_c * ee,
+    mu_ls = m + t_c * ee,
+    sd_est = s,
+    sd_li = sqrt((gl * s^2) / c_sup),
+    sd_ls = sqrt((gl * s^2) / c_inf)
+  )
+}
+
+ic_glob <- calc_ic_norm(x)
+ic_z1 <- calc_ic_norm(datos_z1$Metano_pct)
+ic_z2 <- calc_ic_norm(datos_z2$Metano_pct)
+
+tabla_ic <- tibble(
+  Parametro = c(
+    "Global — Media μ (% CH4)",
+    "Global — Desviación estándar σ (% CH4)",
+    "Zona 1 [56%–74%] — Media μ₁ (% CH4)",
+    "Zona 1 [56%–74%] — Desviación estándar σ₁ (% CH4)",
+    "Zona 2 (>74%–99%] — Media μ₂ (% CH4)",
+    "Zona 2 (>74%–99%] — Desviación estándar σ₂ (% CH4)"
+  ),
+  Estimacion = c(
+    round(ic_glob$mu_est, 4),
+    round(ic_glob$sd_est, 4),
+    round(ic_z1$mu_est, 4),
+    round(ic_z1$sd_est, 4),
+    round(ic_z2$mu_est, 4),
+    round(ic_z2$sd_est, 4)
+  ),
+  LI_95 = c(
+    round(ic_glob$mu_li, 4),
+    round(ic_glob$sd_li, 4),
+    round(ic_z1$mu_li, 4),
+    round(ic_z1$sd_li, 4),
+    round(ic_z2$mu_li, 4),
+    round(ic_z2$sd_li, 4)
+  ),
+  LS_95 = c(
+    round(ic_glob$mu_ls, 4),
+    round(ic_glob$sd_ls, 4),
+    round(ic_z1$mu_ls, 4),
+    round(ic_z1$sd_ls, 4),
+    round(ic_z2$mu_ls, 4),
+    round(ic_z2$sd_ls, 4)
+  )
+)
+
+tabla_ic %>%
+  gt() %>%
+  tab_header(
+    title = md("**Intervalos de Confianza al 95% — Global y por Zonas (Modelo Normal)**"),
+    subtitle = "Estimación inferencial de μ y σ (α = 0.05)"
+  ) %>%
+  cols_label(
+    Parametro = "Segmento / Parámetro Poblacional",
+    Estimacion = "Estimación Puntual",
+    LI_95 = "Límite Inferior (2.5%)",
+    LS_95 = "Límite Superior (97.5%)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+```{r grafico-ic}
+df_ic_zonas <- tibble(
+  Zona = factor(
+    c("Zona 1 [56% - 74%]", "Global (Todos)", "Zona 2 (> 74% - 99%]"),
+    levels = c("Zona 1 [56% - 74%]", "Global (Todos)", "Zona 2 (> 74% - 99%]")
+  ),
+  Estimacion = c(ic_z1$mu_est, ic_glob$mu_est, ic_z2$mu_est),
+  LI = c(ic_z1$mu_li, ic_glob$mu_li, ic_z2$mu_li),
+  LS = c(ic_z1$mu_ls, ic_glob$mu_ls, ic_z2$mu_ls)
+)
+
+ggplot(df_ic_zonas, aes(x = Zona, y = Estimacion, color = Zona)) +
+  geom_errorbar(aes(ymin = LI, ymax = LS), width = 0.18, linewidth = 1.2) +
+  geom_point(size = 4.2) +
+  geom_text(
+    aes(label = paste0(round(Estimacion, 2), "% [", round(LI, 2), "%, ", round(LS, 2), "%]")),
+    vjust = -1.2,
+    size = 3.8,
+    fontface = "bold"
+  ) +
+  scale_color_manual(
+    values = c(
+      "Zona 1 [56% - 74%]" = "#8C6D46",
+      "Global (Todos)" = "#0d2b24",
+      "Zona 2 (> 74% - 99%]" = "#C9930A"
+    )
+  ) +
+  scale_y_continuous(limits = c(60, 92)) +
+  labs(
+    title = "Comparación de Intervalos de Confianza al 95% para la Media (μ)",
+    subtitle = "Concentración media de metano por régimen cromatográfico (% en Volumen)",
+    x = NULL,
+    y = "Concentración Media de Metano (%)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    legend.position = "none"
+  )
+```
+
+# 9. Conclusiones
+
+1. **Validación de la segmentación bimodal por zonas:** Sobre los **4,019 pozos terrestres** con análisis cromatográfico válido, el corte en $x_c = 74\%$ separa dos poblaciones gaussianas bien definidas: la **Zona 1 [56% – 74%]** ($n_1 = 1,604$ pozos, **39.91%**, gas asociado húmedo) con $\hat{\mu}_1 = 66.80\%$ y $\hat{\sigma}_1 = 3.08\%$, y la **Zona 2 (> 74% – 99%]** ($n_2 = 2,415$ pozos, **60.09%**, gas seco) con $\hat{\mu}_2 = 85.03\%$ y $\hat{\sigma}_2 = 6.22\%$.
+2. **Coherencia probabilística dentro de cada zona:** En la Zona 1, la media ($66.80\%$) y la mediana ($66.97\%$) son prácticamente idénticas, confirmando una simetría gaussiana casi perfecta; el modelo predice que el **66.81%** de estos pozos concentra entre $64\%$ y $70\%$ de metano frente al **65.59%** empírico. En la Zona 2, estima que el **50.22%** supera el $85\%$ de metano frente al **44.14%** observado.
+3. **Intervalos de confianza al 95%:** Con un **95% de confianza**, la concentración media poblacional de metano se ubica en **$[77.44\%,\; 78.08\%]$** a nivel global, **$[66.65\%,\; 66.95\%]$** en la Zona 1 y **$[84.79\%,\; 85.28\%]$** en la Zona 2.

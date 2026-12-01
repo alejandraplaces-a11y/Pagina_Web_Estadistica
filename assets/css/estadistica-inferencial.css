@@ -230,3 +230,64 @@ html.fondo-curvas .page-hero {
   position: relative !important;
   z-index: 2 !important;
 }
+
+/* ============================================================
+   Galería de modelos de probabilidad (4.2)
+   Cuadrícula de tarjetas: cabecera crema con la ilustración SVG y
+   cuerpo blanco con el nombre, la variable y el enlace.
+   ============================================================ */
+.modelos-seccion { background: #F5F0E6; }
+.modelos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 26px; }
+
+.modelo-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid #E4DDCE;
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(14, 47, 41, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.modelo-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(14, 47, 41, 0.11); }
+
+.modelo-card-figura { padding: 16px 16px 0; background: #FAF7F2; border-bottom: 1px solid #EFE9DC; }
+.modelo-insignia {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--insignia-fondo);
+  color: var(--insignia-color);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.modelo-svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+
+.modelo-card-cuerpo { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
+.modelo-card-titulo { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: #0e2f29; }
+.modelo-card-variable { margin: 0; font-size: 13px; color: #4A5B56; }
+.modelo-card-enlace {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 10px;
+  border-bottom: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0e2f29;
+  text-decoration: none;
+}
+.modelo-card-enlace:hover { border-bottom-color: #e6a82e; }
+
+@media (max-width: 1000px) {
+  .modelos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .modelos-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modelo-card { transition: none; }
+  .modelo-card:hover { transform: none; }
+}

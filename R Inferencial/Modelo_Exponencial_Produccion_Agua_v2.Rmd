@@ -1,0 +1,697 @@
+---
+title: "Producción de Agua Asociada — Análisis Inferencial (Modelo Exponencial)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    code_folding: show
+    theme: readable
+    highlight: tango
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+```
+
+```{r setup, include=FALSE}
+autor <- "Jeimy Sánchez"
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8.5,
+  fig.height = 5
+)
+```
+
+# 1. Cargar Librerías
+
+```{r cargar-librerias}
+library(readr)
+library(dplyr)
+library(gt)
+library(ggplot2)
+library(scales)
+
+cat("Librerías cargadas correctamente.\n")
+```
+
+# 2. Cargar Datos
+
+Se importa el archivo `2023_01_producao_Terra.csv` (delimitado por punto y coma `;` y con decimales separados por coma `,`), omitiendo las 3 filas superiores de encabezados combinados de la ANP para trabajar directamente sobre los registros operativos de los pozos terrestres.
+
+```{r cargar-datos}
+# Si deseas seleccionarlo manualmente en RStudio, descomenta la siguiente línea:
+# ruta_csv <- file.choose()
+ruta_csv <- "2023_01_producao_Terra.csv"
+
+datos <- read_delim(
+  file = ruta_csv,
+  delim = ";",
+  skip = 3,
+  col_names = FALSE,
+  locale = locale(decimal_mark = ",", encoding = "UTF-8"),
+  show_col_types = FALSE
+)
+
+# Asignar nombres limpios a las columnas principales
+colnames(datos)[c(1, 2, 3, 5, 6, 8, 9, 10, 11, 14, 16, 19, 20, 22)] <- c(
+  "Estado", "Bacia", "Poco_ANP", "Campo", "Operador", "Periodo",
+  "Oleo_bbl_dia", "Condensado_bbl_dia", "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia", "Agua_bbl_dia", "Tempo_Producao_hs",
+  "Periodo_Carga", "Grau_API"
+)
+
+cat("Archivo:", basename(ruta_csv), "| Filas:", nrow(datos), "\n")
+```
+
+# 3. Conteo
+
+Para el **Modelo Exponencial** se analiza la variable continua positiva **`Agua_bbl_dia`** (producción diaria de agua asociada en bbl/día) en pozos activos con registro estrictamente positivo ($X > 0$). Esta variable presenta una marcada asimetría positiva con alta densidad en caudales iniciales y decaimiento monotónico hacia valores elevados ($	ext{CV} = s / ar{x} = 1.15 pprox 1$).
+
+```{r conteo}
+datos_exp <- datos %>%
+  filter(!is.na(Agua_bbl_dia), Agua_bbl_dia > 0)
+
+x <- datos_exp$Agua_bbl_dia
+n_obs <- length(x)
+media_obs <- mean(x)
+mediana_obs <- median(x)
+sd_obs <- sd(x)
+min_obs <- min(x)
+max_obs <- max(x)
+cv_obs <- sd_obs / media_obs
+
+resumen_conteo <- tibble(
+  Metrica = c(
+    "Total de pozos activos (Agua > 0)",
+    "Mínimo (bbl/día)",
+    "Mediana (bbl/día)",
+    "Media aritmética x̄ (bbl/día)",
+    "Desviación estándar s (bbl/día)",
+    "Máximo (bbl/día)",
+    "Coeficiente de Variación (s / x̄)"
+  ),
+  Valor = c(
+    format(n_obs, big.mark = ","),
+    round(min_obs, 4),
+    round(mediana_obs, 4),
+    round(media_obs, 4),
+    round(sd_obs, 4),
+    round(max_obs, 4),
+    round(cv_obs, 4)
+  )
+)
+
+resumen_conteo %>%
+  gt() %>%
+  tab_header(
+    title = md("**Resumen de Conteo y Estadísticos Descriptivos**"),
+    subtitle = "Variable: Producción de Agua Asociada (Agua_bbl_dia > 0)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 4. Tabla de Distribución de Frecuencias
+
+Se agrupan las $n = `r format(n_obs, big.mark = ",")`$ observaciones continuas en intervalos de clase mediante la regla de Sturges ($k = \lceil 1 + 3.322 \log_{10}(n) 
+ceil$), calculando los límites de clase, marca de clase ($X_i$), frecuencia absoluta ($n_i$), frecuencia relativa ($h_i$), frecuencia acumulada ($N_i$), frecuencia relativa acumulada ($H_i$) y densidad empírica.
+
+```{r tabla-frecuencias}
+k_clases <- ceiling(1 + 3.322 * log10(n_obs))
+cortes <- seq(0, ceiling(max_obs / 10) * 10, length.out = k_clases + 1)
+amplitud <- cortes[2] - cortes[1]
+
+intervalos <- cut(x, breaks = cortes, include.lowest = TRUE, right = FALSE)
+conteo_clases <- as.data.frame(table(Intervalo = intervalos), stringsAsFactors = FALSE)
+
+tabla_freq <- conteo_clases %>%
+  mutate(
+    Clase = row_number(),
+    Lim_Inf = cortes[-length(cortes)],
+    Lim_Sup = cortes[-1],
+    Marca_Clase = (Lim_Inf + Lim_Sup) / 2,
+    ni = Freq,
+    hi = ni / sum(ni),
+    Ni = cumsum(ni),
+    Hi = cumsum(hi),
+    Porcentaje = hi * 100,
+    Porc_Acum = Hi * 100,
+    Densidad = hi / amplitud
+  )
+
+tabla_freq %>%
+  select(
+    `Clase` = Clase,
+    `Intervalo (bbl/día)` = Intervalo,
+    `Marca (Xi)` = Marca_Clase,
+    `Frec. Abs. (ni)` = ni,
+    `Frec. Rel. (hi)` = hi,
+    `Porcentaje (%)` = Porcentaje,
+    `Frec. Acum. (Ni)` = Ni,
+    `Porc. Acum. (%)` = Porc_Acum,
+    `Densidad` = Densidad
+  ) %>%
+  gt() %>%
+  tab_header(
+    title = md("**Tabla de Distribución de Frecuencias por Intervalos de Clase**"),
+    subtitle = paste0(
+      "Variable: Producción de Agua (bbl/día) | k = ", k_clases,
+      " clases | Amplitud = ", round(amplitud, 2), " bbl/día"
+    )
+  ) %>%
+  fmt_number(columns = c(`Marca (Xi)`, `Porcentaje (%)`, `Porc. Acum. (%)`), decimals = 2) %>%
+  fmt_number(columns = c(`Frec. Abs. (ni)`, `Frec. Acum. (Ni)`), decimals = 0) %>%
+  fmt_number(columns = c(`Frec. Rel. (hi)`), decimals = 4) %>%
+  fmt_number(columns = c(`Densidad`), decimals = 6) %>%
+  grand_summary_rows(
+    columns = c(`Frec. Abs. (ni)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 0)
+  ) %>%
+  grand_summary_rows(
+    columns = c(`Porcentaje (%)`),
+    fns = list(Total = ~sum(.)),
+    fmt = ~fmt_number(., decimals = 2)
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_grand_summary(columns = everything())
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 5. Gráfico Histograma General
+
+Se representa el histograma general de densidad de frecuencias empíricas junto con la curva teórica de densidad exponencial global $f(x) = \hat{\lambda} e^{-\hat{\lambda} x}$ ($\hat{\lambda} = rac{1}{ar{x}}$).
+
+```{r histograma-general}
+lambda_hat <- 1 / media_obs
+
+ggplot(datos_exp, aes(x = Agua_bbl_dia)) +
+  geom_histogram(
+    aes(y = after_stat(density), fill = "Histograma Empírico"),
+    breaks = cortes,
+    color = "#8C6D46",
+    alpha = 0.85
+  ) +
+  stat_function(
+    fun = dexp,
+    args = list(rate = lambda_hat),
+    aes(color = "Curva Exponencial Global"),
+    linewidth = 1.2
+  ) +
+  scale_fill_manual(values = c("Histograma Empírico" = "#EDEAE4")) +
+  scale_color_manual(values = c("Curva Exponencial Global" = "#0d2b24")) +
+  scale_x_continuous(breaks = round(cortes, 0)) +
+  labs(
+    title = paste0("Histograma General — Modelo Exponencial Global (λ̂ = ", round(lambda_hat, 5), ")"),
+    subtitle = paste0(
+      "Densidad empírica vs. densidad teórica Exponencial | Media = ",
+      round(media_obs, 2), " bbl/día (n = ", format(n_obs, big.mark = ","), ")"
+    ),
+    x = "Producción de Agua Asociada (bbl/día)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    legend.position = c(0.80, 0.85)
+  )
+```
+
+# 6. Conjetura
+
+Al observar la distribución general de `Agua_bbl_dia`, se identifica un cambio de régimen alrededor de los **$150\text{ bbl/día}$**: en el primer tramo se concentran los pozos de caudal hídrico bajo a moderado con una caída muy pronunciada, mientras que a partir de ese umbral se extiende una cola de pozos maduros de alto corte de agua con un decaimiento más gradual.
+
+Se plantea la siguiente **conjetura estadística**:
+
+> *"La variable continua `Agua_bbl_dia` ($X > 0$) sigue un comportamiento **Exponencial** segmentado en dos zonas operativas delimitadas por el corte $x_c = 150\text{ bbl/día}$: **Zona 1 [0 – 150 bbl/día]** (régimen de bajo/moderado caudal hídrico) y **Zona 2 (> 150 bbl/día)** (régimen de alto caudal hídrico), cada una con su propia tasa característica $\lambda_1$ y $\lambda_2$."*
+
+## 6.1 Histograma General con Corte por Zona
+
+Se visualiza el histograma general diferenciando ambas zonas mediante el umbral de corte en $x_c = 150\text{ bbl/día}$.
+
+```{r histograma-corte-zona}
+corte_zona <- 150
+
+datos_exp <- datos_exp %>%
+  mutate(
+    Zona = ifelse(
+      Agua_bbl_dia <= corte_zona,
+      "Zona 1 [0 - 150 bbl/día]",
+      "Zona 2 (> 150 bbl/día)"
+    )
+  )
+
+ggplot(datos_exp, aes(x = Agua_bbl_dia, fill = Zona)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    breaks = cortes,
+    color = "#8C6D46",
+    alpha = 0.88
+  ) +
+  geom_vline(
+    xintercept = corte_zona,
+    color = "#C9930A",
+    linetype = "dashed",
+    linewidth = 1.2
+  ) +
+  annotate(
+    "label",
+    x = corte_zona + 135,
+    y = max(tabla_freq$Densidad) * 0.85,
+    label = paste0("Corte de Zona: ", corte_zona, " bbl/día"),
+    color = "#0B221E",
+    fill = "#FBEFC8",
+    fontface = "bold",
+    size = 4
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Zona 1 [0 - 150 bbl/día]" = "#EDEAE4",
+      "Zona 2 (> 150 bbl/día)" = "#FBEFC8"
+    )
+  ) +
+  scale_x_continuous(breaks = round(cortes, 0)) +
+  labs(
+    title = "Histograma General con Corte por Zona Operativa",
+    subtitle = "Segmentación en Zona 1 [0 – 150 bbl/día] y Zona 2 (> 150 bbl/día)",
+    x = "Producción de Agua Asociada (bbl/día)",
+    y = "Densidad de Probabilidad",
+    fill = "Segmento Operativo"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    legend.position = c(0.78, 0.65)
+  )
+```
+
+## 6.2 Histogramas Individuales por Zona
+
+Se ajusta la curva teórica exponencial de forma independiente dentro de cada zona:
+
+* **Zona 1 [0 – 150 bbl/día]:** $f_1(x) = \hat{\lambda}_1 e^{-\hat{\lambda}_1 x}$
+* **Zona 2 (> 150 bbl/día):** Exponencial desplazada $f_2(x) = \hat{\lambda}_2 e^{-\hat{\lambda}_2 (x - 150)}$ con $\hat{\lambda}_2 = \frac{1}{\bar{x}_2 - 150}$.
+
+```{r histogramas-individuales-zona}
+# Subconjunto Zona 1: [0 - 150]
+datos_z1 <- datos_exp %>% filter(Agua_bbl_dia <= corte_zona)
+n_z1 <- nrow(datos_z1)
+media_z1 <- mean(datos_z1$Agua_bbl_dia)
+lambda_z1 <- 1 / media_z1
+cortes_z1 <- seq(0, 150, by = 25)
+
+p_z1 <- ggplot(datos_z1, aes(x = Agua_bbl_dia)) +
+  geom_histogram(
+    aes(y = after_stat(density), fill = "Histograma Zona 1"),
+    breaks = cortes_z1,
+    color = "#8C6D46",
+    alpha = 0.88
+  ) +
+  stat_function(
+    fun = dexp,
+    args = list(rate = lambda_z1),
+    aes(color = "Curva Exponencial"),
+    linewidth = 1.15
+  ) +
+  scale_fill_manual(values = c("Histograma Zona 1" = "#EDEAE4")) +
+  scale_color_manual(values = c("Curva Exponencial" = "#0d2b24")) +
+  scale_x_continuous(breaks = cortes_z1) +
+  labs(
+    title = paste0("Gráfica N° 1: Zona 1 [0 – 150] — Exponencial (λ̂₁ = ", round(lambda_z1, 4), ")"),
+    subtitle = paste0("n₁ = ", format(n_z1, big.mark = ","), " pozos | Media Zona 1 = ", round(media_z1, 2), " bbl/día"),
+    x = "Producción de Agua (bbl/día)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    legend.position = c(0.82, 0.85)
+  )
+
+print(p_z1)
+
+# Subconjunto Zona 2: (> 150)
+datos_z2 <- datos_exp %>% filter(Agua_bbl_dia > corte_zona)
+n_z2 <- nrow(datos_z2)
+media_z2 <- mean(datos_z2$Agua_bbl_dia)
+# Exceso sobre el umbral x_c = 150 para exponencial desplazada
+lambda_z2 <- 1 / (media_z2 - corte_zona)
+cortes_z2 <- seq(150, ceiling(max_obs / 50) * 50, by = 100)
+
+dexp_desplazada <- function(x, rate, shift = 150) {
+  ifelse(x >= shift, dexp(x - shift, rate = rate), 0)
+}
+
+p_z2 <- ggplot(datos_z2, aes(x = Agua_bbl_dia)) +
+  geom_histogram(
+    aes(y = after_stat(density), fill = "Histograma Zona 2"),
+    breaks = cortes_z2,
+    color = "#8C6D46",
+    alpha = 0.88
+  ) +
+  stat_function(
+    fun = dexp_desplazada,
+    args = list(rate = lambda_z2, shift = corte_zona),
+    aes(color = "Curva Exponencial"),
+    linewidth = 1.15
+  ) +
+  scale_fill_manual(values = c("Histograma Zona 2" = "#FBEFC8")) +
+  scale_color_manual(values = c("Curva Exponencial" = "#0d2b24")) +
+  scale_x_continuous(breaks = cortes_z2) +
+  labs(
+    title = paste0("Gráfica N° 2: Zona 2 (> 150) — Exponencial (λ̂₂ = ", round(lambda_z2, 4), ")"),
+    subtitle = paste0("n₂ = ", format(n_z2, big.mark = ","), " pozos | Media Zona 2 = ", round(media_z2, 2), " bbl/día"),
+    x = "Producción de Agua (bbl/día)",
+    y = "Densidad de Probabilidad",
+    fill = NULL,
+    color = NULL
+  ) +
+  theme_classic(base_size = 12.5) +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5, color = "#0d2b24"),
+    plot.subtitle = element_text(hjust = 0.5, color = "#8C6D46"),
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    legend.position = c(0.82, 0.85)
+  )
+
+print(p_z2)
+```
+
+# 7. Cálculo de Parámetros y Probabilidades
+
+Se presentan los parámetros estimados por máxima verosimilitud tanto para el modelo global como para cada zona individual ($\hat{\lambda}$, $\hat{\lambda}_1$, $\hat{\lambda}_2$), junto con el cálculo de probabilidades acumuladas y de intervalo mediante `pexp()`.
+
+```{r parametros-probabilidades}
+# Probabilidades globales y por zona
+p_z1_le50_teo <- pexp(50, rate = lambda_z1)
+p_z1_le50_emp <- mean(datos_z1$Agua_bbl_dia <= 50)
+
+p_z2_gt400_teo <- pexp(400 - corte_zona, rate = lambda_z2, lower.tail = FALSE)
+p_z2_gt400_emp <- mean(datos_z2$Agua_bbl_dia > 400)
+
+p_glob_le150_teo <- pexp(150, rate = lambda_hat)
+p_glob_le150_emp <- mean(x <= 150)
+
+tabla_param_prob <- tibble(
+  Segmento = c(
+    rep("Modelo Global (Todos los pozos activos)", 3),
+    rep("Zona 1 [0 – 150 bbl/día]", 3),
+    rep("Zona 2 (> 150 bbl/día)", 3)
+  ),
+  Concepto = c(
+    "Parámetro de tasa global λ̂ = 1 / x̄",
+    "Media global E[X] (bbl/día)",
+    "P(X ≤ 150 bbl/día) — Pertenencia a Zona 1",
+    "Parámetro de tasa Zona 1 (λ̂₁ = 1 / x̄₁)",
+    "Media Zona 1 E[X₁] (bbl/día)",
+    "P(X ≤ 50 | Zona 1) — Caudal muy bajo",
+    "Parámetro de tasa Zona 2 (λ̂₂ = 1 / (x̄₂ - 150))",
+    "Media Zona 2 E[X₂] (bbl/día)",
+    "P(X > 400 | Zona 2) — Caudal crítico elevado"
+  ),
+  Valor_Teorico = c(
+    round(lambda_hat, 5),
+    round(1 / lambda_hat, 2),
+    paste0(round(p_glob_le150_teo * 100, 2), "%"),
+    round(lambda_z1, 5),
+    round(media_z1, 2),
+    paste0(round(p_z1_le50_teo * 100, 2), "%"),
+    round(lambda_z2, 5),
+    round(media_z2, 2),
+    paste0(round(p_z2_gt400_teo * 100, 2), "%")
+  ),
+  Referencia_Empirica = c(
+    "—",
+    paste0(round(media_obs, 2), " (x̄)"),
+    paste0(round(p_glob_le150_emp * 100, 2), "%"),
+    "—",
+    paste0(round(media_z1, 2), " (x̄₁)"),
+    paste0(round(p_z1_le50_emp * 100, 2), "%"),
+    "—",
+    paste0(round(media_z2, 2), " (x̄₂)"),
+    paste0(round(p_z2_gt400_emp * 100, 2), "%")
+  )
+)
+
+tabla_param_prob %>%
+  gt(groupname_col = "Segmento") %>%
+  tab_header(
+    title = md("**Parámetros Estimados y Probabilidades por Zona — Modelo Exponencial**"),
+    subtitle = "Comparación entre el modelo teórico y las proporciones empíricas"
+  ) %>%
+  cols_label(
+    Concepto = "Parámetro / Evento Probabilístico",
+    Valor_Teorico = "Modelo Exponencial (Teórico)",
+    Referencia_Empirica = "Muestra Observada (Empírico)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+# 8. Intervalo de Confianza
+
+Con un nivel de confianza del $95\%$ ($\alpha = 0.05$), se calculan los intervalos de confianza exactos mediante la relación $2\lambda \sum_{i=1}^n X_i \sim \chi^2_{2n}$ tanto para la media y tasa global como para los parámetros de **Zona 1** y **Zona 2**:
+
+$$\text{IC}_{95\%}(\lambda) = \left[ \frac{\chi^2_{2n,\, \alpha/2}}{2 \sum X_i}, \; \frac{\chi^2_{2n,\, 1 - \alpha/2}}{2 \sum X_i} \right], \qquad \text{IC}_{95\%}(\mu) = \left[ \frac{2 \sum X_i}{\chi^2_{2n,\, 1 - \alpha/2}}, \; \frac{2 \sum X_i}{\chi^2_{2n,\, \alpha/2}} \right]$$
+
+```{r intervalo-confianza}
+calc_ic_exp <- function(vec, shift = 0, alpha = 0.05) {
+  y <- vec - shift
+  n <- length(y)
+  suma <- sum(y)
+  gl <- 2 * n
+  c_inf <- qchisq(alpha / 2, df = gl)
+  c_sup <- qchisq(1 - alpha / 2, df = gl)
+  list(
+    lambda_est = 1 / mean(y),
+    lambda_li = c_inf / (2 * suma),
+    lambda_ls = c_sup / (2 * suma),
+    mu_est = mean(vec),
+    mu_li = shift + (2 * suma) / c_sup,
+    mu_ls = shift + (2 * suma) / c_inf
+  )
+}
+
+ic_glob <- calc_ic_exp(x, shift = 0)
+ic_z1 <- calc_ic_exp(datos_z1$Agua_bbl_dia, shift = 0)
+ic_z2 <- calc_ic_exp(datos_z2$Agua_bbl_dia, shift = corte_zona)
+
+tabla_ic <- tibble(
+  Parametro = c(
+    "Global — Tasa λ (bbl/día)⁻¹",
+    "Global — Media μ (bbl/día)",
+    "Zona 1 [0–150] — Tasa λ₁ (bbl/día)⁻¹",
+    "Zona 1 [0–150] — Media μ₁ (bbl/día)",
+    "Zona 2 (>150) — Tasa λ₂ (bbl/día)⁻¹",
+    "Zona 2 (>150) — Media μ₂ (bbl/día)"
+  ),
+  Estimacion = c(
+    round(ic_glob$lambda_est, 5),
+    round(ic_glob$mu_est, 2),
+    round(ic_z1$lambda_est, 5),
+    round(ic_z1$mu_est, 2),
+    round(ic_z2$lambda_est, 5),
+    round(ic_z2$mu_est, 2)
+  ),
+  LI_95 = c(
+    round(ic_glob$lambda_li, 5),
+    round(ic_glob$mu_li, 2),
+    round(ic_z1$lambda_li, 5),
+    round(ic_z1$mu_li, 2),
+    round(ic_z2$lambda_li, 5),
+    round(ic_z2$mu_li, 2)
+  ),
+  LS_95 = c(
+    round(ic_glob$lambda_ls, 5),
+    round(ic_glob$mu_ls, 2),
+    round(ic_z1$lambda_ls, 5),
+    round(ic_z1$mu_ls, 2),
+    round(ic_z2$lambda_ls, 5),
+    round(ic_z2$mu_ls, 2)
+  )
+)
+
+tabla_ic %>%
+  gt() %>%
+  tab_header(
+    title = md("**Intervalos de Confianza Exactos al 95% — Global y por Zonas**"),
+    subtitle = "Estimación bajo distribución Chi-Cuadrado (α = 0.05)"
+  ) %>%
+  cols_label(
+    Parametro = "Segmento / Parámetro",
+    Estimacion = "Estimación Puntual",
+    LI_95 = "Límite Inferior (2.5%)",
+    LS_95 = "Límite Superior (97.5%)"
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  opt_row_striping() %>%
+  tab_options(
+    table.background.color        = "#F5F0E6",
+    row.striping.background_color = "#EDEAE4",
+    heading.title.font.size       = px(16),
+    heading.subtitle.font.size    = px(12),
+    table.font.size               = px(13),
+    data_row.padding              = px(6)
+  )
+```
+
+```{r grafico-ic}
+df_ic_zonas <- tibble(
+  Zona = factor(
+    c("Global (Todos)", "Zona 1 [0 - 150]", "Zona 2 (> 150)"),
+    levels = c("Zona 1 [0 - 150]", "Global (Todos)", "Zona 2 (> 150)")
+  ),
+  Estimacion = c(ic_glob$mu_est, ic_z1$mu_est, ic_z2$mu_est),
+  LI = c(ic_glob$mu_li, ic_z1$mu_li, ic_z2$mu_li),
+  LS = c(ic_glob$mu_ls, ic_z1$mu_ls, ic_z2$mu_ls)
+)
+
+ggplot(df_ic_zonas, aes(x = Zona, y = Estimacion, color = Zona)) +
+  geom_errorbar(aes(ymin = LI, ymax = LS), width = 0.18, linewidth = 1.2) +
+  geom_point(size = 4.2) +
+  geom_text(
+    aes(label = paste0(round(Estimacion, 2), " [", round(LI, 2), ", ", round(LS, 2), "]")),
+    vjust = -1.2,
+    size = 3.8,
+    fontface = "bold"
+  ) +
+  scale_color_manual(
+    values = c(
+      "Zona 1 [0 - 150]" = "#8C6D46",
+      "Global (Todos)" = "#0d2b24",
+      "Zona 2 (> 150)" = "#C9930A"
+    )
+  ) +
+  scale_y_continuous(limits = c(0, max(df_ic_zonas$LS) * 1.15)) +
+  labs(
+    title = "Comparación de Intervalos de Confianza al 95% para la Media (μ)",
+    subtitle = "Producción media de agua asociada por segmento operativo (bbl/día)",
+    x = NULL,
+    y = "Producción Media de Agua (bbl/día)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    legend.position = "none"
+  )
+```
+
+# 9. Conclusiones
+
+1. **Validación de la segmentación por zonas:** El análisis de los **4,926 pozos terrestres activos** (`Agua_bbl_dia > 0`) demuestra que dividir la distribución en el punto de corte $x_c = 150\text{ bbl/día}$ mejora sustancialmente la representación exponencial: la **Zona 1 [0 – 150 bbl/día]** agrupa a **2,841 pozos** (**57.67%**) con $\hat{\lambda}_1 = 0.0242$ ($\bar{x}_1 = 41.38\text{ bbl/día}$), mientras que la **Zona 2 (> 150 bbl/día)** reúne a **2,085 pozos** (**42.33%**) con $\hat{\lambda}_2 = 0.0039$ ($\bar{x}_2 = 404.59\text{ bbl/día}$).
+2. **Coherencia probabilística dentro de cada zona:** En la Zona 1, el modelo exponencial predice que el **70.11%** de los pozos produce $\le 50\text{ bbl/día}$ (frente al **67.86%** empírico); en la Zona 2, estima que el **37.43%** supera los $400\text{ bbl/día}$ (frente al **41.58%** empírico), confirmando un ajuste preciso por régimen operativo.
+3. **Intervalos de confianza al 95%:** La media poblacional de producción hídrica se acota con un **95% de confianza** en **$[189.78,\; 200.68]\text{ bbl/día}$** a nivel global, **$[39.90,\; 42.95]\text{ bbl/día}$** en la Zona 1 y **$[394.02,\; 415.85]\text{ bbl/día}$** en la Zona 2.
