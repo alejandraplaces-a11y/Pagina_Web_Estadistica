@@ -131,3 +131,19 @@
     return [renderDispersion(d), renderConjetura(d), renderComparacion(d)];
   });
 })();
+
+// Tarjetas desplegables de la galería de modelos: fórmula y enlace dentro de cada tarjeta.
+(function () {
+  document.querySelectorAll('.toggle-card-btn').forEach(boton => {
+    const tarjeta = boton.closest('.regression-card');
+    const panel = document.getElementById(boton.getAttribute('aria-controls'));
+    if (!tarjeta || !panel) return;
+    boton.addEventListener('click', () => {
+      const expandir = boton.getAttribute('aria-expanded') !== 'true';
+      boton.setAttribute('aria-expanded', String(expandir));
+      boton.setAttribute('aria-label', expandir ? 'Contraer modelo' : 'Expandir modelo');
+      tarjeta.dataset.expanded = String(expandir);
+      tarjeta.classList.toggle('is-expanded', expandir);
+    });
+  });
+})();

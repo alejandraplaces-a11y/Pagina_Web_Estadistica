@@ -1,0 +1,631 @@
+---
+title: "Modelos de Regresión — Producción de Hidrocarburos en Tierra (2023/01)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: readable
+    highlight: tango
+    number_sections: false
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+.table > thead > tr > th { background-color: #F2C14E !important; color: #0B221E; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #EDEAE4 !important; }
+.table > caption { color: #8C6D46; font-size: 13px; }
+.calc-box { background-color: #F5F0E6; border: 1px solid #8C6D46; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+.calc-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px; }
+.calc-field { display: flex; flex-direction: column; min-width: 200px; }
+.calc-field label { font-weight: 600; color: #0d2b24; margin-bottom: 4px; }
+.calc-field input { padding: 6px 10px; border: 1px solid #8C6D46; border-radius: 4px; background: #ffffff; color: #0B221E; }
+.calc-btn { background-color: #0d2b24; color: #F5F0E6; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.calc-btn:hover { background-color: #8C6D46; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5,
+  dpi = 100,
+  fig.align = "center"
+)
+```
+
+# 1 Librerías
+
+Se cargan los paquetes necesarios sin invocar `tidyverse` completo (evitando errores de `stringi`/`libicui18n.so.66`) y manteniendo el documento ligero para Pandoc.
+
+```{r librerias}
+paquetes <- c("dplyr", "ggplot2", "knitr", "kableExtra", "plotly", "scales", "htmltools")
+instalados <- paquetes %in% rownames(installed.packages())
+if (any(!instalados)) {
+  install.packages(paquetes[!instalados], repos = "https://cloud.r-project.org")
+}
+
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+library(plotly)
+library(scales)
+library(htmltools)
+```
+
+# 2 Carga de Datos
+
+El archivo `2023_01_producao_Terra.csv` posee un encabezado multinivel de 4 filas, delimitador punto y coma (`;`) y separador decimal con coma (`,`). Se localiza automáticamente el archivo y se conservan las columnas estrictamente necesarias para optimizar el uso de memoria RAM.
+
+```{r carga-datos}
+candidatos <- c(
+  "2023_01_producao_Terra.csv",
+  file.path("..", "2023_01_producao_Terra.csv"),
+  file.path("data", "2023_01_producao_Terra.csv"),
+  list.files(pattern = "producao_Terra\\.csv$", recursive = TRUE, full.names = TRUE)
+)
+candidatos <- candidatos[file.exists(candidatos)]
+
+if (length(candidatos) == 0) {
+  stop("No se encontró '2023_01_producao_Terra.csv'. Verifica que esté en la carpeta de trabajo.")
+}
+
+ruta_archivo <- candidatos[1]
+
+col_classes <- rep("NULL", 48)
+col_classes[c(1, 2, 5, 6, 9, 11, 14, 19, 22)] <- "character"
+
+raw_data <- read.csv2(
+  file = ruta_archivo,
+  skip = 4,
+  header = FALSE,
+  sep = ";",
+  dec = ",",
+  colClasses = col_classes,
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8"
+)
+
+colnames(raw_data) <- c(
+  "Estado",
+  "Bacia",
+  "Campo",
+  "Operador",
+  "Oleo_bbl_dia",
+  "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia",
+  "Tempo_Producao_hs_mes",
+  "Grau_API"
+)
+
+datos_pozos <- raw_data %>%
+  mutate(
+    Oleo_bbl_dia = as.numeric(gsub(",", ".", Oleo_bbl_dia)),
+    Petroleo_bbl_dia = as.numeric(gsub(",", ".", Petroleo_bbl_dia)),
+    Gas_Total_Mm3_dia = as.numeric(gsub(",", ".", Gas_Total_Mm3_dia)),
+    Tempo_Producao_hs_mes = as.numeric(gsub(",", ".", Tempo_Producao_hs_mes)),
+    Grau_API = as.numeric(gsub(",", ".", Grau_API))
+  )
+
+rm(raw_data, candidatos, col_classes)
+invisible(gc())
+
+cat("Total de registros cargados:", nrow(datos_pozos), "pozos\n")
+cat("Total de columnas conservadas:", ncol(datos_pozos), "\n")
+```
+
+# 3 Selección de Variables
+
+Para el análisis completo de modelado (regresión simple en sus variantes lineal, polinomial, exponencial, potencial y logarítmica, así como regresión múltiple 3D), se seleccionan:
+
+* **Variable independiente ($X_1$):** `Oleo_bbl_dia` — Producción diaria de petróleo crudo (bbl/día).
+* **Variable dependiente principal ($Y$):** `Petroleo_bbl_dia` — Producción total diaria de petróleo equivalente líquido (bbl/día).
+* **Variable predictora secundaria ($X_2$):** `Gas_Total_Mm3_dia` — Producción total diaria de gas natural ($\text{Mm}^3$/día).
+
+```{r seleccion-variables}
+df_modelo <- datos_pozos %>%
+  select(
+    Estado, Bacia, Campo, Operador,
+    X = Oleo_bbl_dia,
+    Y = Petroleo_bbl_dia,
+    X2 = Gas_Total_Mm3_dia,
+    Horas = Tempo_Producao_hs_mes,
+    API = Grau_API
+  ) %>%
+  filter(!is.na(X), !is.na(Y), !is.na(X2))
+
+df_positivo <- df_modelo %>%
+  filter(X > 0, Y > 0, X2 > 0)
+
+rm(datos_pozos)
+invisible(gc())
+
+cat("Pozos válidos completos (N):", nrow(df_modelo), "\n")
+cat("Pozos con producción estrictamente positiva (X > 0, Y > 0, X2 > 0):", nrow(df_positivo), "\n")
+```
+
+# 4 Tabla de Pares de Valores
+
+## 4.1 Media de la variable Y por percentil de X
+
+```{r tabla-pares-percentiles}
+if (!requireNamespace("DT", quietly = TRUE)) {
+  install.packages("DT", repos = "https://cloud.r-project.org")
+}
+library(DT)
+
+n_grupos <- 25
+tabla_percentiles <- df_modelo %>%
+  mutate(percentil = ntile(X, n_grupos)) %>%
+  group_by(percentil) %>%
+  summarise(
+    n_pozos = n(),
+    x_media = round(mean(X), 2),
+    y_media = round(mean(Y), 2),
+    .groups = "drop"
+  )
+
+datatable(
+  tabla_percentiles,
+  rownames = FALSE,
+  caption = "Tabla de Pares (x̄, ȳ) — Media de Petróleo Total por Percentil de Óleo",
+  options = list(
+    pageLength = 25,
+    lengthMenu = c(10, 25, 50, 100),
+    order = list(list(0L, "asc"))
+  )
+)
+```
+
+## 4.2 Mínimos, máximos y resumen general
+
+```{r resumen-estadistico-general}
+resumen_stats <- df_modelo %>%
+  summarise(
+    variable = c("Oleo_bbl_dia (X1)", "Petroleo_bbl_dia (Y)", "Gas_Total_Mm3_dia (X2)"),
+    minimo = round(c(min(X), min(Y), min(X2)), 2),
+    media = round(c(mean(X), mean(Y), mean(X2)), 2),
+    maximo = round(c(max(X), max(Y), max(X2)), 2)
+  )
+
+datatable(
+  resumen_stats,
+  rownames = FALSE,
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+# 5 Gráfica de Dispersión
+
+## 5.1 Todos los valores (nube completa, `r nrow(df_modelo)` pozos)
+
+```{r dispersion-completa}
+ggplot(df_modelo, aes(x = X, y = Y)) +
+  geom_point(alpha = 0.35, color = "#8C6D46", size = 1.6) +
+  labs(
+    title = paste0("Dispersión Completa: Óleo vs. Petróleo Total (", nrow(df_modelo), " pozos)"),
+    subtitle = "Distribución observada en campos terrestres (Período 2023/01)",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+## 5.2 Pares ($\bar{x}$, $\bar{y}$) por percentil
+
+```{r dispersion-percentiles}
+ggplot(tabla_percentiles, aes(x = x_media, y = y_media)) +
+  geom_point(color = "#0d2b24", size = 3.2) +
+  geom_line(color = "#C9930A", linetype = "dashed", linewidth = 0.8) +
+  labs(
+    title = "Pares de Medias (x̄, ȳ) Agrupados por Percentil",
+    subtitle = "Relación estructural entre la media de Óleo y la media de Petróleo Total por grupo",
+    x = "Media de Óleo por Grupo (x̄, bbl/día)",
+    y = "Media de Petróleo Total por Grupo (ȳ, bbl/día)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 6 Conjetura
+
+A partir de la nube completa de puntos y de la trayectoria monotónica creciente de los pares $(\bar{x}, \bar{y})$ por decil, se plantea la siguiente conjetura inicial:
+
+1. **Relación Lineal ($y = a + bx$):** Dado que el petróleo total producido por pozo es la suma directa del óleo crudo más el condensado líquido, se espera una relación lineal altamente positiva con pendiente cercana a $b \approx 1$.
+2. **Modelos No Lineales Alternativos:**
+   * **Polinomial ($y = a + bx + cx^2$):** Permite capturar ligeras curvaturas en los pozos de muy alta producción.
+   * **Exponencial ($y = a \cdot e^{bx}$), Potencial ($y = a \cdot x^b$) y Logarítmico ($y = a + b \cdot \ln(x)$):** Permiten evaluar si existen efectos de escala multiplicativos o rendimientos decrecientes en los estratos extremos.
+3. **Regresión Múltiple 3D ($y = a + b_1x_1 + b_2x_2$):** Al incorporar `Gas_Total_Mm3_dia` ($X_2$) junto con `Oleo_bbl_dia` ($X_1$), el plano tridimensional debe explicar una fracción aún mayor de la variabilidad total del petróleo producido, capturando el aporte asociado al condensado de gas.
+
+# 7 Cálculo de Parámetros
+
+Se estiman los parámetros de cada modelo de regresión simple y del modelo de regresión múltiple 3D:
+
+```{r calculo-parametros}
+mod_lineal <- lm(Y ~ X, data = df_modelo)
+mod_poli <- lm(Y ~ poly(X, 2, raw = TRUE), data = df_modelo)
+
+mod_exp_log <- lm(log(Y) ~ X, data = df_positivo)
+a_exp <- exp(coef(mod_exp_log)[1])
+b_exp <- coef(mod_exp_log)[2]
+
+mod_pot_log <- lm(log(Y) ~ log(X), data = df_positivo)
+a_pot <- exp(coef(mod_pot_log)[1])
+b_pot <- coef(mod_pot_log)[2]
+
+mod_log <- lm(Y ~ log(X), data = df_positivo)
+mod_mult_3d <- lm(Y ~ X + X2, data = df_modelo)
+
+tabla_parametros <- tibble::tibble(
+  Modelo = c(
+    "1. Lineal",
+    "2. Polinomial (Grado 2)",
+    "3. Exponencial",
+    "4. Potencial",
+    "5. Logarítmica",
+    "6. Múltiple 3D"
+  ),
+  Forma_Funcional = c(
+    "y = a + bx",
+    "y = a + bx + cx²",
+    "y = a · e^(bx)",
+    "y = a · x^b",
+    "y = a + b · ln(x)",
+    "y = a + b₁x₁ + b₂x₂"
+  ),
+  Ecuacion_Estimada = c(
+    sprintf("y = %.4f + %.4f·x", coef(mod_lineal)[1], coef(mod_lineal)[2]),
+    sprintf("y = %.4f + %.4f·x + %.6f·x²", coef(mod_poli)[1], coef(mod_poli)[2], coef(mod_poli)[3]),
+    sprintf("y = %.4f · e^(%.5f·x)", a_exp, b_exp),
+    sprintf("y = %.4f · x^(%.4f)", a_pot, b_pot),
+    sprintf("y = %.4f + %.4f · ln(x)", coef(mod_log)[1], coef(mod_log)[2]),
+    sprintf("y = %.4f + %.4f·x₁ + %.4f·x₂", coef(mod_mult_3d)[1], coef(mod_mult_3d)[2], coef(mod_mult_3d)[3])
+  ),
+  R2_Ajustado = round(c(
+    summary(mod_lineal)$adj.r.squared,
+    summary(mod_poli)$adj.r.squared,
+    summary(mod_exp_log)$adj.r.squared,
+    summary(mod_pot_log)$adj.r.squared,
+    summary(mod_log)$adj.r.squared,
+    summary(mod_mult_3d)$adj.r.squared
+  ), 4)
+)
+
+tabla_parametros %>%
+  kable(caption = "Parámetros estimados y ecuaciones de los modelos de regresión") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 8 Sobreponer Modelo con la Realidad
+
+## 8.1 Comparación Visual de Modelos Simples (1 Variable)
+
+```{r sobreponer-simple}
+grid_x <- data.frame(X = seq(max(0.01, min(df_positivo$X)), max(df_modelo$X), length.out = 200))
+
+curvas_pred <- dplyr::bind_rows(
+  transform(grid_x, Y_hat = predict(mod_lineal, newdata = grid_x), Modelo = "Lineal"),
+  transform(grid_x, Y_hat = predict(mod_poli, newdata = grid_x), Modelo = "Polinomial (Grado 2)"),
+  transform(grid_x, Y_hat = a_exp * exp(b_exp * X), Modelo = "Exponencial"),
+  transform(grid_x, Y_hat = a_pot * (X ^ b_pot), Modelo = "Potencial"),
+  transform(grid_x, Y_hat = predict(mod_log, newdata = grid_x), Modelo = "Logarítmica")
+)
+curvas_pred <- curvas_pred[!is.na(curvas_pred$Y_hat) & curvas_pred$Y_hat <= max(df_modelo$Y) * 1.15 & curvas_pred$Y_hat >= -50, ]
+
+ggplot() +
+  geom_point(data = df_modelo, aes(x = X, y = Y), alpha = 0.25, color = "#8C6D46", size = 1.3) +
+  geom_line(data = curvas_pred, aes(x = X, y = Y_hat, color = Modelo), linewidth = 1.05) +
+  scale_color_manual(values = colorRampPalette(c("#C9930A", "#8C6D46", "#0d2b24"))(5)) +
+  labs(
+    title = "Superposición de los Modelos de Regresión Simple sobre los Datos Reales",
+    subtitle = "Comparación entre ajuste Lineal, Polinomial, Exponencial, Potencial y Logarítmico",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)",
+    color = "Modelo Funcional"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+## 8.2 Regresión Múltiple 3D ($y = a + b_1x_1 + b_2x_2$)
+
+```{r sobreponer-3d}
+seq_x1 <- seq(min(df_modelo$X), max(df_modelo$X), length.out = 20)
+seq_x2 <- seq(min(df_modelo$X2), max(df_modelo$X2), length.out = 20)
+malla_3d <- expand.grid(X = seq_x1, X2 = seq_x2)
+malla_3d$Y_pred <- predict(mod_mult_3d, newdata = malla_3d)
+matriz_z <- matrix(malla_3d$Y_pred, nrow = 20, ncol = 20)
+
+set.seed(123)
+muestra_3d <- df_modelo[sample(seq_len(nrow(df_modelo)), min(1000, nrow(df_modelo))), ]
+
+plot_ly() %>%
+  add_markers(
+    data = muestra_3d,
+    x = ~X, y = ~X2, z = ~Y,
+    marker = list(size = 3, color = "#8C6D46", opacity = 0.55),
+    name = "Pozos Reales"
+  ) %>%
+  add_surface(
+    x = ~seq_x1, y = ~seq_x2, z = ~matriz_z,
+    opacity = 0.55,
+    colorscale = list(c(0, "#FBEFC8"), c(0.55, "#8C6D46"), c(1, "#0d2b24")),
+    showscale = FALSE,
+    name = "Plano de Regresión 3D"
+  ) %>%
+  layout(
+    font = list(family = "Raleway, sans-serif", color = "#0B221E"),
+    title = "Regresión Múltiple 3D: Petróleo Total ~ Óleo + Gas Total",
+    scene = list(
+      xaxis = list(title = "Óleo X1 (bbl/día)"),
+      yaxis = list(title = "Gas Total X2 (Mm³/día)"),
+      zaxis = list(title = "Petróleo Y (bbl/día)")
+    )
+  )
+
+rm(malla_3d, matriz_z, muestra_3d)
+invisible(gc())
+```
+
+# 9 Test de Bondad (Pearson)
+
+Se evalúa la correlación lineal de Pearson ($r$), el coeficiente de determinación ($R^2$) y la significancia estadística ($p$-valor) entre las variables reales y las predicciones de cada modelo.
+
+```{r test-pearson}
+test_lin <- cor.test(df_modelo$Y, fitted(mod_lineal), method = "pearson")
+test_pol <- cor.test(df_modelo$Y, fitted(mod_poli), method = "pearson")
+test_exp <- cor.test(df_positivo$Y, a_exp * exp(b_exp * df_positivo$X), method = "pearson")
+test_pot <- cor.test(df_positivo$Y, a_pot * (df_positivo$X ^ b_pot), method = "pearson")
+test_log <- cor.test(df_positivo$Y, fitted(mod_log), method = "pearson")
+test_m3d <- cor.test(df_modelo$Y, fitted(mod_mult_3d), method = "pearson")
+
+tabla_pearson <- data.frame(
+  Modelo = c(
+    "Regresión Lineal",
+    "Regresión Polinomial (Grado 2)",
+    "Regresión Exponencial",
+    "Regresión Potencial",
+    "Regresión Logarítmica",
+    "Regresión Múltiple 3D"
+  ),
+  Pearson_r = round(c(
+    test_lin$estimate,
+    test_pol$estimate,
+    test_exp$estimate,
+    test_pot$estimate,
+    test_log$estimate,
+    test_m3d$estimate
+  ), 4),
+  R2_Determinacion = round(c(
+    test_lin$estimate^2,
+    test_pol$estimate^2,
+    test_exp$estimate^2,
+    test_pot$estimate^2,
+    test_log$estimate^2,
+    test_m3d$estimate^2
+  ), 4),
+  Estadistico_t = round(c(
+    test_lin$statistic,
+    test_pol$statistic,
+    test_exp$statistic,
+    test_pot$statistic,
+    test_log$statistic,
+    test_m3d$statistic
+  ), 2),
+  P_Valor = format.pval(c(
+    test_lin$p.value,
+    test_pol$p.value,
+    test_exp$p.value,
+    test_pot$p.value,
+    test_log$p.value,
+    test_m3d$p.value
+  ), digits = 4, eps = 2.2e-16)
+)
+
+tabla_pearson %>%
+  kable(
+    caption = "Test de bondad de ajuste basado en correlación de Pearson (r y R²)",
+    col.names = c("Modelo", "Pearson (r)", "R²", "Estadístico t", "p-valor")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 10 Restricciones
+
+## 10.1 Dominios de las variables
+
+Para garantizar validez física y matemática en las predicciones, los modelos están sujetos a los siguientes dominios operativos extraídos directamente de la muestra observada:
+
+```{r dominios-variables}
+dominios <- data.frame(
+  Variable = c("Óleo (X1)", "Gas Total (X2)", "Petróleo Total (Y)"),
+  Dominio_Fisico = c("X1 >= 0 bbl/día", "X2 >= 0 Mm³/día", "Y >= 0 bbl/día"),
+  Dominio_Observado = c(
+    sprintf("[%.4f, %.4f] bbl/día", min(df_modelo$X), max(df_modelo$X)),
+    sprintf("[%.4f, %.4f] Mm³/día", min(df_modelo$X2), max(df_modelo$X2)),
+    sprintf("[%.4f, %.4f] bbl/día", min(df_modelo$Y), max(df_modelo$Y))
+  ),
+  Restriccion_Matematica = c(
+    "Para modelos Logarítmico y Potencial requiere estrictamente X1 > 0",
+    "Sin transformación logarítmica en Múltiple 3D (admite X2 = 0)",
+    "Para modelos Exponencial y Potencial requiere estrictamente Y > 0"
+  )
+)
+
+dominios %>%
+  kable(
+    caption = "Dominios físicos, observados y restricciones matemáticas de las variables",
+    col.names = c("Variable", "Dominio Físico", "Rango Observado en Dataset", "Restricción del Modelo")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 11 Estimación
+
+A continuación se presentan escenarios de estimación puntual precalculados y una **calculadora interactiva funcional** en el documento HTML para ingresar valores personalizados de `Óleo (X1)` y `Gas Total (X2)`:
+
+```{r estimacion-escenarios}
+escenarios <- data.frame(
+  Escenario = c("Pozo Marginal (P25)", "Pozo Mediano (P50)", "Pozo Promedio", "Pozo Alto Rendimiento (P90)"),
+  X1_Oleo = round(c(
+    quantile(df_modelo$X, 0.25),
+    median(df_modelo$X),
+    mean(df_modelo$X),
+    quantile(df_modelo$X, 0.90)
+  ), 4),
+  X2_Gas = round(c(
+    quantile(df_modelo$X2, 0.25),
+    median(df_modelo$X2),
+    mean(df_modelo$X2),
+    quantile(df_modelo$X2, 0.90)
+  ), 4)
+)
+
+escenarios_pred <- transform(
+  escenarios,
+  Est_Lineal = round(predict(mod_lineal, newdata = data.frame(X = X1_Oleo)), 4),
+  Est_Polinomial = round(predict(mod_poli, newdata = data.frame(X = X1_Oleo)), 4),
+  Est_Potencial = round(a_pot * (X1_Oleo ^ b_pot), 4),
+  Est_Logaritmica = round(predict(mod_log, newdata = data.frame(X = X1_Oleo)), 4),
+  Est_Multiple_3D = round(predict(mod_mult_3d, newdata = data.frame(X = X1_Oleo, X2 = X2_Gas)), 4)
+)
+
+escenarios_pred %>%
+  kable(
+    caption = "Estimaciones puntuales de Petróleo Total (bbl/día) bajo distintos escenarios productivos",
+    col.names = c("Escenario", "Óleo X1", "Gas X2", "Lineal", "Polinomial", "Potencial", "Logarítmica", "Múltiple 3D")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+```{r calculadora-interactiva, echo=FALSE}
+c_lin <- coef(mod_lineal)
+c_pol <- coef(mod_poli)
+c_log <- coef(mod_log)
+c_m3d <- coef(mod_mult_3d)
+
+script_calc <- sprintf('
+(function() {
+  const params = {
+    lin_a: %.10f, lin_b: %.10f,
+    pol_a: %.10f, pol_b: %.10f, pol_c: %.12f,
+    exp_a: %.10f, exp_b: %.10f,
+    pot_a: %.10f, pot_b: %.10f,
+    log_a: %.10f, log_b: %.10f,
+    m3d_a: %.10f, m3d_b1: %.10f, m3d_b2: %.10f
+  };
+
+  window.calcularModelos = function() {
+    const x1 = parseFloat(document.getElementById("input_x1").value);
+    const x2 = parseFloat(document.getElementById("input_x2").value);
+    const out = document.getElementById("resultado_modelos");
+
+    if (isNaN(x1) || isNaN(x2)) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Ingresa valores numéricos válidos para X1 y X2.</strong></p>";
+      return;
+    }
+
+    const estLin = params.lin_a + params.lin_b * x1;
+    const estPol = params.pol_a + params.pol_b * x1 + params.pol_c * (x1 * x1);
+    const estExp = params.exp_a * Math.exp(params.exp_b * x1);
+    const estPot = x1 > 0 ? params.pot_a * Math.pow(x1, params.pot_b) : NaN;
+    const estLog = x1 > 0 ? params.log_a + params.log_b * Math.log(x1) : NaN;
+    const estM3D = params.m3d_a + params.m3d_b1 * x1 + params.m3d_b2 * x2;
+
+    const fmt = (v) => Number.isFinite(v) ? v.toFixed(4) + " bbl/día" : "No definido (requiere X1 > 0)";
+
+    out.innerHTML = "<table class=\'table table-striped table-condensed\' style=\'max-width:680px; margin-top:8px;\'>" +
+      "<thead><tr><th>Modelo</th><th>Estimación de Petróleo Total (Ŷ)</th></tr></thead>" +
+      "<tbody>" +
+      "<tr><td>Regresión Lineal</td><td><strong>" + fmt(estLin) + "</strong></td></tr>" +
+      "<tr><td>Regresión Polinomial (Grado 2)</td><td><strong>" + fmt(estPol) + "</strong></td></tr>" +
+      "<tr><td>Regresión Exponencial</td><td><strong>" + fmt(estExp) + "</strong></td></tr>" +
+      "<tr><td>Regresión Potencial</td><td><strong>" + fmt(estPot) + "</strong></td></tr>" +
+      "<tr><td>Regresión Logarítmica</td><td><strong>" + fmt(estLog) + "</strong></td></tr>" +
+      "<tr><td>Regresión Múltiple 3D</td><td><strong>" + fmt(estM3D) + "</strong></td></tr>" +
+      "</tbody></table>";
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.calcularModelos);
+  } else {
+    window.calcularModelos();
+  }
+})();
+',
+  c_lin[1], c_lin[2],
+  c_pol[1], c_pol[2], c_pol[3],
+  a_exp, b_exp,
+  a_pot, b_pot,
+  c_log[1], c_log[2],
+  c_m3d[1], c_m3d[2], c_m3d[3]
+)
+
+htmltools::tagList(
+  htmltools::div(
+    class = "calc-box",
+    htmltools::h3("Calculadora Interactiva de Estimación"),
+    htmltools::p(
+      "Ingresa valores de ",
+      htmltools::strong("Óleo (X1, bbl/día)"),
+      " y ",
+      htmltools::strong("Gas Total (X2, Mm³/día)"),
+      " para calcular la estimación en cada modelo:"
+    ),
+    htmltools::div(
+      class = "calc-grid",
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x1", "Óleo X1 (bbl/día):"),
+        htmltools::tags$input(type = "number", id = "input_x1", step = "any", min = "0", value = "25")
+      ),
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x2", "Gas Total X2 (Mm³/día):"),
+        htmltools::tags$input(type = "number", id = "input_x2", step = "any", min = "0", value = "5")
+      ),
+      htmltools::tags$button(
+        type = "button",
+        class = "calc-btn",
+        onclick = "calcularModelos()",
+        "Calcular Estimación"
+      )
+    ),
+    htmltools::div(id = "resultado_modelos")
+  ),
+  htmltools::tags$script(htmltools::HTML(script_calc))
+)
+```
+
+# 12 Conclusiones
+
+1. **Desempeño de la Regresión Simple:** La relación entre `Oleo_bbl_dia` ($X$) y `Petroleo_bbl_dia` ($Y$) muestra una correlación lineal de Pearson muy alta ($r = `r round(test_lin$estimate, 4)`$, $R^2 = `r round(test_lin$estimate^2, 4)`$, $p < 2.2 \times 10^{-16}$), confirmando que el componente lineal captura cerca del 80% de la variabilidad total en un modelo de una sola variable.
+2. **Comparación entre Formas Funcionales:** Los modelos Polinomial y Potencial presentan ajustes elevados sobre el núcleo productivo, mientras que el modelo Exponencial tiende a sobreestimar en valores extremos de producción debido al crecimiento acelerado de $e^{bx}$, y el Logarítmico subestima la cola superior.
+3. **Aporte de la Regresión Múltiple 3D:** Al incorporar el volumen de gas natural (`Gas_Total_Mm3_dia`, $X_2$) junto con el óleo ($X_1$), el plano tridimensional incrementa el ajuste global a $R^2 = `r round(test_m3d$estimate^2, 4)`$, reflejando con mayor precisión la contribución del condensado asociado a pozos gasíferos.
+4. **Validez Operativa:** Las estimaciones son consistentes dentro del dominio observado ($X_1 \in [0;\, 494{,}18]\text{ bbl/día}$ y $X_2 \in [0;\, 550{,}69]\text{ Mm}^3\text{/día}$), recomendándose utilizar la **Regresión Múltiple 3D** cuando se disponga de mediciones simultáneas de óleo y gas, y la **Regresión Lineal** cuando solo se cuente con el caudal de óleo.

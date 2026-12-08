@@ -1,0 +1,365 @@
+---
+title: "Regresión Lineal — Producción de Hidrocarburos en Tierra (2023/01)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+    theme: readable
+    highlight: tango
+    self_contained: false
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+table th { background-color: #F2C14E; color: #0B221E; }
+table tr:nth-child(even) td { background-color: #EDEAE4; }
+table caption { color: #8C6D46; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+```
+
+# 1 Librerías
+
+Se emplean únicamente paquetes ligeros (`knitr` y funciones base de R) para evitar conflictos de librerías compartidas (`stringi`/`ICU`) y reducir el consumo de memoria RAM durante la compilación en Pandoc.
+
+```{r librerias}
+library(knitr)
+```
+
+# 2 Carga de Datos
+
+Búsqueda automática del archivo `2023_01_producao_Terra.csv`, lectura de las columnas estrictamente necesarias y liberación inmediata de memoria intermedia.
+
+```{r carga-datos}
+candidatos <- c(
+  "2023_01_producao_Terra.csv",
+  file.path("..", "2023_01_producao_Terra.csv"),
+  file.path("data", "2023_01_producao_Terra.csv"),
+  list.files(pattern = "producao_Terra\\.csv$", recursive = TRUE, full.names = TRUE)
+)
+candidatos <- candidatos[file.exists(candidatos)]
+
+if (length(candidatos) == 0) {
+  stop("No se encontró '2023_01_producao_Terra.csv' en el proyecto. Verifica que esté subido en la carpeta actual.")
+}
+
+ruta_archivo <- candidatos[1]
+
+# Leer solo las columnas requeridas (9: Óleo, 11: Petróleo Total) para minimizar uso de RAM
+col_classes <- rep("NULL", 48)
+col_classes[c(9, 11)] <- "character"
+
+raw_sub <- read.csv2(
+  file = ruta_archivo,
+  skip = 4,
+  header = FALSE,
+  sep = ";",
+  dec = ",",
+  colClasses = col_classes,
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8"
+)
+
+colnames(raw_sub) <- c("Oleo_bbl_dia", "Petroleo_bbl_dia")
+
+datos_lin <- data.frame(
+  X = as.numeric(gsub(",", ".", raw_sub$Oleo_bbl_dia)),
+  Y = as.numeric(gsub(",", ".", raw_sub$Petroleo_bbl_dia))
+)
+datos_lin <- datos_lin[!is.na(datos_lin$X) & !is.na(datos_lin$Y), ]
+
+rm(raw_sub, candidatos)
+invisible(gc())
+
+cat("Archivo cargado:", ruta_archivo, "\n")
+cat("Total de pozos válidos cargados:", nrow(datos_lin), "\n")
+```
+
+# 3 Selección de Variables
+
+Para el modelo de **regresión lineal simple** ($y = a + bx$) se seleccionan:
+
+* **Variable independiente ($X$):** `Oleo_bbl_dia` — Producción diaria de petróleo crudo (bbl/día).
+* **Variable dependiente ($Y$):** `Petroleo_bbl_dia` — Producción total diaria de petróleo equivalente líquido (bbl/día).
+
+```{r seleccion-variables}
+X <- datos_lin$X
+Y <- datos_lin$Y
+n_pozos <- length(X)
+
+cat("Número de observaciones válidas (N):", n_pozos, "\n")
+```
+
+# 4 Tabla de Pares de Valores
+
+## 4.1 Media de la variable Y por percentil de X
+
+Agrupación de los pozos en **20 intervalos cuantílicos (vigésimos percentiles)** de $X$ para calcular los pares de medias $(\bar{x}, \bar{y})$:
+
+```{r tabla-percentiles}
+cortes <- quantile(X, probs = seq(0, 1, by = 0.05), na.rm = TRUE)
+grupo <- findInterval(X, cortes, rightmost.closed = TRUE, all.inside = TRUE)
+
+tabla_percentiles <- do.call(rbind, lapply(1:20, function(g) {
+  idx <- which(grupo == g)
+  data.frame(
+    Grupo = g,
+    Percentil = paste0("P", g * 5),
+    N_Pozos = length(idx),
+    X_Min = round(min(X[idx]), 4),
+    X_Max = round(max(X[idx]), 4),
+    X_Media = round(mean(X[idx]), 4),
+    Y_Media = round(mean(Y[idx]), 4),
+    Y_SD = round(sd(Y[idx]), 4)
+  )
+}))
+
+kable(
+  tabla_percentiles,
+  format = "markdown",
+  col.names = c("Grupo", "Percentil", "N Pozos", "X Mín", "X Máx", "Media X (x̄)", "Media Y (ȳ)", "Desv. Est. Y")
+)
+```
+
+## 4.2 Máximos, mínimos y resumen general
+
+```{r resumen-general}
+resumen_stats <- data.frame(
+  Variable = c("Óleo (X) [bbl/día]", "Petróleo Total (Y) [bbl/día]"),
+  N = c(n_pozos, n_pozos),
+  Minimo = round(c(min(X), min(Y)), 4),
+  Q1 = round(c(quantile(X, 0.25), quantile(Y, 0.25)), 4),
+  Mediana = round(c(median(X), median(Y)), 4),
+  Media = round(c(mean(X), mean(Y)), 4),
+  Q3 = round(c(quantile(X, 0.75), quantile(Y, 0.75)), 4),
+  Maximo = round(c(max(X), max(Y)), 4),
+  Desv_Est = round(c(sd(X), sd(Y)), 4)
+)
+
+kable(
+  resumen_stats,
+  format = "markdown",
+  col.names = c("Variable", "N", "Mínimo", "Q1 (25%)", "Mediana", "Media", "Q3 (75%)", "Máximo", "Desv. Estándar")
+)
+```
+
+# 5 Gráfica de Dispersión
+
+## 5.1 Todos los valores (nube completa, `r n_pozos` pozos)
+
+```{r dispersion-completa}
+plot(
+  X, Y,
+  pch = 16,
+  cex = 0.55,
+  col = adjustcolor("#8C6D46", 0.35),
+  main = paste0("Dispersión Completa: Óleo vs. Petróleo Total (", n_pozos, " pozos)"),
+  xlab = "Óleo (bbl/día)",
+  ylab = "Petróleo Total (bbl/día)",
+  col.main = "#0d2b24",
+  col.lab = "#0B221E"
+)
+grid()
+```
+
+## 5.2 Pares ($\bar{x}$, $\bar{y}$) por percentil
+
+```{r dispersion-percentiles}
+plot(
+  tabla_percentiles$X_Media,
+  tabla_percentiles$Y_Media,
+  type = "b",
+  pch = 19,
+  lty = 2,
+  col = "#0d2b24",
+  main = "Pares de Medias (x̄, ȳ) Agrupados por Percentil",
+  xlab = "Media de Óleo por Percentil (x̄, bbl/día)",
+  ylab = "Media de Petróleo Total por Percentil (ȳ, bbl/día)",
+  col.main = "#0d2b24",
+  col.lab = "#0B221E"
+)
+grid()
+```
+
+# 6 Conjetura
+
+A partir de la nube completa de puntos y de la alineación casi recta de los pares $(\bar{x}, \bar{y})$ por percentil, se plantea la conjetura de que la relación entre el óleo producido ($X$) y el petróleo total ($Y$) sigue un **modelo lineal simple**:
+
+$$y = a + b \cdot x$$
+
+Dado que el petróleo total líquido corresponde físicamente a la suma del óleo crudo más el condensado recuperado, se espera un intercepto positivo pequeño ($a > 0$) y una pendiente cercana a la unidad ($b \approx 1$).
+
+# 7 Cálculo de Parámetros
+
+Estimación de los parámetros $a$ (intercepto) y $b$ (pendiente) mediante mínimos cuadrados ordinarios (`lm(Y ~ X)`):
+
+```{r calculo-parametros}
+mod_lineal <- lm(Y ~ X)
+resumen_lm <- summary(mod_lineal)
+
+a_est <- coef(mod_lineal)[1]
+b_est <- coef(mod_lineal)[2]
+
+tabla_param <- data.frame(
+  Parametro = c("Intercepto (a)", "Pendiente (b)"),
+  Estimacion = round(c(a_est, b_est), 6),
+  Error_Estandar = round(resumen_lm$coefficients[, 2], 6),
+  Estadistico_t = round(resumen_lm$coefficients[, 3], 2),
+  P_Valor = format.pval(resumen_lm$coefficients[, 4], digits = 4, eps = 2.2e-16)
+)
+
+kable(
+  tabla_param,
+  row.names = FALSE,
+  format = "markdown",
+  col.names = c("Parámetro", "Estimación", "Error Estándar", "Estadístico t", "p-valor")
+)
+```
+
+**Ecuación lineal estimada:**
+
+$$\hat{y} = `r round(a_est, 4)` + `r round(b_est, 4)` \cdot x$$
+
+# 8 Sobreponer Modelo con la Realidad
+
+```{r sobreponer-modelo}
+plot(
+  X, Y,
+  pch = 16,
+  cex = 0.5,
+  col = adjustcolor("#8C6D46", 0.30),
+  main = sprintf("Realidad vs. Modelo Lineal: y = %.4f + %.4f·x", a_est, b_est),
+  xlab = "Óleo (bbl/día)",
+  ylab = "Petróleo Total (bbl/día)",
+  col.main = "#0d2b24",
+  col.lab = "#0B221E"
+)
+abline(mod_lineal, col = "#0d2b24", lwd = 2.2)
+points(tabla_percentiles$X_Media, tabla_percentiles$Y_Media, pch = 19, col = "#C9930A", cex = 0.9)
+legend(
+  "topleft",
+  legend = c("Pozos reales", "Recta de regresión lineal", "Medias por percentil"),
+  col = c(adjustcolor("#8C6D46", 0.6), "#0d2b24", "#C9930A"),
+  pch = c(16, NA, 19),
+  lty = c(NA, 1, NA),
+  lwd = c(NA, 2.2, NA),
+  bty = "n"
+)
+grid()
+```
+
+# 9 Test de Bondad (Pearson)
+
+```{r test-pearson}
+test_p <- cor.test(X, Y, method = "pearson")
+
+tabla_bondad <- data.frame(
+  Indicador = c(
+    "Coeficiente de Correlación de Pearson (r)",
+    "Coeficiente de Determinación (R²)",
+    "R² Ajustado",
+    "Estadístico t",
+    "p-valor"
+  ),
+  Valor = c(
+    round(test_p$estimate, 4),
+    round(resumen_lm$r.squared, 4),
+    round(resumen_lm$adj.r.squared, 4),
+    round(test_p$statistic, 2),
+    format.pval(test_p$p.value, digits = 4, eps = 2.2e-16)
+  )
+)
+
+kable(
+  tabla_bondad,
+  format = "markdown",
+  col.names = c("Métrica Estadística", "Resultado")
+)
+```
+
+# 10 Restricciones
+
+## 10.1 Dominios de las variables
+
+```{r dominios-variables}
+tabla_dominios <- data.frame(
+  Variable = c("Óleo (X)", "Petróleo Total (Y)"),
+  Dominio_Fisico = c("X >= 0 bbl/día", "Y >= 0 bbl/día"),
+  Rango_Observado = c(
+    sprintf("[%.4f, %.4f] bbl/día", min(X), max(X)),
+    sprintf("[%.4f, %.4f] bbl/día", min(Y), max(Y))
+  ),
+  Restriccion_Operativa = c(
+    "Válido incluso para pozos cerrados (X = 0)",
+    "Físicamente debe cumplirse Y >= X"
+  )
+)
+
+kable(
+  tabla_dominios,
+  format = "markdown",
+  col.names = c("Variable", "Dominio Físico", "Rango Observado en Dataset", "Restricción del Modelo")
+)
+```
+
+# 11 Estimación
+
+```{r estimacion}
+valores_x <- round(c(
+  quantile(X, 0.25),
+  median(X),
+  mean(X),
+  quantile(X, 0.90),
+  250
+), 4)
+
+y_estimado <- round(predict(mod_lineal, newdata = data.frame(X = valores_x)), 4)
+
+tabla_est <- data.frame(
+  Escenario = c(
+    "Pozo Marginal (P25)",
+    "Pozo Mediano (P50)",
+    "Pozo Promedio",
+    "Pozo Alto Rendimiento (P90)",
+    "Pozo Productor Alto (250 bbl/día)"
+  ),
+  Oleo_X = valores_x,
+  Petroleo_Estimado_Y = y_estimado
+)
+
+kable(
+  tabla_est,
+  format = "markdown",
+  col.names = c("Escenario", "Óleo X (bbl/día)", "Petróleo Estimado Ŷ (bbl/día)")
+)
+```
+
+# 12 Conclusiones
+
+1. **Ajuste Lineal Significativo:** La regresión lineal simple $\hat{y} = `r round(a_est, 4)` + `r round(b_est, 4)` x$ alcanza una correlación de Pearson de $r = `r round(test_p$estimate, 4)`$ ($R^2 = `r round(resumen_lm$r.squared, 4)`$, $p < 2.2 \times 10^{-16}$), explicando el **`r round(resumen_lm$r.squared * 100, 2)`%** de la variabilidad total del petróleo producido mediante una sola variable explicativa.
+2. **Interpretación Física:** La pendiente $b = `r round(b_est, 4)`$ confirma una relación casi uno a uno entre el óleo crudo y el petróleo total diario, mientras que el intercepto $a = `r round(a_est, 4)`$ recoge el aporte medio del condensado en pozos con baja producción de óleo.
+3. **Eficiencia Computacional:** Al emplear funciones base de R y tablas Markdown ligeras (`format = "markdown"`), el documento compila con mínimo consumo de memoria RAM sin saturar el contenedor de Posit Cloud / RStudio Server.
+
+```{r limpieza-final, include=FALSE}
+rm(datos_lin, X, Y, mod_lineal)
+invisible(gc())
+```

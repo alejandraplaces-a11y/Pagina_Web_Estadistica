@@ -1,0 +1,478 @@
+---
+title: "Regresión Polinomial y Exponencial — Producción de Hidrocarburos en Tierra (2023/01)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: readable
+    highlight: tango
+    number_sections: false
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+.table > thead > tr > th { background-color: #F2C14E !important; color: #0B221E; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #EDEAE4 !important; }
+.table > caption { color: #8C6D46; font-size: 13px; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9,
+  fig.height = 5.5,
+  fig.align = "center"
+)
+```
+
+# 1. Librerías
+
+```{r librerias}
+paquetes <- c("tidyverse", "knitr", "kableExtra", "scales", "broom")
+instalados <- paquetes %in% rownames(installed.packages())
+if (any(!instalados)) {
+  install.packages(paquetes[!instalados], repos = "https://cloud.r-project.org")
+}
+
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+library(scales)
+library(broom)
+```
+
+# 2. Carga de datos
+
+Se carga el archivo `2023_01_producao_Terra.csv` correspondiente a la producción terrestre de hidrocarburos (período `2023/01`), omitiendo las 4 filas iniciales de encabezado multinivel y ajustando el separador de columnas (`;`) y decimales (`,`).
+
+```{r carga-datos}
+ruta_archivo <- "2023_01_producao_Terra.csv"
+
+raw_data <- read.csv2(
+  file = ruta_archivo,
+  skip = 4,
+  header = FALSE,
+  sep = ";",
+  dec = ",",
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8"
+)
+
+colnames(raw_data)[1:22] <- c(
+  "Estado",
+  "Bacia",
+  "Nome_Poco_ANP",
+  "Nome_Poco_Operador",
+  "Campo",
+  "Operador",
+  "Numero_Contrato",
+  "Periodo",
+  "Oleo_bbl_dia",
+  "Condensado_bbl_dia",
+  "Petroleo_bbl_dia",
+  "Gas_Associado_Mm3_dia",
+  "Gas_Nao_Associado_Mm3_dia",
+  "Gas_Total_Mm3_dia",
+  "Volume_Gas_Royalties_Mm3_dia",
+  "Agua_bbl_dia",
+  "Instalacao_Destino",
+  "Tipo_Instalacao",
+  "Tempo_Producao_hs_mes",
+  "Periodo_Carga",
+  "Corrente",
+  "Grau_API"
+)
+
+vars_numericas <- c(
+  "Oleo_bbl_dia",
+  "Condensado_bbl_dia",
+  "Petroleo_bbl_dia",
+  "Gas_Associado_Mm3_dia",
+  "Gas_Nao_Associado_Mm3_dia",
+  "Gas_Total_Mm3_dia",
+  "Volume_Gas_Royalties_Mm3_dia",
+  "Agua_bbl_dia",
+  "Tempo_Producao_hs_mes",
+  "Grau_API"
+)
+
+datos_pozos <- raw_data %>%
+  mutate(across(all_of(vars_numericas), ~ as.numeric(gsub(",", ".", as.character(.x)))))
+
+cat("Total de registros cargados:", nrow(datos_pozos), "pozos\n")
+```
+
+# 3. Selección de variables
+
+Para el análisis combinado de **Regresión Polinomial y Exponencial** por tramos del dominio de $X$, se seleccionan:
+
+* **Variable independiente ($X$):** `Oleo_bbl_dia` — Producción diaria de óleo (bbl/día).
+* **Variable dependiente ($Y$):** `Petroleo_bbl_dia` — Producción total diaria de petróleo (bbl/día).
+
+```{r seleccion-variables}
+df_pe <- datos_pozos %>%
+  select(
+    Estado, Bacia, Campo, Operador,
+    X = Oleo_bbl_dia,
+    Y = Petroleo_bbl_dia
+  ) %>%
+  filter(!is.na(X), !is.na(Y), X > 0, Y > 0)
+
+cat("Pozos válidos con producción positiva (X > 0, Y > 0):", nrow(df_pe), "\n")
+```
+
+# 4. Tablas
+
+## 4.1 Tabla de valores
+
+Estadísticos descriptivos generales y muestra de los primeros registros del conjunto analizado:
+
+```{r tabla-valores}
+resumen_valores <- df_pe %>%
+  summarise(
+    Variable = c("Óleo (X) [bbl/día]", "Petróleo Total (Y) [bbl/día]"),
+    N = c(n(), n()),
+    Minimo = round(c(min(X), min(Y)), 4),
+    Q1 = round(c(quantile(X, 0.25), quantile(Y, 0.25)), 4),
+    Mediana = round(c(median(X), median(Y)), 4),
+    Media = round(c(mean(X), mean(Y)), 4),
+    Q3 = round(c(quantile(X, 0.75), quantile(Y, 0.75)), 4),
+    Maximo = round(c(max(X), max(Y)), 4),
+    Desv_Est = round(c(sd(X), sd(Y)), 4)
+  )
+
+resumen_valores %>%
+  kable(
+    caption = "Estadísticos descriptivos de las variables seleccionadas (X > 0, Y > 0)",
+    col.names = c("Variable", "N", "Mínimo", "Q1", "Mediana", "Media", "Q3", "Máximo", "Desv. Estándar")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+
+head(df_pe %>% select(Estado, Bacia, Campo, X, Y), 10) %>%
+  mutate(X = round(X, 4), Y = round(Y, 4)) %>%
+  kable(
+    caption = "Primeros 10 pares de valores observados (X, Y)",
+    col.names = c("Estado", "Cuenca (Bacia)", "Campo", "Óleo X (bbl/día)", "Petróleo Y (bbl/día)")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+## 4.2 Tabla de pares (X, Y) usando la media
+
+Se agrupan los pozos en **20 intervalos cuantílicos (vigésimos percentiles)** de $X$, calculando la **media** $(\bar{x}, \bar{y})$ de cada grupo para visualizar la trayectoria promedio:
+
+```{r tabla-pares-media}
+tabla_medias <- df_pe %>%
+  mutate(Grupo = ntile(X, 20)) %>%
+  group_by(Grupo) %>%
+  summarise(
+    Percentil = paste0("P", Grupo * 5),
+    N_Pozos = n(),
+    X_Media = round(mean(X), 4),
+    Y_Media = round(mean(Y), 4),
+    ln_Y_Media = round(log(mean(Y)), 4),
+    .groups = "drop"
+  )
+
+tabla_medias %>%
+  kable(
+    caption = "Tabla de pares (X, Y) agrupados por percentil usando la media",
+    col.names = c("Grupo", "Percentil", "N Pozos", "Media X (x̄)", "Media Y (ȳ)", "ln(ȳ)")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+## 4.3 División en tres partes según el valor máximo de X
+
+Tomando el valor máximo observado de $X$ ($X_{\max} = `r round(max(df_pe$X), 4)`\text{ bbl/día}$), se divide el rango $[0, X_{\max}]$ en **tres intervalos iguales** de amplitud $\Delta X = X_{\max} / 3$:
+
+* **Parte 1 (Tramo Bajo):** $X \in (0,\; X_{\max}/3]$
+* **Parte 2 (Tramo Medio):** $X \in (X_{\max}/3,\; 2X_{\max}/3]$
+* **Parte 3 (Tramo Alto):** $X \in (2X_{\max}/3,\; X_{\max}]$
+
+```{r division-tres-partes}
+x_max <- max(df_pe$X)
+corte_1 <- x_max / 3
+corte_2 <- 2 * x_max / 3
+
+df_pe <- df_pe %>%
+  mutate(
+    Tramo = case_when(
+      X <= corte_1 ~ "Parte 1: Tramo Bajo",
+      X <= corte_2 ~ "Parte 2: Tramo Medio",
+      TRUE ~ "Parte 3: Tramo Alto"
+    )
+  )
+
+parte_1 <- df_pe %>% filter(X <= corte_1)
+parte_2 <- df_pe %>% filter(X > corte_1, X <= corte_2)
+parte_3 <- df_pe %>% filter(X > corte_2)
+
+resumen_tramos <- tibble(
+  Subdivision = c(
+    "Parte 1 (0 a 1/3 X_max)",
+    "Parte 2 (1/3 a 2/3 X_max)",
+    "Parte 3 (2/3 a X_max)"
+  ),
+  Rango_X = c(
+    sprintf("(0.0000, %.4f]", corte_1),
+    sprintf("(%.4f, %.4f]", corte_1, corte_2),
+    sprintf("(%.4f, %.4f]", corte_2, x_max)
+  ),
+  N_Pozos = c(nrow(parte_1), nrow(parte_2), nrow(parte_3)),
+  Media_X = round(c(mean(parte_1$X), mean(parte_2$X), mean(parte_3$X)), 4),
+  Media_Y = round(c(mean(parte_1$Y), mean(parte_2$Y), mean(parte_3$Y)), 4),
+  Modelo_Asignado = c(
+    "Modelo Exponencial (y = a · e^(bx))",
+    "Modelo Polinómico Grado 2 (y = a + bx + cx²)",
+    "Modelo Exponencial (y = a · e^(bx))"
+  )
+)
+
+resumen_tramos %>%
+  kable(
+    caption = sprintf("División del dominio en tres partes según X_max = %.4f bbl/día", x_max),
+    col.names = c("Subdivisión", "Intervalo de Óleo X", "N Pozos", "Media X", "Media Y", "Modelo Asignado")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+# 5. Gráfica de Dispersión
+
+Visualización de la nube completa de observaciones diferenciada por los tres tramos del dominio de $X$ junto con los pares de medias $(\bar{x}, \bar{y})$ por percentil:
+
+```{r grafica-dispersion}
+ggplot() +
+  geom_point(data = df_pe, aes(x = X, y = Y, color = Tramo), alpha = 0.45, size = 1.6) +
+  geom_point(data = tabla_medias, aes(x = X_Media, y = Y_Media), color = "#0B221E", size = 2.6) +
+  geom_vline(xintercept = c(corte_1, corte_2), linetype = "dashed", color = "#8C6D46", linewidth = 0.8) +
+  scale_color_manual(values = c(
+    "Parte 1: Tramo Bajo" = "#8C6D46",
+    "Parte 2: Tramo Medio" = "#C9930A",
+    "Parte 3: Tramo Alto" = "#0d2b24"
+  )) +
+  labs(
+    title = "Gráfica de Dispersión Dividida en Tres Partes según X_max",
+    subtitle = "Líneas punteadas verticales indican los cortes en 1/3 X_max y 2/3 X_max; puntos oscuros: medias por percentil",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)",
+    color = "Subdivisión del Dominio"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 6. Conjetura
+
+Dado que el comportamiento de la dispersión de pozos presenta densidades y pendientes diferenciadas entre el régimen de baja producción (donde se concentra la gran mayoría de pozos), el régimen intermedio de transición y el régimen de pozos de alto caudal, se conjetura que un **modelado por tramos** permite capturar mejor la dinámica local:
+
+1. **Parte 1 (Tramo Bajo):** Crecimiento exponencial acelerado desde caudales cercanos a cero hasta $X_{\max}/3$ ($y = a_1 \cdot e^{b_1 x}$).
+2. **Parte 2 (Tramo Medio):** Curvatura suave cuadrática en la zona de transición intermedia ($y = a_2 + b_2 x + c_2 x^2$).
+3. **Parte 3 (Tramo Alto):** Comportamiento exponencial en el estrato superior de pozos de alto rendimiento ($y = a_3 \cdot e^{b_3 x}$).
+
+# 7. Cálculo de Parámetros
+
+## Parte 1 — Modelo exponencial
+
+Ajuste del modelo exponencial $y = a_1 \cdot e^{b_1 x}$ mediante linealización logarítmica $\ln(y) = \ln(a_1) + b_1 x$ sobre el tramo $X \in (0,\; `r round(corte_1, 4)`]$:
+
+```{r parte-1-exponencial}
+mod_p1_log <- lm(log(Y) ~ X, data = parte_1)
+a1 <- exp(coef(mod_p1_log)[1])
+b1 <- coef(mod_p1_log)[2]
+
+tibble(
+  Tramo = "Parte 1 — Modelo Exponencial",
+  N = nrow(parte_1),
+  Parametro_a = round(a1, 6),
+  Parametro_b = round(b1, 6),
+  Ecuacion = sprintf("y = %.4f · e^(%.5f · x)", a1, b1),
+  R2_Log = round(summary(mod_p1_log)$r.squared, 4)
+) %>%
+  kable(caption = "Parámetros del Modelo Exponencial — Parte 1") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+## Parte 2 — Modelo polinómico (grado 2)
+
+Ajuste del modelo polinómico cuadrático $y = a_2 + b_2 x + c_2 x^2$ sobre el tramo intermedio $X \in (`r round(corte_1, 4)`,\; `r round(corte_2, 4)`]$:
+
+```{r parte-2-polinomico}
+mod_p2_poli <- lm(Y ~ poly(X, 2, raw = TRUE), data = parte_2)
+a2 <- coef(mod_p2_poli)[1]
+b2 <- coef(mod_p2_poli)[2]
+c2 <- coef(mod_p2_poli)[3]
+
+tibble(
+  Tramo = "Parte 2 — Modelo Polinómico (Grado 2)",
+  N = nrow(parte_2),
+  a = round(a2, 6),
+  b = round(b2, 6),
+  c = round(c2, 6),
+  Ecuacion = sprintf("y = %.4f + %.4f·x + %.6f·x²", a2, b2, c2),
+  R2 = round(summary(mod_p2_poli)$r.squared, 4)
+) %>%
+  kable(caption = "Parámetros del Modelo Polinómico (Grado 2) — Parte 2") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+## Parte 3 — Modelo exponencial
+
+Ajuste del modelo exponencial $y = a_3 \cdot e^{b_3 x}$ mediante linealización logarítmica $\ln(y) = \ln(a_3) + b_3 x$ sobre el tramo superior $X \in (`r round(corte_2, 4)`,\; `r round(x_max, 4)`]$:
+
+```{r parte-3-exponencial}
+mod_p3_log <- lm(log(Y) ~ X, data = parte_3)
+a3 <- exp(coef(mod_p3_log)[1])
+b3 <- coef(mod_p3_log)[2]
+
+tibble(
+  Tramo = "Parte 3 — Modelo Exponencial",
+  N = nrow(parte_3),
+  Parametro_a = round(a3, 6),
+  Parametro_b = round(b3, 6),
+  Ecuacion = sprintf("y = %.4f · e^(%.5f · x)", a3, b3),
+  R2_Log = round(summary(mod_p3_log)$r.squared, 4)
+) %>%
+  kable(caption = "Parámetros del Modelo Exponencial — Parte 3") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+# 8. Realidad y modelo
+
+Se superponen las curvas ajustadas de cada parte sobre los datos reales observados en todo el rango de producción:
+
+```{r realidad-y-modelo}
+grid_p1 <- tibble(X = seq(min(parte_1$X), corte_1, length.out = 200)) %>%
+  mutate(Y_hat = a1 * exp(b1 * X), Modelo = "Parte 1: Exponencial")
+
+grid_p2 <- tibble(X = seq(corte_1, corte_2, length.out = 150)) %>%
+  mutate(Y_hat = predict(mod_p2_poli, newdata = tibble(X = X)), Modelo = "Parte 2: Polinómico (Grado 2)")
+
+grid_p3 <- tibble(X = seq(corte_2, x_max, length.out = 150)) %>%
+  mutate(Y_hat = a3 * exp(b3 * X), Modelo = "Parte 3: Exponencial")
+
+curvas_tramos <- bind_rows(grid_p1, grid_p2, grid_p3) %>%
+  filter(Y_hat <= max(df_pe$Y) * 1.25)
+
+ggplot() +
+  geom_point(data = df_pe, aes(x = X, y = Y), alpha = 0.25, color = "#8C6D46", size = 1.4) +
+  geom_line(data = curvas_tramos, aes(x = X, y = Y_hat, color = Modelo), linewidth = 1.2) +
+  geom_vline(xintercept = c(corte_1, corte_2), linetype = "dotted", color = "#8C6D46") +
+  scale_color_manual(values = c(
+    "Parte 1: Exponencial" = "#8C6D46",
+    "Parte 2: Polinómico (Grado 2)" = "#C9930A",
+    "Parte 3: Exponencial" = "#0d2b24"
+  )) +
+  labs(
+    title = "Realidad vs. Modelo por Tramos (Exponencial y Polinómico)",
+    subtitle = "Superposición de los tres modelos locales sobre la nube de pozos reales",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)",
+    color = "Modelo por Tramo"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 9. Test
+
+Se evalúa la bondad de ajuste mediante el coeficiente de correlación de Pearson ($r$) y el coeficiente de determinación ($R^2$) para cada una de las tres partes:
+
+```{r test-bondad}
+test_p1 <- cor.test(parte_1$Y, a1 * exp(b1 * parte_1$X), method = "pearson")
+test_p2 <- cor.test(parte_2$Y, fitted(mod_p2_poli), method = "pearson")
+test_p3 <- cor.test(parte_3$Y, a3 * exp(b3 * parte_3$X), method = "pearson")
+
+tabla_test <- tibble(
+  Tramo_Modelo = c(
+    "Parte 1 — Modelo Exponencial",
+    "Parte 2 — Modelo Polinómico (Grado 2)",
+    "Parte 3 — Modelo Exponencial"
+  ),
+  N_Pozos = c(nrow(parte_1), nrow(parte_2), nrow(parte_3)),
+  Pearson_r = round(c(test_p1$estimate, test_p2$estimate, test_p3$estimate), 4),
+  R2 = round(c(test_p1$estimate^2, test_p2$estimate^2, test_p3$estimate^2), 4),
+  Estadistico_t = round(c(test_p1$statistic, test_p2$statistic, test_p3$statistic), 2),
+  P_Valor = format.pval(c(test_p1$p.value, test_p2$p.value, test_p3$p.value), digits = 4, eps = 2.2e-16)
+)
+
+tabla_test %>%
+  kable(
+    caption = "Test de bondad de ajuste de Pearson por cada tramo del modelo",
+    col.names = c("Tramo y Modelo", "N Pozos", "Pearson (r)", "R²", "Estadístico t", "p-valor")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+# 10. Restricciones
+
+1. **Dominio estricto de positividad ($X > 0, Y > 0$):** Los modelos exponenciales de las Partes 1 y 3 requieren $Y > 0$ para aplicar la transformación $\ln(Y)$.
+2. **Restricciones por intervalo de aplicación:** Cada ecuación es válida exclusivamente dentro de su subdominio definido por $X_{\max} = `r round(x_max, 4)`\text{ bbl/día}$:
+   * **Parte 1:** $0 < X \le `r round(corte_1, 4)`\text{ bbl/día}$
+   * **Parte 2:** $`r round(corte_1, 4)` < X \le `r round(corte_2, 4)`\text{ bbl/día}$
+   * **Parte 3:** $`r round(corte_2, 4)` < X \le `r round(x_max, 4)`\text{ bbl/día}$
+3. **Cautela en extrapolación exponencial:** La función $a \cdot e^{bx}$ crece rápidamente fuera del intervalo de calibración, por lo que no debe extrapolarse por encima de $X_{\max}$.
+
+# 11. Estimación
+
+Se realizan estimaciones puntuales evaluando cada valor de $X$ con el modelo correspondiente a su tramo:
+
+```{r estimacion}
+valores_prueba <- tibble(
+  Escenario = c(
+    "Tramo Bajo — Pozo pequeño (10 bbl/día)",
+    "Tramo Bajo — Pozo moderado (80 bbl/día)",
+    "Tramo Medio — Pozo intermedio (200 bbl/día)",
+    "Tramo Medio — Pozo alto (280 bbl/día)",
+    "Tramo Alto — Pozo muy alto (360 bbl/día)",
+    "Tramo Alto — Pozo extremo (450 bbl/día)"
+  ),
+  X_Oleo = c(10, 80, 200, 280, 360, 450)
+) %>%
+  mutate(
+    Tramo_Aplicado = case_when(
+      X_Oleo <= corte_1 ~ "Parte 1 (Exponencial)",
+      X_Oleo <= corte_2 ~ "Parte 2 (Polinómico Gr. 2)",
+      TRUE ~ "Parte 3 (Exponencial)"
+    ),
+    Petroleo_Estimado_Y = round(case_when(
+      X_Oleo <= corte_1 ~ a1 * exp(b1 * X_Oleo),
+      X_Oleo <= corte_2 ~ as.numeric(predict(mod_p2_poli, newdata = tibble(X = X_Oleo))),
+      TRUE ~ a3 * exp(b3 * X_Oleo)
+    ), 4)
+  )
+
+valores_prueba %>%
+  kable(
+    caption = "Estimaciones puntuales de Petróleo Total (bbl/día) según el tramo correspondiente",
+    col.names = c("Escenario", "Óleo X (bbl/día)", "Modelo Aplicado", "Petróleo Estimado Ŷ (bbl/día)")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+```
+
+# 12. Conclusión
+
+1. **Partición del Dominio según $X_{\max}$:** La división en tres subintervalos iguales a partir de $X_{\max} = `r round(x_max, 4)`\text{ bbl/día}$ permite aislar el comportamiento masivo de los pozos de bajo caudal (Parte 1) respecto de los pozos intermedios (Parte 2) y de alta producción (Parte 3).
+2. **Desempeño del Modelo Polinómico (Parte 2) vs. Exponenciales (Partes 1 y 3):** El modelo polinómico de grado 2 en el tramo intermedio alcanza un ajuste sumamente preciso ($r = `r round(test_p2$estimate, 4)`$, $R^2 = `r round(test_p2$estimate^2, 4)`$), mientras que los modelos exponenciales locales en los tramos 1 y 3 capturan la tasa de crecimiento relativo dentro de sus respectivos límites sin incurrir en la explosión exponencial que ocurriría si se aplicara una única curva exponencial a todo el rango $[0, X_{\max}]$.
+3. **Recomendación Práctica:** Para estimaciones en el rango intermedio y superior del dataset terrestre `2023/01`, el enfoque segmentado garantiza coherencia física siempre que cada ecuación se evalúe estrictamente dentro de su intervalo asignado.

@@ -152,92 +152,204 @@
               <div><dt>Exponente b · IC 95 %</dt><dd><span class="metric-value" data-target="1.057" data-decimals="3">1,057</span> <span class="metric-unit">[0,935; 1,179]</span></dd></div>
               <div><dt>Múltiple recomendado · R²</dt><dd><span class="metric-value" data-target="0.809" data-decimals="3">0,809</span> <span class="metric-unit">ln y = f(ln x₁, ln x₂)</span></dd></div>
             </dl>
-            <noscript><p class="status status-error">Las tablas y gráficas de esta página se generan con JavaScript. Las cifras clave y los dictámenes están en este resumen y en las tarjetas de modelos.</p></noscript>
+            <noscript><p class="status status-error">Las tablas y gráficas de esta página se generan con JavaScript. Las cifras clave están en este resumen y las fórmulas de cada modelo, en las tarjetas de arriba.</p></noscript>
           </div>
         </section>
 
         <section class="section" id="galeria-modelos" aria-labelledby="galeria-titulo">
           <div class="container">
-            <p class="section-kicker">Modelos de regresión</p>
+            <p class="section-kicker reg-miga"><a href="../estadistica/estadistica.html">Análisis de datos</a> / Modelos de regresión</p>
             <h2 id="galeria-titulo" class="subsection-title">Modelado de relaciones</h2>
-            
-            <h3 class="grupo-modelos">Regresión simple de una variable</h3>
-            <ul class="modelo-galeria">
-              <li class="modelo-tarjeta ">
-                <p class="modelo-tipo">Simple</p>
-                <h3>Lineal</h3>
-                <p class="modelo-formula">y = a + b·x</p>
-                <p class="modelo-ajuste">ŷ = 178,91 + 6,362·x</p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 54.98%"></span></div>
-                <p class="modelo-r2">R² = 0,550 · r = 0,742</p>
-                <p><span class="veredicto es-descartado">Depende de 2 campos</span></p>
-                <a class="modelo-enlace" href="regresion-lineal.html">Ver modelo <span aria-hidden="true">→</span></a>
-              </li>
-              <li class="modelo-tarjeta es-elegido">
-                <p class="modelo-tipo">Simple · elegido</p>
-                <h3>Potencial</h3>
-                <p class="modelo-formula">y = a·xᵇ</p>
-                <p class="modelo-ajuste">ŷ = 8,818·x<sup>1,057</sup></p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 64.17%"></span></div>
-                <p class="modelo-r2">R² = 0,642 · r = 0,801</p>
-                <p><span class="veredicto es-elegido">Elegido</span></p>
-                <a class="modelo-enlace" href="regresion-potencial.html">Ver modelo <span aria-hidden="true">→</span></a>
-              </li>
-              <li class="modelo-tarjeta ">
-                <p class="modelo-tipo">Simple</p>
-                <h3>Exponencial</h3>
-                <p class="modelo-formula">y = a·e<sup>b·x</sup></p>
-                <p class="modelo-ajuste">ŷ = 49,69·e<sup>0,00875·x</sup></p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 17.83%"></span></div>
-                <p class="modelo-r2">R² = 0,178 · r = 0,422</p>
-                <p><span class="veredicto es-descartado">Ajuste débil</span></p>
-                <a class="modelo-enlace" href="regresion-exponencial.html">Ver modelo <span aria-hidden="true">→</span></a>
-              </li>
-              <li class="modelo-tarjeta ">
-                <p class="modelo-tipo">Simple</p>
-                <h3>Logarítmica</h3>
-                <p class="modelo-formula">y = a + b·ln x</p>
-                <p class="modelo-ajuste">ŷ = −225,28 + 320,41·ln x</p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 34.37%"></span></div>
-                <p class="modelo-r2">R² = 0,344 · r = 0,586</p>
-                <p><span class="veredicto es-descartado">Predice óleo negativo</span></p>
-                <a class="modelo-enlace" href="regresion-logaritmica.html">Ver modelo <span aria-hidden="true">→</span></a>
-              </li>
-              <li class="modelo-tarjeta ">
-                <p class="modelo-tipo">Simple</p>
-                <h3>Polinómica</h3>
-                <p class="modelo-formula">y = a + b·x + c·x²</p>
-                <p class="modelo-ajuste">ŷ = 152,08 + 7,991·x − 0,00219·x²</p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 55.45%"></span></div>
-                <p class="modelo-r2">R² = 0,555 · R = 0,745</p>
-                <p><span class="veredicto es-descartado">x² no significativo</span></p>
-                <a class="modelo-enlace" href="regresion-polinomica.html">Ver modelo <span aria-hidden="true">→</span></a>
-              </li>
-            </ul>
 
-            <h3 class="grupo-modelos">Regresión múltiple con dos variables</h3>
-            <ul class="modelo-galeria galeria-multiple">
-              <li class="modelo-tarjeta es-multiple">
-                <p class="modelo-tipo">Múltiple · recomendado</p>
-                <h3>Múltiple logarítmica</h3>
-                <p class="modelo-formula">ln y = b₀ + b₁·ln x₁ + b₂·ln x₂</p>
-                <p class="modelo-ajuste">ŷ = 21,14·x₁<sup>0,678</sup>·x₂<sup>0,327</sup></p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 80.91%"></span></div>
-                <p class="modelo-r2">R² = 0,809 · ajustado 0,807</p>
-                <p><span class="veredicto es-elegido">Recomendado</span></p>
-                <a class="modelo-enlace" href="regresion-multiple.html">Ver el plano 3D <span aria-hidden="true">→</span></a>
-              </li>
-              <li class="modelo-tarjeta ">
-                <p class="modelo-tipo">Múltiple · comparación</p>
-                <h3>Múltiple lineal</h3>
-                <p class="modelo-formula">y = b₀ + b₁·x₁ + b₂·x₂</p>
-                <p class="modelo-ajuste">ŷ = 118,67 + 6,346·x₁ + 0,689·x₂</p>
-                <div class="modelo-barra" aria-hidden="true"><span style="width: 78.12%"></span></div>
-                <p class="modelo-r2">R² = 0,781 · sin 4 campos: 0,488</p>
-                <p><span class="veredicto es-descartado">Inestable</span></p>
-                <a class="modelo-enlace" href="regresion-multiple.html#comparacion-multiple">Ver la comparación <span aria-hidden="true">→</span></a>
-              </li>
-            </ul>
+            <div class="regression-group">
+              <h3 class="regression-group-title">Regresión simple <span class="regression-badge">1 variable</span></h3>
+              <p class="regression-group-desc">Relación entre una variable independiente y una dependiente bajo distintos modelos funcionales.</p>
+
+              <div class="regression-grid regression-grid-simple">
+                <article class="regression-card" data-expanded="false">
+                  <div class="card-top-drawing">
+                    <div class="dots-grid" aria-hidden="true"></div>
+                    <div class="card-illustration">
+                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una nube de puntos y una recta ajustada que la atraviesa">
+                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
+                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="58" y1="116" x2="282" y2="48" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
+                        <g fill="#0B251E">
+                          <circle cx="72" cy="108" r="3.4" /><circle cx="90" cy="102" r="3.4" /><circle cx="108" cy="106" r="3.4" />
+                          <circle cx="126" cy="92" r="3.4" /><circle cx="144" cy="96" r="3.4" /><circle cx="162" cy="86" r="3.4" />
+                          <circle cx="184" cy="84" r="3.4" /><circle cx="208" cy="72" r="3.4" /><circle cx="232" cy="68" r="3.4" />
+                          <circle cx="256" cy="58" r="3.4" /><circle cx="274" cy="50" r="3.4" />
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="decorative-lines" aria-hidden="true"></div>
+                  </div>
+                  <div class="card-bottom-info">
+                    <div class="card-header-row">
+                      <h3 class="card-title">Regresión lineal</h3>
+                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-lineal" aria-label="Expandir modelo">
+                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
+                      </button>
+                    </div>
+                    <div class="card-expand-content" id="detalle-modelo-lineal">
+                      <p class="formula-text">Fórmula: y = a + bx</p>
+                      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="regression-card" data-expanded="false">
+                  <div class="card-top-drawing">
+                    <div class="dots-grid" aria-hidden="true"></div>
+                    <div class="card-illustration">
+                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una curva polinómica ondulada, una curva exponencial punteada y puntos dispersos">
+                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
+                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <path d="M 56 114 C 130 108 210 86 284 38" fill="none" stroke="#0B251E" stroke-width="2" stroke-dasharray="5 6" opacity="0.5" stroke-linecap="round" />
+                        <path d="M 56 112 C 96 110 102 78 138 74 C 178 70 196 96 224 80 C 250 66 264 48 284 42" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
+                        <g fill="#0B251E">
+                          <circle cx="68" cy="108" r="3.4" /><circle cx="92" cy="100" r="3.4" /><circle cx="114" cy="94" r="3.4" />
+                          <circle cx="138" cy="84" r="3.4" /><circle cx="162" cy="76" r="3.4" /><circle cx="186" cy="68" r="3.4" />
+                          <circle cx="210" cy="72" r="3.4" /><circle cx="234" cy="62" r="3.4" /><circle cx="258" cy="52" r="3.4" />
+                          <circle cx="278" cy="44" r="3.4" />
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="decorative-lines" aria-hidden="true"></div>
+                  </div>
+                  <div class="card-bottom-info">
+                    <div class="card-header-row">
+                      <h3 class="card-title">Regresión polinomial y exponencial</h3>
+                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-polinomial" aria-label="Expandir modelo">
+                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
+                      </button>
+                    </div>
+                    <div class="card-expand-content" id="detalle-modelo-polinomial">
+                      <p class="formula-text">Fórmula: y = a + bx + cx² + ... | y = a · e<sup>b·x</sup></p>
+                      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="regression-card" data-expanded="false">
+                  <div class="card-top-drawing">
+                    <div class="dots-grid" aria-hidden="true"></div>
+                    <div class="card-illustration">
+                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una curva potencial creciente y puntos dispersos">
+                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
+                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <path d="M 60 116 C 110 104 152 78 196 64 C 230 54 262 48 286 44" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
+                        <g fill="#0B251E">
+                          <circle cx="66" cy="110" r="3.4" /><circle cx="80" cy="104" r="3.4" /><circle cx="98" cy="98" r="3.4" />
+                          <circle cx="120" cy="90" r="3.4" /><circle cx="144" cy="84" r="3.4" /><circle cx="170" cy="76" r="3.4" />
+                          <circle cx="200" cy="66" r="3.4" /><circle cx="232" cy="56" r="3.4" /><circle cx="266" cy="49" r="3.4" />
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="decorative-lines" aria-hidden="true"></div>
+                  </div>
+                  <div class="card-bottom-info">
+                    <div class="card-header-row">
+                      <h3 class="card-title">Regresión potencial</h3>
+                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-potencial" aria-label="Expandir modelo">
+                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
+                      </button>
+                    </div>
+                    <div class="card-expand-content" id="detalle-modelo-potencial">
+                      <p class="formula-text">Fórmula: y = a · x<sup>b</sup></p>
+                      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="regression-card" data-expanded="false">
+                  <div class="card-top-drawing">
+                    <div class="dots-grid" aria-hidden="true"></div>
+                    <div class="card-illustration">
+                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una curva logarítmica que asciende rápido y se aplana, y puntos dispersos">
+                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
+                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <path d="M 58 116 C 74 68 108 56 152 52 C 208 48 252 44 286 42" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
+                        <g fill="#0B251E">
+                          <circle cx="64" cy="108" r="3.4" /><circle cx="74" cy="90" r="3.4" /><circle cx="86" cy="76" r="3.4" />
+                          <circle cx="102" cy="66" r="3.4" /><circle cx="122" cy="59" r="3.4" /><circle cx="148" cy="55" r="3.4" />
+                          <circle cx="178" cy="52" r="3.4" /><circle cx="216" cy="48" r="3.4" /><circle cx="258" cy="45" r="3.4" />
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="decorative-lines" aria-hidden="true"></div>
+                  </div>
+                  <div class="card-bottom-info">
+                    <div class="card-header-row">
+                      <h3 class="card-title">Regresión logarítmica</h3>
+                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-logaritmica" aria-label="Expandir modelo">
+                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
+                      </button>
+                    </div>
+                    <div class="card-expand-content" id="detalle-modelo-logaritmica">
+                      <p class="formula-text">Fórmula: y = a + b·ln(x)</p>
+                      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div class="regression-group">
+              <h3 class="regression-group-title">Regresión múltiple <span class="regression-badge">N variables</span></h3>
+              <p class="regression-group-desc">Modelado conjunto de varias variables predictoras sobre una respuesta, con visualización tridimensional.</p>
+
+              <div class="regression-grid regression-grid-multiple">
+                <article class="regression-card" data-expanded="false">
+                  <div class="card-top-drawing">
+                    <div class="dots-grid" aria-hidden="true"></div>
+                    <div class="card-illustration">
+                      <svg viewBox="0 0 320 150" role="img" aria-label="Perspectiva tridimensional con los ejes X1, X2 e Y, un plano de malla inclinado y puntos proyectados">
+                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
+                        <line x1="160" y1="118" x2="160" y2="40" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="160" y1="118" x2="282" y2="86" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="160" y1="118" x2="44" y2="86" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
+                        <path d="M160 72 L205 59 L160 46 L115 59 Z" fill="#E5A93B" fill-opacity="0.25" stroke="#E5A93B" stroke-width="2" stroke-linejoin="round" />
+                        <g stroke="#0B251E" stroke-width="1.4" opacity="0.45">
+                          <line x1="160" y1="72" x2="160" y2="46" />
+                          <line x1="115" y1="59" x2="205" y2="59" />
+                          <line x1="137.5" y1="65.5" x2="137.5" y2="52.5" />
+                          <line x1="182.5" y1="65.5" x2="182.5" y2="52.5" />
+                          <line x1="137.5" y1="65.5" x2="182.5" y2="65.5" />
+                          <line x1="137.5" y1="52.5" x2="182.5" y2="52.5" />
+                        </g>
+                        <g fill="#0B251E" stroke="#FDEEBE" stroke-width="1.2">
+                          <circle cx="144" cy="64" r="3.4" /><circle cx="176" cy="63" r="3.4" /><circle cx="160" cy="56" r="3.4" />
+                          <circle cx="190" cy="60" r="3.4" /><circle cx="130" cy="59" r="3.4" /><circle cx="154" cy="53" r="3.4" />
+                        </g>
+                        <g font-family="Archivo, sans-serif" font-size="10" font-weight="600" fill="#0B251E">
+                          <text x="152" y="36">Y</text>
+                          <text x="286" y="86">X₁</text>
+                          <text x="30" y="86">X₂</text>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="decorative-lines" aria-hidden="true"></div>
+                  </div>
+                  <div class="card-bottom-info">
+                    <div class="card-header-row">
+                      <h3 class="card-title">Regresión múltiple 3D</h3>
+                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-multiple" aria-label="Expandir modelo">
+                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
+                      </button>
+                    </div>
+                    <div class="card-expand-content" id="detalle-modelo-multiple">
+                      <p class="formula-text">Fórmula: y = a + b₁x₁ + b₂x₂</p>
+                      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
           </div>
         </section>
 

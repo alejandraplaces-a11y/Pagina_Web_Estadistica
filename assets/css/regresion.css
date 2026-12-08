@@ -25,23 +25,44 @@
   .page-hero .page-lead { min-height: calc(1.75em * 6); }
 }
 
-/* Galería de modelos */
-.modelo-galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
-.modelo-tarjeta { display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 18px; background: #FFFFFF; border: 1px solid var(--line); border-top: 3px solid var(--line); border-radius: 12px; transition: transform .2s var(--ease, ease), box-shadow .2s; }
-.modelo-tarjeta:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(11, 34, 30, .08); }
-.modelo-tarjeta.es-elegido { border-top-color: var(--oil); }
-.modelo-tarjeta.es-multiple { border-top-color: #1F5C52; background: linear-gradient(180deg, #FFFFFF 0%, #F7F4EE 100%); }
-.modelo-tipo { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--oil-deep); }
-.modelo-tarjeta h3 { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); }
-.modelo-formula { font-family: Georgia, serif; font-size: 18px; color: var(--ink); }
-.modelo-ajuste { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.modelo-barra { height: 8px; margin-top: 8px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
-.modelo-barra span { display: block; height: 100%; border-radius: inherit; background: var(--oil); }
-.es-multiple .modelo-barra span { background: #1F5C52; }
-.modelo-r2 { font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.modelo-enlace { margin-top: auto; padding-top: 10px; font-size: 14px; font-weight: 600; color: var(--oil-deep); text-decoration: none; }
-.modelo-enlace:hover { text-decoration: underline; }
-.modelo-enlace:focus-visible { outline: 2px solid var(--oil); outline-offset: 3px; border-radius: 4px; }
+/* Galería de modelos de regresión (regresion.html) */
+.reg-miga a { text-decoration: none; }
+.reg-miga a:hover { color: var(--ink); text-decoration: underline; }
+
+.regression-group { margin-top: 40px; }
+.regression-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.02em; color: #0B251E; }
+.regression-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #E5A93B; color: #0B251E; font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.regression-group-desc { margin-top: 8px; max-width: 660px; color: var(--ink-soft); line-height: 1.7; }
+
+.regression-grid { display: grid; align-items: start; gap: 22px; margin-top: 22px; }
+.regression-grid-simple, .regression-grid-multiple { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.regression-card { align-self: start; height: auto; display: flex; flex-direction: column; overflow: hidden; background: #FFFFFF; border: 1px solid #E4DDCE; border-radius: 16px; box-shadow: 0 10px 24px rgba(11, 37, 30, 0.06); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.regression-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px rgba(11, 37, 30, 0.11); }
+
+.card-top-drawing { position: relative; padding: 18px 18px 0; background: #FAF7F2; border-bottom: 1px solid #EFE9DC; }
+.dots-grid { position: absolute; top: 18px; left: 18px; width: 30px; height: 30px; background-image: radial-gradient(circle, rgba(11, 37, 30, 0.32) 1.6px, transparent 1.7px); background-size: 10px 10px; }
+.decorative-lines { position: absolute; bottom: 14px; left: 18px; width: 34px; height: 10px; opacity: 0.3; background: linear-gradient(#0B251E, #0B251E) 0 0 / 34px 1.8px no-repeat, linear-gradient(#0B251E, #0B251E) 0 4px / 24px 1.8px no-repeat, linear-gradient(#0B251E, #0B251E) 0 8px / 15px 1.8px no-repeat; }
+.card-illustration svg { display: block; width: 100%; height: auto; }
+
+.card-bottom-info { display: flex; flex: 1; flex-direction: column; padding: 16px 18px 18px; }
+.card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-title { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0B251E; }
+.toggle-card-btn { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #0B251E; color: #F5F0E6; cursor: pointer; transition: background 0.2s ease; }
+.toggle-card-btn:hover { background: #1F4A40; }
+.toggle-card-btn:focus-visible { outline: 2px solid #E5A93B; outline-offset: 2px; }
+.chevron-icon { width: 16px; height: 16px; fill: currentColor; transition: transform 0.25s var(--ease); }
+.regression-card.is-expanded .chevron-icon { transform: rotate(180deg); }
+
+/* Desplegable: altura y opacidad animadas; visibility retira el contenido
+   plegado del foco del teclado y de los lectores de pantalla. */
+.card-expand-content { max-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: max-height 0.3s var(--ease), opacity 0.2s ease, visibility 0s linear 0.3s; }
+.regression-card.is-expanded .card-expand-content { max-height: 260px; visibility: visible; opacity: 1; transition-delay: 0s; }
+.formula-text { padding-top: 14px; border-top: 1px solid var(--line); font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.ver-modelo-link { display: inline-block; margin-top: 10px; border-bottom: 1px solid transparent; font-size: 13px; font-weight: 600; color: var(--oil-deep); text-decoration: none; }
+.ver-modelo-link:hover { border-bottom-color: #E5A93B; color: var(--ink); }
+.ver-modelo-link .arrow { display: inline-block; transition: transform 0.2s ease; }
+.ver-modelo-link:hover .arrow { transform: translate(2px, -2px); }
 
 /* Cabecera de gráfica con controles */
 .chart-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
@@ -75,20 +96,20 @@
 .lectura-fuerte { color: var(--oil-deep); font-weight: 600; }
 
 @media (max-width: 1000px) {
-  .modelo-galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .regression-grid-simple, .regression-grid-multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metodo-tres { grid-template-columns: minmax(0, 1fr); }
   .chart-box-3d { height: 440px; }
 }
 
 @media (max-width: 560px) {
-  .modelo-galeria { grid-template-columns: minmax(0, 1fr); }
+  .regression-grid-simple, .regression-grid-multiple { grid-template-columns: minmax(0, 1fr); }
   .panel-calculo { padding: 18px 16px; }
   .chart-box-3d { height: 380px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modelo-tarjeta { transition: none; }
-  .modelo-tarjeta:hover { transform: none; }
+  .regression-card, .toggle-card-btn, .chevron-icon, .card-expand-content, .ver-modelo-link .arrow { transition: none; }
+  .regression-card:hover { transform: none; }
 }
 
 /* Navegación entre las páginas de regresión */
@@ -107,13 +128,10 @@
 
 /* Dictamen de cada modelo */
 .veredicto { display: inline-block; padding: 3px 12px; border-radius: 999px; font-family: var(--sans); font-size: .62em; font-weight: 650; letter-spacing: .02em; vertical-align: middle; }
-.modelo-tarjeta .veredicto { font-size: 12px; }
 .veredicto.es-elegido { background: var(--oil); color: #FFFFFF; }
 .veredicto.es-descartado { background: var(--paper-2); color: var(--ink-soft); border: 1px solid var(--line); }
 .dd-ecuacion { font-family: Georgia, serif !important; font-size: clamp(1.05rem, 1.8vw, 1.4rem) !important; letter-spacing: 0 !important; }
 
-.grupo-modelos { margin-top: 36px; font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); }
-.galeria-multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .enlace-tabla { font-weight: 600; color: var(--oil-deep); }
 .tabla-comparacion { min-width: 1000px; }
 
@@ -134,7 +152,7 @@
 @media (max-width: 760px) {
   /* El encabezado ocupa dos líneas en móvil: el submenú deja de ser fijo. */
   .reg-subnav { position: static; }
-  .galeria-multiple, .sumas-dobles { grid-template-columns: minmax(0, 1fr); }
+  .sumas-dobles { grid-template-columns: minmax(0, 1fr); }
   .reg-paginacion { grid-template-columns: minmax(0, 1fr); }
   .reg-paginacion a[rel="next"] { text-align: left; }
 }
