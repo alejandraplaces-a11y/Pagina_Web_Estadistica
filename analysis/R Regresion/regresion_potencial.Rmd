@@ -25,6 +25,13 @@ pre.r { border-left: 4px solid #0d2b24; }
 .table > thead > tr > th { background-color: #F2C14E !important; color: #0B221E; }
 .table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #EDEAE4 !important; }
 .table > caption { color: #8C6D46; font-size: 13px; }
+.calc-box { background-color: #F5F0E6; border: 1px solid #8C6D46; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+.calc-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px; }
+.calc-field { display: flex; flex-direction: column; min-width: 220px; }
+.calc-field label { font-weight: 600; color: #0d2b24; margin-bottom: 4px; }
+.calc-field input { padding: 6px 10px; border: 1px solid #8C6D46; border-radius: 4px; background: #ffffff; color: #0B221E; }
+.calc-btn { background-color: #0d2b24; color: #F5F0E6; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.calc-btn:hover { background-color: #8C6D46; }
 ```
 
 ```{r setup, include=FALSE}
@@ -32,34 +39,54 @@ knitr::opts_chunk$set(
   echo = TRUE,
   warning = FALSE,
   message = FALSE,
-  fig.width = 9,
-  fig.height = 5.5,
+  fig.width = 8,
+  fig.height = 5,
+  dpi = 100,
   fig.align = "center"
 )
 ```
 
-# 1. Librerías
+# 1 Librerías
+
+Se cargan únicamente los paquetes ligeros requeridos (`dplyr`, `ggplot2`, `knitr`, `kableExtra`, `DT`, `scales`, `htmltools`), evitando `tidyverse` completo para prevenir conflictos de librerías compartidas (`stringi`/`libicui18n.so.66`) y optimizar el consumo de memoria RAM en Pandoc.
 
 ```{r librerias}
-paquetes <- c("tidyverse", "knitr", "kableExtra", "scales", "broom")
+paquetes <- c("dplyr", "ggplot2", "knitr", "kableExtra", "DT", "scales", "htmltools")
 instalados <- paquetes %in% rownames(installed.packages())
 if (any(!instalados)) {
   install.packages(paquetes[!instalados], repos = "https://cloud.r-project.org")
 }
 
-library(tidyverse)
+library(dplyr)
+library(ggplot2)
 library(knitr)
 library(kableExtra)
+library(DT)
 library(scales)
-library(broom)
+library(htmltools)
 ```
 
-# 2. Carga de datos
+# 2 Carga de Datos
 
-Se carga el archivo `2023_01_producao_Terra.csv` correspondiente a la producción terrestre de hidrocarburos (período `2023/01`), omitiendo las 4 filas de encabezado multinivel y ajustando el separador de campos (`;`) y decimales (`,`).
+El archivo `2023_01_producao_Terra.csv` posee un encabezado multinivel de 4 filas, delimitador punto y coma (`;`) y separador decimal con coma (`,`). Se localiza automáticamente el archivo y se cargan exclusivamente las columnas necesarias mediante `colClasses` para mantener bajo el consumo de memoria RAM.
 
 ```{r carga-datos}
-ruta_archivo <- "2023_01_producao_Terra.csv"
+candidatos <- c(
+  "2023_01_producao_Terra.csv",
+  file.path("..", "2023_01_producao_Terra.csv"),
+  file.path("data", "2023_01_producao_Terra.csv"),
+  list.files(pattern = "producao_Terra\\.csv$", recursive = TRUE, full.names = TRUE)
+)
+candidatos <- candidatos[file.exists(candidatos)]
+
+if (length(candidatos) == 0) {
+  stop("No se encontró '2023_01_producao_Terra.csv'. Verifica que esté en la carpeta de trabajo.")
+}
+
+ruta_archivo <- candidatos[1]
+
+col_classes <- rep("NULL", 48)
+col_classes[c(1, 2, 5, 6, 9, 11, 14)] <- "character"
 
 raw_data <- read.csv2(
   file = ruta_archivo,
@@ -67,147 +94,122 @@ raw_data <- read.csv2(
   header = FALSE,
   sep = ";",
   dec = ",",
+  colClasses = col_classes,
   stringsAsFactors = FALSE,
   fileEncoding = "UTF-8"
 )
 
-colnames(raw_data)[1:22] <- c(
+colnames(raw_data) <- c(
   "Estado",
   "Bacia",
-  "Nome_Poco_ANP",
-  "Nome_Poco_Operador",
   "Campo",
   "Operador",
-  "Numero_Contrato",
-  "Periodo",
   "Oleo_bbl_dia",
-  "Condensado_bbl_dia",
   "Petroleo_bbl_dia",
-  "Gas_Associado_Mm3_dia",
-  "Gas_Nao_Associado_Mm3_dia",
-  "Gas_Total_Mm3_dia",
-  "Volume_Gas_Royalties_Mm3_dia",
-  "Agua_bbl_dia",
-  "Instalacao_Destino",
-  "Tipo_Instalacao",
-  "Tempo_Producao_hs_mes",
-  "Periodo_Carga",
-  "Corrente",
-  "Grau_API"
-)
-
-vars_numericas <- c(
-  "Oleo_bbl_dia",
-  "Condensado_bbl_dia",
-  "Petroleo_bbl_dia",
-  "Gas_Associado_Mm3_dia",
-  "Gas_Nao_Associado_Mm3_dia",
-  "Gas_Total_Mm3_dia",
-  "Volume_Gas_Royalties_Mm3_dia",
-  "Agua_bbl_dia",
-  "Tempo_Producao_hs_mes",
-  "Grau_API"
+  "Gas_Total_Mm3_dia"
 )
 
 datos_pozos <- raw_data %>%
-  mutate(across(all_of(vars_numericas), ~ as.numeric(gsub(",", ".", as.character(.x)))))
+  mutate(
+    Oleo_bbl_dia = as.numeric(gsub(",", ".", Oleo_bbl_dia)),
+    Petroleo_bbl_dia = as.numeric(gsub(",", ".", Petroleo_bbl_dia)),
+    Gas_Total_Mm3_dia = as.numeric(gsub(",", ".", Gas_Total_Mm3_dia))
+  )
+
+rm(raw_data, candidatos, col_classes)
+invisible(gc())
 
 cat("Total de registros cargados:", nrow(datos_pozos), "pozos\n")
+cat("Total de columnas conservadas:", ncol(datos_pozos), "\n")
 ```
 
-# 3. Selección de variables
+# 3 Selección de Variables
 
-Para el modelo de **regresión potencial** ($y = a \cdot x^b$), las transformaciones logarítmicas $\ln(x)$ y $\ln(y)$ requieren valores estrictamente positivos ($X > 0$ e $Y > 0$). Se seleccionan:
+Para el ajuste del **modelo de regresión potencial** ($y = a \cdot x^b$), se seleccionan las variables de producción diaria por pozo y se filtran los registros estrictamente positivos ($X > 0$ e $Y > 0$), condición matemática indispensable para aplicar la transformación logarítmica $\ln(y) = \ln(a) + b \cdot \ln(x)$:
 
-* **Variable independiente ($X$):** `Oleo_bbl_dia` — Producción diaria de óleo (bbl/día).
-* **Variable dependiente ($Y$):** `Petroleo_bbl_dia` — Producción total diaria de petróleo (bbl/día).
+* **Variable independiente ($X$):** `Oleo_bbl_dia` — Producción diaria de petróleo crudo (bbl/día).
+* **Variable dependiente ($Y$):** `Petroleo_bbl_dia` — Producción total diaria de petróleo equivalente líquido (bbl/día).
 
 ```{r seleccion-variables}
-df_pot <- datos_pozos %>%
+df_total <- datos_pozos %>%
   select(
     Estado, Bacia, Campo, Operador,
     X = Oleo_bbl_dia,
     Y = Petroleo_bbl_dia
   ) %>%
-  filter(!is.na(X), !is.na(Y), X > 0, Y > 0)
+  filter(!is.na(X), !is.na(Y))
 
-cat("Pozos válidos con producción estrictamente positiva (X > 0, Y > 0):", nrow(df_pot), "\n")
+df_potencial <- df_total %>%
+  filter(X > 0, Y > 0)
+
+rm(datos_pozos)
+invisible(gc())
+
+cat("Pozos válidos totales (N):", nrow(df_total), "\n")
+cat("Pozos activos estrictamente positivos (X > 0, Y > 0) para Regresión Potencial:", nrow(df_potencial), "\n")
 ```
 
-# 4. Tablas
+# 4 Tabla de Pares de Valores
 
-## 4.1 Tabla de valores
+## 4.1 Media de la variable Y por percentil de X
 
-Resumen estadístico y muestra de los primeros registros positivos utilizados para el ajuste potencial:
+Se agrupan los pozos activos ($X > 0, Y > 0$) en **25 grupos cuantílicos** de `Oleo_bbl_dia` para estabilizar la varianza local y presentar una tabla interactiva paginada con los pares de medias $(\bar{x}, \bar{y})$.
 
-```{r tabla-valores}
-resumen_valores <- df_pot %>%
+```{r tabla-pares-percentiles}
+n_grupos <- 25
+tabla_percentiles <- df_potencial %>%
+  mutate(percentil = ntile(X, n_grupos)) %>%
+  group_by(percentil) %>%
   summarise(
-    Variable = c("Óleo (X) [bbl/día]", "Petróleo Total (Y) [bbl/día]"),
-    N = c(n(), n()),
-    Minimo = round(c(min(X), min(Y)), 4),
-    Q1 = round(c(quantile(X, 0.25), quantile(Y, 0.25)), 4),
-    Mediana = round(c(median(X), median(Y)), 4),
-    Media = round(c(mean(X), mean(Y)), 4),
-    Q3 = round(c(quantile(X, 0.75), quantile(Y, 0.75)), 4),
-    Maximo = round(c(max(X), max(Y)), 4),
-    Desv_Est = round(c(sd(X), sd(Y)), 4)
-  )
-
-resumen_valores %>%
-  kable(
-    caption = "Estadísticos descriptivos de las variables seleccionadas (X > 0, Y > 0)",
-    col.names = c("Variable", "N", "Mínimo", "Q1", "Mediana", "Media", "Q3", "Máximo", "Desv. Estándar")
-  ) %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
-
-head(df_pot %>% select(Estado, Bacia, Campo, X, Y), 10) %>%
-  mutate(X = round(X, 4), Y = round(Y, 4)) %>%
-  kable(
-    caption = "Primeros 10 pares de valores observados (X, Y)",
-    col.names = c("Estado", "Cuenca (Bacia)", "Campo", "Óleo X (bbl/día)", "Petróleo Y (bbl/día)")
-  ) %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
-```
-
-## 4.2 Tabla de pares (X, Y) usando la mediana
-
-Se agrupan los pozos en **20 intervalos cuantílicos (vigésimos percentiles)** de $X$, calculando la **mediana** $(\tilde{x}, \tilde{y})$ en cada estrato para reducir la influencia de valores extremos y visualizar la tendencia potencial limpia:
-
-```{r tabla-pares-mediana}
-tabla_medianas <- df_pot %>%
-  mutate(Grupo = ntile(X, 20)) %>%
-  group_by(Grupo) %>%
-  summarise(
-    Percentil = paste0("P", Grupo * 5),
-    N_Pozos = n(),
-    X_Mediana = round(median(X), 4),
-    Y_Mediana = round(median(Y), 4),
-    ln_X_Mediana = round(log(median(X)), 4),
-    ln_Y_Mediana = round(log(median(Y)), 4),
+    n_pozos = n(),
+    x_media = round(mean(X), 2),
+    y_media = round(mean(Y), 2),
     .groups = "drop"
   )
 
-tabla_medianas %>%
-  kable(
-    caption = "Tabla de pares (X, Y) agrupados por percentil usando la mediana",
-    col.names = c("Grupo", "Percentil", "N Pozos", "Mediana X (x̃)", "Mediana Y (ỹ)", "ln(x̃)", "ln(ỹ)")
-  ) %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+datatable(
+  tabla_percentiles,
+  rownames = FALSE,
+  caption = "Tabla de Pares (x̄, ȳ) — Media de Petróleo Total por Percentil de Óleo (Pozos Activos)",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(10, 25, 50, 100),
+    order = list(list(0L, "asc"))
+  )
+)
 ```
 
-# 5. Gráfica de Dispersión
+## 4.2 Mínimos, máximos y resumen general
 
-Se representa tanto la nube completa de observaciones positivas como los pares resumidos mediante la mediana por percentil:
+```{r resumen-estadistico-general}
+resumen_stats <- df_potencial %>%
+  summarise(
+    variable = c("Oleo_bbl_dia (X)", "Petroleo_bbl_dia (Y)"),
+    n_activos = c(n(), n()),
+    minimo = round(c(min(X), min(Y)), 4),
+    mediana = round(c(median(X), median(Y)), 4),
+    media = round(c(mean(X), mean(Y)), 4),
+    maximo = round(c(max(X), max(Y)), 4),
+    desv_est = round(c(sd(X), sd(Y)), 4)
+  )
 
-```{r grafica-dispersion}
-ggplot() +
-  geom_point(data = df_pot, aes(x = X, y = Y), alpha = 0.25, color = "#8C6D46", size = 1.5) +
-  geom_point(data = tabla_medianas, aes(x = X_Mediana, y = Y_Mediana), color = "#C9930A", size = 3.2) +
-  geom_line(data = tabla_medianas, aes(x = X_Mediana, y = Y_Mediana), color = "#C9930A", linetype = "dashed", linewidth = 0.8) +
+datatable(
+  resumen_stats,
+  rownames = FALSE,
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+# 5 Gráfica de Dispersión
+
+## 5.1 Todos los valores positivos (`r nrow(df_potencial)` pozos activos)
+
+```{r dispersion-completa}
+ggplot(df_potencial, aes(x = X, y = Y)) +
+  geom_point(alpha = 0.35, color = "#8C6D46", size = 1.6) +
   labs(
-    title = "Gráfica de Dispersión: Óleo (X) vs. Petróleo Total (Y)",
-    subtitle = "Nube completa de pozos positivos (bronce) y pares de medianas por percentil (dorado)",
+    title = paste0("Dispersión Completa: Óleo vs. Petróleo Total (", nrow(df_potencial), " pozos activos)"),
+    subtitle = "Distribución observada en campos terrestres con producción positiva (Período 2023/01)",
     x = "Óleo (bbl/día)",
     y = "Petróleo Total (bbl/día)"
   ) +
@@ -219,75 +221,115 @@ ggplot() +
   )
 ```
 
-# 6. Conjetura
+## 5.2 Pares ($\bar{x}$, $\bar{y}$) por percentil (escala lineal y escala log-log)
 
-Al observar la distribución de los pares $(\tilde{x}, \tilde{y})$ a lo largo de varios órdenes de magnitud (desde pozos marginales inferiores a $1\text{ bbl/día}$ hasta pozos de casi $500\text{ bbl/día}$), se conjetura que la relación sigue una **ley de potencia** de la forma:
+```{r dispersion-percentiles}
+ggplot(tabla_percentiles, aes(x = x_media, y = y_media)) +
+  geom_point(color = "#0d2b24", size = 3.2) +
+  geom_line(color = "#C9930A", linetype = "dashed", linewidth = 0.8) +
+  scale_x_log10(labels = label_number(accuracy = 0.01)) +
+  scale_y_log10(labels = label_number(accuracy = 0.01)) +
+  labs(
+    title = "Pares de Medias (x̄, ȳ) por Percentil en Escala Log-Log",
+    subtitle = "Linealización en ejes logarítmicos como evidencia de ley de potencia y = a · x^b",
+    x = "Media de Óleo por Percentil (x̄, bbl/día) [Escala Log10]",
+    y = "Media de Petróleo Total por Percentil (ȳ, bbl/día) [Escala Log10]"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 6 Conjetura
+
+A partir de la distribución de los pozos activos y de la alineación recta observada al proyectar los pares $(\bar{x}, \bar{y})$ sobre ejes logarítmicos ($\ln(x)$ vs. $\ln(y)$), se plantea la conjetura de que la relación entre el óleo producido ($X$) y el petróleo total ($Y$) sigue un **modelo de regresión potencial**:
 
 $$y = a \cdot x^b$$
 
-Linealizando mediante logaritmos naturales en ambos lados:
+Aplicando logaritmo natural a ambos miembros de la ecuación se obtiene su forma linealizada equivalente:
 
 $$\ln(y) = \ln(a) + b \cdot \ln(x)$$
 
-Se espera un exponente $b \approx 1$ y un coeficiente de escala $a \ge 1$, reflejando el aporte proporcional del condensado líquido sobre el petróleo total extraído en cada nivel de producción.
+Donde:
+* **$a = e^{\beta_0}$** representa el factor de escala base cuando $x = 1\text{ bbl/día}$.
+* **$b = \beta_1$** representa la **elasticidad producción-óleo** (variación porcentual esperada en el petróleo total ante un incremento del 1% en la producción de óleo crudo), esperándose un valor cercano a $b \approx 1$.
 
-# 7. Cálculo de Parámetros
+# 7 Cálculo de Parámetros
 
-Se estiman los parámetros $a$ y $b$ mediante regresión lineal sobre las variables transformadas $\ln(Y) \sim \ln(X)$, así como sobre los pares de medianas $(\tilde{x}, \tilde{y})$:
+Se ajusta el modelo linealizado `lm(log(Y) ~ log(X))` por mínimos cuadrados ordinarios sobre los `r nrow(df_potencial)` pozos activos y se recuperan los parámetros originales $a$ y $b$:
 
 ```{r calculo-parametros}
-# Ajuste log-log sobre todos los pozos positivos
-modelo_pot_log <- lm(log(Y) ~ log(X), data = df_pot)
-a_pot <- exp(coef(modelo_pot_log)[1])
-b_pot <- coef(modelo_pot_log)[2]
+mod_pot_log <- lm(log(Y) ~ log(X), data = df_potencial)
+resumen_pot <- summary(mod_pot_log)
 
-# Ajuste log-log de referencia sobre las medianas por percentil
-modelo_pot_med <- lm(log(Y_Mediana) ~ log(X_Mediana), data = tabla_medianas)
-a_med <- exp(coef(modelo_pot_med)[1])
-b_med <- coef(modelo_pot_med)[2]
+beta0 <- coef(mod_pot_log)[1]
+beta1 <- coef(mod_pot_log)[2]
 
-tabla_param <- tibble(
-  Base_Ajuste = c("Todos los pozos positivos (N = 5.019)", "Pares de medianas por percentil (20 grupos)"),
-  Parametro_a = round(c(a_pot, a_med), 6),
-  Parametro_b = round(c(b_pot, b_med), 6),
-  Ecuacion_Potencial = c(
-    sprintf("y = %.4f · x^(%.4f)", a_pot, b_pot),
-    sprintf("y = %.4f · x^(%.4f)", a_med, b_med)
+a_pot <- exp(beta0)
+b_pot <- beta1
+
+tabla_parametros <- data.frame(
+  Parametro = c(
+    "Intercepto linealizado ln(a)",
+    "Factor de escala (a = exp(ln(a)))",
+    "Exponente / Elasticidad (b)"
   ),
-  R2_Log = round(c(
-    summary(modelo_pot_log)$r.squared,
-    summary(modelo_pot_med)$r.squared
-  ), 6)
+  Estimacion = round(c(beta0, a_pot, b_pot), 6),
+  Error_Estandar = c(
+    round(resumen_pot$coefficients[1, 2], 6),
+    round(a_pot * resumen_pot$coefficients[1, 2], 6),
+    round(resumen_pot$coefficients[2, 2], 6)
+  ),
+  Estadistico_t = c(
+    round(resumen_pot$coefficients[1, 3], 2),
+    NA,
+    round(resumen_pot$coefficients[2, 3], 2)
+  ),
+  P_Valor = c(
+    format.pval(resumen_pot$coefficients[1, 4], digits = 4, eps = 2.2e-16),
+    "—",
+    format.pval(resumen_pot$coefficients[2, 4], digits = 4, eps = 2.2e-16)
+  )
 )
 
-tabla_param %>%
+tabla_parametros %>%
   kable(
-    caption = "Parámetros estimados del modelo de regresión potencial (y = a · x^b)",
-    col.names = c("Conjunto de Ajuste", "Parámetro a", "Exponente b", "Ecuación Potencial", "R² (Escala Log)")
+    caption = "Parámetros estimados del modelo de Regresión Potencial",
+    col.names = c("Parámetro", "Estimación", "Error Estándar", "Estadístico t", "p-valor")
   ) %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
 ```
 
-# 8. Realidad y modelo
+**Ecuación potencial estimada:**
 
-Se superpone la curva potencial estimada $\hat{y} = `r round(a_pot, 4)` \cdot x^{`r round(b_pot, 4)`}$ sobre la nube de observaciones reales y las medianas por percentil (en escala original y en escala log-log):
+$$\hat{y} = `r round(a_pot, 4)` \cdot x^{`r round(b_pot, 4)`}$$
 
-```{r realidad-y-modelo}
-grid_pot <- tibble(
-  X = seq(min(df_pot$X), max(df_pot$X), length.out = 400)
-) %>%
-  mutate(Y_hat = a_pot * (X ^ b_pot))
+**Ecuación linealizada equivalente:**
 
-# Gráfico en escala original
-p_orig <- ggplot() +
-  geom_point(data = df_pot, aes(x = X, y = Y), alpha = 0.25, color = "#8C6D46", size = 1.4) +
-  geom_point(data = tabla_medianas, aes(x = X_Mediana, y = Y_Mediana), color = "#0d2b24", size = 2.6) +
-  geom_line(data = grid_pot, aes(x = X, y = Y_hat), color = "#C9930A", linewidth = 1.15) +
+$$\ln(\hat{y}) = `r round(beta0, 4)` + `r round(beta1, 4)` \cdot \ln(x)$$
+
+# 8 Sobreponer Modelo con la Realidad
+
+## 8.1 Curva Potencial en Escala Original
+
+```{r sobreponer-original}
+grid_x <- data.frame(X = seq(min(df_potencial$X), max(df_potencial$X), length.out = 300))
+grid_x$Y_hat <- a_pot * (grid_x$X ^ b_pot)
+
+ggplot() +
+  geom_point(data = df_potencial, aes(x = X, y = Y), alpha = 0.28, color = "#8C6D46", size = 1.4) +
+  geom_line(data = grid_x, aes(x = X, y = Y_hat, color = "Curva Potencial"), linewidth = 1.2) +
+  geom_point(data = tabla_percentiles, aes(x = x_media, y = y_media, color = "Medias por Percentil"), size = 2.4) +
+  scale_color_manual(values = c("Curva Potencial" = "#0d2b24", "Medias por Percentil" = "#C9930A")) +
   labs(
-    title = "Realidad vs. Modelo Potencial (Escala Original)",
-    subtitle = sprintf("Curva ajustada: y = %.4f · x^(%.4f)", a_pot, b_pot),
+    title = sprintf("Realidad vs. Modelo Potencial: y = %.4f · x^(%.4f)", a_pot, b_pot),
+    subtitle = "Superposición de la curva de potencia sobre los datos reales en escala original",
     x = "Óleo (bbl/día)",
-    y = "Petróleo Total (bbl/día)"
+    y = "Petróleo Total (bbl/día)",
+    color = "Referencia"
   ) +
   theme_minimal(base_size = 12) +
   theme(
@@ -295,16 +337,21 @@ p_orig <- ggplot() +
     plot.subtitle = element_text(color = "#8C6D46"),
     axis.title = element_text(color = "#0B221E")
   )
+```
 
-# Gráfico linealizado en escala log-log
-p_log <- ggplot(df_pot, aes(x = log(X), y = log(Y))) +
-  geom_point(alpha = 0.25, color = "#8C6D46", size = 1.4) +
-  geom_smooth(method = "lm", se = FALSE, color = "#0d2b24", linewidth = 1.1) +
+## 8.2 Recta Ajustada en Escala Log-Log
+
+```{r sobreponer-loglog}
+ggplot(df_potencial, aes(x = X, y = Y)) +
+  geom_point(alpha = 0.25, color = "#8C6D46", size = 1.3) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#0d2b24", linewidth = 1.1) +
+  scale_x_log10(labels = label_number(accuracy = 0.01)) +
+  scale_y_log10(labels = label_number(accuracy = 0.01)) +
   labs(
-    title = "Realidad vs. Modelo Potencial Linealizado (Escala Log-Log)",
-    subtitle = sprintf("ln(y) = %.4f + %.4f · ln(x)", log(a_pot), b_pot),
-    x = "ln(Óleo)",
-    y = "ln(Petróleo Total)"
+    title = "Ajuste Linealizado en Espacio Logarítmico: ln(y) = ln(a) + b·ln(x)",
+    subtitle = "Verificación visual de homocedasticidad y linealidad logarítmica",
+    x = "Óleo (bbl/día) [Escala Log10]",
+    y = "Petróleo Total (bbl/día) [Escala Log10]"
   ) +
   theme_minimal(base_size = 12) +
   theme(
@@ -312,77 +359,180 @@ p_log <- ggplot(df_pot, aes(x = log(X), y = log(Y))) +
     plot.subtitle = element_text(color = "#8C6D46"),
     axis.title = element_text(color = "#0B221E")
   )
-
-p_orig
-p_log
 ```
 
-# 9. Test
+# 9 Test de Bondad (Pearson)
 
-Se aplica la prueba de correlación de Pearson ($r$) tanto en la escala linealizada log-log como entre los valores observados $Y$ y los valores predichos $\hat{Y} = a \cdot X^b$ en escala original:
+Se evalúa la correlación de Pearson ($r$) y el coeficiente de determinación ($R^2$) tanto en el **espacio transformado log-log** ($\ln(Y)$ vs. $\ln(\hat{Y})$) como en la **escala original** ($Y$ vs. $\hat{Y} = a \cdot X^b$):
 
-```{r test-bondad}
-test_log <- cor.test(log(df_pot$X), log(df_pot$Y), method = "pearson")
-y_pred_orig <- a_pot * (df_pot$X ^ b_pot)
-test_orig <- cor.test(df_pot$Y, y_pred_orig, method = "pearson")
+```{r test-pearson}
+y_pred_orig <- a_pot * (df_potencial$X ^ b_pot)
 
-tabla_test <- tibble(
-  Evaluacion = c("Escala Log-Log: ln(X) vs ln(Y)", "Escala Original: Y real vs Ŷ potencial"),
-  Pearson_r = round(c(test_log$estimate, test_orig$estimate), 6),
-  R2 = round(c(test_log$estimate^2, test_orig$estimate^2), 6),
-  Estadistico_t = round(c(test_log$statistic, test_orig$statistic), 2),
-  P_Valor = format.pval(c(test_log$p.value, test_orig$p.value), digits = 4, eps = 2.2e-16)
-)
+test_loglog <- cor.test(log(df_potencial$Y), fitted(mod_pot_log), method = "pearson")
+test_orig <- cor.test(df_potencial$Y, y_pred_orig, method = "pearson")
 
-tabla_test %>%
-  kable(
-    caption = "Resultados del test de correlación de Pearson y bondad de ajuste",
-    col.names = c("Escala de Evaluación", "Pearson (r)", "Coeficiente R²", "Estadístico t", "p-valor")
-  ) %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
-```
-
-# 10. Restricciones
-
-Para que el modelo potencial sea matemática y físicamente válido deben cumplirse las siguientes restricciones:
-
-1. **Positividad estricta ($X > 0$ e $Y > 0$):** La transformación logarítmica $\ln(x)$ y $\ln(y)$ no está definida para pozos cerrados o sin producción ($X = 0$ o $Y = 0$), por lo que el dominio matemático exige $X \in (0, +\infty)$ e $Y \in (0, +\infty)$.
-2. **Dominio empírico observado:** Las predicciones son confiables dentro del rango productivo registrado en el período `2023/01`:
-   * $X \in [`r round(min(df_pot$X), 4)`;\; `r round(max(df_pot$X), 4)`]\text{ bbl/día}$
-   * $Y \in [`r round(min(df_pot$Y), 4)`;\; `r round(max(df_pot$Y), 4)`]\text{ bbl/día}$
-3. **Condición física de consistencia:** Dado que el petróleo total incluye óleo más condensado, físicamente debe verificarse $\hat{Y} \ge X$ dentro del dominio operativo.
-
-# 11. Estimación
-
-A continuación se calculan estimaciones puntuales de `Petroleo_bbl_dia` ($\hat{Y}$) para distintos niveles productivos de `Oleo_bbl_dia` ($X$) dentro del dominio observado:
-
-```{r estimacion}
-valores_x <- c(1, 5, 15, 50, 150, 300)
-
-tabla_estimacion <- tibble(
-  Nivel_Productivo = c(
-    "Pozo muy bajo (1 bbl/día)",
-    "Pozo mediano (5 bbl/día)",
-    "Pozo moderado (15 bbl/día)",
-    "Pozo alto (50 bbl/día)",
-    "Pozo muy alto (150 bbl/día)",
-    "Pozo extremo (300 bbl/día)"
+tabla_pearson <- data.frame(
+  Evaluacion = c(
+    "Espacio Linealizado Log-Log: ln(Y) vs. ln(Ŷ)",
+    "Escala Original: Y vs. Ŷ = a · X^b"
   ),
-  Oleo_X_bbl_dia = valores_x,
-  Petroleo_Estimado_Y = round(a_pot * (valores_x ^ b_pot), 4),
-  Diferencia_Condensado_Est = round((a_pot * (valores_x ^ b_pot)) - valores_x, 4)
+  Pearson_r = round(c(test_loglog$estimate, test_orig$estimate), 4),
+  R2_Determinacion = round(c(test_loglog$estimate^2, test_orig$estimate^2), 4),
+  Estadistico_t = round(c(test_loglog$statistic, test_orig$statistic), 2),
+  P_Valor = format.pval(c(test_loglog$p.value, test_orig$p.value), digits = 4, eps = 2.2e-16)
 )
 
-tabla_estimacion %>%
+tabla_pearson %>%
   kable(
-    caption = "Estimaciones puntuales del modelo potencial para distintos caudales de óleo",
-    col.names = c("Escenario Productivo", "Óleo X (bbl/día)", "Petróleo Estimado Ŷ (bbl/día)", "Aporte Estimado (Ŷ - X)")
+    caption = "Test de bondad de ajuste de Pearson para el modelo de Regresión Potencial",
+    col.names = c("Espacio de Evaluación", "Pearson (r)", "R²", "Estadístico t", "p-valor")
   ) %>%
-  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"), full_width = FALSE)
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
 ```
 
-# 12. Conclusión
+# 10 Restricciones
 
-1. **Ajuste de la Ley de Potencia:** El modelo potencial $\hat{y} = `r round(a_pot, 4)` \cdot x^{`r round(b_pot, 4)`}$ captura con altísima precisión la relación entre el caudal de óleo ($X$) y el petróleo total ($Y$), alcanzando una correlación de Pearson en escala logarítmica de $r = `r round(test_log$estimate, 4)`$ ($R^2 = `r round(test_log$estimate^2, 4)`$, $p < 2.2 \times 10^{-16}$).
-2. **Interpretación del Exponente ($b$):** El exponente estimado $b \approx `r round(b_pot, 4)`$ confirma un comportamiento prácticamente isométrico (lineal-proporcional en escala original) a través de todos los percentiles de producción, validado también por el ajuste sobre las medianas ($R^2 = `r round(summary(modelo_pot_med)$r.squared, 4)`$).
-3. **Alcance y Recomendación:** Al exigir $X > 0$ e $Y > 0$, el modelo potencial resulta idóneo para pozos activos en producción continua dentro del intervalo $[`r round(min(df_pot$X), 4)`;\; `r round(max(df_pot$X), 4)`]\text{ bbl/día}$, permitiendo estimar de forma directa el volumen total de petróleo líquido esperado a partir del registro diario de óleo.
+## 10.1 Dominios de las variables
+
+Debido a la naturaleza matemática de la función potencia $y = a \cdot x^b$ y su estimación logarítmica, el modelo está sujeto a las siguientes restricciones operativas:
+
+```{r dominios-variables}
+dominios <- data.frame(
+  Variable = c("Óleo (X)", "Petróleo Total (Y)"),
+  Dominio_Matematico = c("X > 0 bbl/día (estrictamente positivo)", "Y > 0 bbl/día (estrictamente positivo)"),
+  Dominio_Observado = c(
+    sprintf("[%.4f, %.4f] bbl/día", min(df_potencial$X), max(df_potencial$X)),
+    sprintf("[%.4f, %.4f] bbl/día", min(df_potencial$Y), max(df_potencial$Y))
+  ),
+  Restriccion_Operativa = c(
+    "No admite X = 0 (pozos cerrados o exclusivamente gasíferos sin óleo) porque ln(0) no está definido",
+    "Físicamente debe cumplirse Y >= X; extrapolaciones muy por encima de X_max amplifican errores si b != 1"
+  )
+)
+
+dominios %>%
+  kable(
+    caption = "Dominios matemáticos, observados y restricciones operativas de la Regresión Potencial",
+    col.names = c("Variable", "Dominio Matemático", "Rango Observado (Pozos Activos)", "Restricción del Modelo")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 11 Estimación
+
+A continuación se presentan escenarios de estimación puntual para niveles representativos de producción y una **calculadora interactiva** donde puedes ingresar cualquier caudal positivo de `Óleo (X)` para obtener la predicción inmediata del modelo potencial:
+
+```{r estimacion-escenarios}
+escenarios <- data.frame(
+  Escenario = c(
+    "Pozo Marginal (P25)",
+    "Pozo Mediano (P50)",
+    "Pozo Promedio",
+    "Pozo Alto Rendimiento (P90)",
+    "Pozo Productor Alto (250 bbl/día)"
+  ),
+  X_Oleo = round(c(
+    quantile(df_potencial$X, 0.25),
+    median(df_potencial$X),
+    mean(df_potencial$X),
+    quantile(df_potencial$X, 0.90),
+    250
+  ), 4)
+)
+
+escenarios$Y_Estimado_Potencial <- round(a_pot * (escenarios$X_Oleo ^ b_pot), 4)
+escenarios$Intervalo_Confianza_95 <- apply(
+  exp(predict(mod_pot_log, newdata = data.frame(X = escenarios$X_Oleo), interval = "confidence")),
+  1,
+  function(r) sprintf("[%.4f, %.4f]", r[2], r[3])
+)
+
+escenarios %>%
+  kable(
+    caption = "Estimaciones puntuales e intervalos de confianza (95%) mediante Regresión Potencial",
+    col.names = c("Escenario", "Óleo X (bbl/día)", "Petróleo Estimado Ŷ (bbl/día)", "IC 95% de la Media")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+```{r calculadora-interactiva, echo=FALSE}
+script_calc <- sprintf('
+(function() {
+  const aPot = %.12f;
+  const bPot = %.12f;
+
+  window.calcularPotencial = function() {
+    const x = parseFloat(document.getElementById("input_x_pot").value);
+    const out = document.getElementById("resultado_potencial");
+
+    if (isNaN(x)) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Ingresa un valor numérico válido para el Óleo (X).</strong></p>";
+      return;
+    }
+
+    if (x <= 0) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Restricción de dominio:</strong> La regresión potencial requiere estrictamente <strong>X &gt; 0 bbl/día</strong>.</p>";
+      return;
+    }
+
+    const yEst = aPot * Math.pow(x, bPot);
+    const lnY = Math.log(aPot) + bPot * Math.log(x);
+
+    out.innerHTML = "<table class=\'table table-striped table-condensed\' style=\'max-width:640px; margin-top:8px;\'>" +
+      "<thead><tr><th>Indicador</th><th>Resultado</th></tr></thead>" +
+      "<tbody>" +
+      "<tr><td>Caudal de Óleo ingresado (X)</td><td><strong>" + x.toFixed(4) + " bbl/día</strong></td></tr>" +
+      "<tr><td>Petróleo Total Estimado (Ŷ = a · X^b)</td><td><strong>" + yEst.toFixed(4) + " bbl/día</strong></td></tr>" +
+      "<tr><td>Valor en escala logarítmica ln(Ŷ)</td><td>" + lnY.toFixed(4) + "</td></tr>" +
+      "</tbody></table>";
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.calcularPotencial);
+  } else {
+    window.calcularPotencial();
+  }
+})();
+', a_pot, b_pot)
+
+htmltools::tagList(
+  htmltools::div(
+    class = "calc-box",
+    htmltools::h3("Calculadora Interactiva — Regresión Potencial"),
+    htmltools::p(
+      "Ingresa un valor positivo de ",
+      htmltools::strong("Óleo X (bbl/día)"),
+      " para calcular la producción estimada mediante ",
+      htmltools::strong(sprintf("Ŷ = %.4f · X^(%.4f)", a_pot, b_pot)),
+      ":"
+    ),
+    htmltools::div(
+      class = "calc-grid",
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x_pot", "Óleo X (bbl/día, X > 0):"),
+        htmltools::tags$input(type = "number", id = "input_x_pot", step = "any", min = "0.0001", value = "25")
+      ),
+      htmltools::tags$button(
+        type = "button",
+        class = "calc-btn",
+        onclick = "calcularPotencial()",
+        "Calcular Estimación"
+      )
+    ),
+    htmltools::div(id = "resultado_potencial")
+  ),
+  htmltools::tags$script(htmltools::HTML(script_calc))
+)
+```
+
+# 12 Conclusiones
+
+1. **Ajuste en Espacio Log-Log y Escala Original:** El modelo de regresión potencial $\hat{y} = `r round(a_pot, 4)` \cdot x^{`r round(b_pot, 4)`}$ presenta una correlación de Pearson en el espacio logarítmico de $r = `r round(test_loglog$estimate, 4)`$ ($R^2 = `r round(test_loglog$estimate^2, 4)`$, $p < 2.2 \times 10^{-16}$) y en escala original de $r = `r round(test_orig$estimate, 4)`$ ($R^2 = `r round(test_orig$estimate^2, 4)`$).
+2. **Interpretación Física de la Elasticidad ($b$):** El exponente estimado $b = `r round(b_pot, 4)`$ indica la respuesta proporcional del petróleo total líquido ante variaciones porcentuales en el caudal de óleo crudo, capturando de forma continua la escala productiva desde pozos marginales hasta pozos de alto rendimiento.
+3. **Condición de Aplicación:** Al requerir transformación logarítmica ($\ln(X)$ y $\ln(Y)$), este modelo es aplicable exclusivamente a pozos activos con producción estrictamente positiva ($X > 0, Y > 0$), excluyendo pozos cerrados o productores puros de gas seco sin óleo.
+
+```{r limpieza-final, include=FALSE}
+rm(df_total, df_potencial, mod_pot_log, grid_x)
+invisible(gc())
+```
