@@ -1,0 +1,534 @@
+---
+title: "Regresión Logarítmica — Producción de Hidrocarburos en Tierra (2023/01)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: readable
+    highlight: tango
+    number_sections: false
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+.table > thead > tr > th { background-color: #F2C14E !important; color: #0B221E; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #EDEAE4 !important; }
+.table > caption { color: #8C6D46; font-size: 13px; }
+.calc-box { background-color: #F5F0E6; border: 1px solid #8C6D46; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+.calc-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px; }
+.calc-field { display: flex; flex-direction: column; min-width: 220px; }
+.calc-field label { font-weight: 600; color: #0d2b24; margin-bottom: 4px; }
+.calc-field input { padding: 6px 10px; border: 1px solid #8C6D46; border-radius: 4px; background: #ffffff; color: #0B221E; }
+.calc-btn { background-color: #0d2b24; color: #F5F0E6; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.calc-btn:hover { background-color: #8C6D46; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5,
+  dpi = 100,
+  fig.align = "center"
+)
+```
+
+# 1. Librerías
+
+Se cargan únicamente los paquetes ligeros requeridos (`dplyr`, `ggplot2`, `knitr`, `kableExtra`, `DT`, `scales`, `htmltools`), evitando `tidyverse` completo para prevenir conflictos de librerías compartidas (`stringi`/`libicui18n.so.66`) y optimizar el consumo de memoria RAM en Pandoc.
+
+```{r librerias}
+paquetes <- c("dplyr", "ggplot2", "knitr", "kableExtra", "DT", "scales", "htmltools")
+instalados <- paquetes %in% rownames(installed.packages())
+if (any(!instalados)) {
+  install.packages(paquetes[!instalados], repos = "https://cloud.r-project.org")
+}
+
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+library(DT)
+library(scales)
+library(htmltools)
+```
+
+# 2. Carga de datos
+
+El archivo `2023_01_producao_Terra.csv` posee un encabezado multinivel de 4 filas, delimitador punto y coma (`;`) y separador decimal con coma (`,`). Se localiza automáticamente el archivo y se cargan exclusivamente las columnas necesarias mediante `colClasses` para mantener bajo el consumo de memoria RAM.
+
+```{r carga-datos}
+candidatos <- c(
+  "2023_01_producao_Terra.csv",
+  file.path("..", "2023_01_producao_Terra.csv"),
+  file.path("data", "2023_01_producao_Terra.csv"),
+  list.files(pattern = "producao_Terra\\.csv$", recursive = TRUE, full.names = TRUE)
+)
+candidatos <- candidatos[file.exists(candidatos)]
+
+if (length(candidatos) == 0) {
+  stop("No se encontró '2023_01_producao_Terra.csv'. Verifica que esté en la carpeta de trabajo.")
+}
+
+ruta_archivo <- candidatos[1]
+
+col_classes <- rep("NULL", 48)
+col_classes[c(1, 2, 5, 6, 9, 11, 14)] <- "character"
+
+raw_data <- read.csv2(
+  file = ruta_archivo,
+  skip = 4,
+  header = FALSE,
+  sep = ";",
+  dec = ",",
+  colClasses = col_classes,
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8"
+)
+
+colnames(raw_data) <- c(
+  "Estado",
+  "Bacia",
+  "Campo",
+  "Operador",
+  "Oleo_bbl_dia",
+  "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia"
+)
+
+datos_pozos <- raw_data %>%
+  mutate(
+    Oleo_bbl_dia = as.numeric(gsub(",", ".", Oleo_bbl_dia)),
+    Petroleo_bbl_dia = as.numeric(gsub(",", ".", Petroleo_bbl_dia)),
+    Gas_Total_Mm3_dia = as.numeric(gsub(",", ".", Gas_Total_Mm3_dia))
+  )
+
+rm(raw_data, candidatos, col_classes)
+invisible(gc())
+
+cat("Total de registros cargados:", nrow(datos_pozos), "pozos\n")
+cat("Total de columnas conservadas:", ncol(datos_pozos), "\n")
+```
+
+# 3. Selección de variables
+
+Para el ajuste del **modelo de regresión logarítmica** ($y = a + b \cdot \ln(x)$), se seleccionan las variables de producción diaria por pozo y se filtran los registros con variable independiente estrictamente positiva ($X > 0$), condición matemática indispensable para que $\ln(x)$ esté definido en los números reales:
+
+* **Variable independiente ($X$):** `Oleo_bbl_dia` — Producción diaria de petróleo crudo (bbl/día), con restricción $X > 0$.
+* **Variable dependiente ($Y$):** `Petroleo_bbl_dia` — Producción total diaria de petróleo equivalente líquido (bbl/día).
+
+```{r seleccion-variables}
+df_total <- datos_pozos %>%
+  select(
+    Estado, Bacia, Campo, Operador,
+    X = Oleo_bbl_dia,
+    Y = Petroleo_bbl_dia
+  ) %>%
+  filter(!is.na(X), !is.na(Y))
+
+df_logaritmica <- df_total %>%
+  filter(X > 0, Y >= 0)
+
+rm(datos_pozos)
+invisible(gc())
+
+cat("Pozos válidos totales (N):", nrow(df_total), "\n")
+cat("Pozos activos con X > 0 para Regresión Logarítmica:", nrow(df_logaritmica), "\n")
+```
+
+# 4. Tablas
+
+## 4.1 Tabla de valores
+
+Resumen de valores clave (mínimos, cuartiles, mediana, media, máximos y desviación estándar) para las variables de producción en los pozos con $X > 0$:
+
+```{r tabla-valores}
+resumen_stats <- df_logaritmica %>%
+  summarise(
+    variable = c("Oleo_bbl_dia (X)", "Petroleo_bbl_dia (Y)"),
+    n_pozos = c(n(), n()),
+    minimo = round(c(min(X), min(Y)), 4),
+    q1 = round(c(quantile(X, 0.25), quantile(Y, 0.25)), 4),
+    mediana = round(c(median(X), median(Y)), 4),
+    media = round(c(mean(X), mean(Y)), 4),
+    q3 = round(c(quantile(X, 0.75), quantile(Y, 0.75)), 4),
+    maximo = round(c(max(X), max(Y)), 4),
+    desv_est = round(c(sd(X), sd(Y)), 4)
+  )
+
+datatable(
+  resumen_stats,
+  rownames = FALSE,
+  caption = "Tabla de valores resumen de Óleo (X) y Petróleo Total (Y)",
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+## 4.2 Tabla de pares (X, Y) usando el mínimo
+
+Se agrupan los pozos activos ($X > 0$) en **25 percentiles** de `Oleo_bbl_dia` y se extraen los pares $(x_{\min}, y_{\min})$ utilizando el **valor mínimo** de cada percentil para observar la frontera inferior de producción por estrato:
+
+```{r tabla-pares-minimo}
+n_grupos <- 25
+tabla_pares_minimo <- df_logaritmica %>%
+  mutate(percentil = ntile(X, n_grupos)) %>%
+  group_by(percentil) %>%
+  summarise(
+    n_pozos = n(),
+    x_minimo = round(min(X), 2),
+    y_minimo = round(min(Y), 2),
+    .groups = "drop"
+  )
+
+datatable(
+  tabla_pares_minimo,
+  rownames = FALSE,
+  caption = "Tabla de Pares (X, Y) usando el Mínimo por Percentil de Óleo",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(10, 25, 50, 100),
+    order = list(list(0L, "asc"))
+  )
+)
+```
+
+# 5. Gráfica de Dispersión
+
+## 5.1 Todos los valores (`r nrow(df_logaritmica)` pozos con $X > 0$)
+
+```{r dispersion-completa}
+ggplot(df_logaritmica, aes(x = X, y = Y)) +
+  geom_point(alpha = 0.35, color = "#8C6D46", size = 1.6) +
+  labs(
+    title = paste0("Dispersión Completa: Óleo vs. Petróleo Total (", nrow(df_logaritmica), " pozos)"),
+    subtitle = "Distribución observada en campos terrestres con producción positiva de óleo (Período 2023/01)",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+## 5.2 Pares de mínimos ($x_{\min}, y_{\min}$) por percentil (escala semi-logarítmica)
+
+```{r dispersion-minimos}
+ggplot(tabla_pares_minimo, aes(x = x_minimo, y = y_minimo)) +
+  geom_point(color = "#0d2b24", size = 3.2) +
+  geom_line(color = "#C9930A", linetype = "dashed", linewidth = 0.8) +
+  scale_x_log10(labels = label_number(accuracy = 0.01)) +
+  labs(
+    title = "Pares de Mínimos (X, Y) por Percentil en Escala Semi-Logarítmica",
+    subtitle = "Relación entre ln(X) y la respuesta Y en escala lineal",
+    x = "Mínimo de Óleo por Percentil (bbl/día) [Escala Log10]",
+    y = "Mínimo de Petróleo Total por Percentil (bbl/día)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 6. Conjetura
+
+A partir de la dispersión de los datos y del comportamiento creciente de los pares $(x_{\min}, y_{\min})$ al transformar el eje horizontal a escala logarítmica, se plantea la conjetura de que la relación entre el óleo producido ($X$) y el petróleo total ($Y$) puede representarse mediante un **modelo de regresión logarítmica**:
+
+$$y = a + b \cdot \ln(x)$$
+
+Donde:
+* **$a$** es el intercepto del modelo, correspondiente al valor esperado de petróleo total cuando $x = 1\text{ bbl/día}$ ($\ln(1) = 0$).
+* **$b$** es el coeficiente de pendiente logarítmica: por cada incremento del $1\%$ en la producción de óleo crudo ($X$), el petróleo total ($Y$) varía aproximadamente en $\frac{b}{100}\text{ bbl/día}$, modelando un comportamiento de rendimientos marginales decrecientes.
+
+# 7. Cálculo de Parámetros
+
+Se ajusta el modelo lineal en $\ln(X)$ mediante `lm(Y ~ log(X))` por mínimos cuadrados ordinarios sobre los `r nrow(df_logaritmica)` pozos con $X > 0$:
+
+```{r calculo-parametros}
+mod_log <- lm(Y ~ log(X), data = df_logaritmica)
+resumen_log <- summary(mod_log)
+
+a_log <- coef(mod_log)[1]
+b_log <- coef(mod_log)[2]
+
+tabla_parametros <- data.frame(
+  Parametro = c(
+    "Intercepto (a)",
+    "Pendiente logarítmica (b)"
+  ),
+  Estimacion = round(c(a_log, b_log), 6),
+  Error_Estandar = round(resumen_log$coefficients[, 2], 6),
+  Estadistico_t = round(resumen_log$coefficients[, 3], 2),
+  P_Valor = format.pval(resumen_log$coefficients[, 4], digits = 4, eps = 2.2e-16)
+)
+
+tabla_parametros %>%
+  kable(
+    caption = "Parámetros estimados del modelo de Regresión Logarítmica",
+    col.names = c("Parámetro", "Estimación", "Error Estándar", "Estadístico t", "p-valor")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+**Ecuación logarítmica estimada:**
+
+$$\hat{y} = `r round(a_log, 4)` + `r round(b_log, 4)` \cdot \ln(x)$$
+
+# 8. Realidad y modelo
+
+## 8.1 Curva Logarítmica en Escala Original
+
+```{r sobreponer-original}
+grid_x <- data.frame(X = seq(min(df_logaritmica$X), max(df_logaritmica$X), length.out = 300))
+grid_x$Y_hat <- predict(mod_log, newdata = grid_x)
+
+ggplot() +
+  geom_point(data = df_logaritmica, aes(x = X, y = Y), alpha = 0.28, color = "#8C6D46", size = 1.4) +
+  geom_line(data = grid_x, aes(x = X, y = Y_hat, color = "Curva Logarítmica"), linewidth = 1.2) +
+  geom_point(data = tabla_pares_minimo, aes(x = x_minimo, y = y_minimo, color = "Mínimos por Percentil"), size = 2.4) +
+  scale_color_manual(values = c("Curva Logarítmica" = "#0d2b24", "Mínimos por Percentil" = "#C9930A")) +
+  labs(
+    title = sprintf("Realidad vs. Modelo Logarítmico: y = %.4f + %.4f · ln(x)", a_log, b_log),
+    subtitle = "Superposición de la curva logarítmica sobre los datos reales en escala original",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)",
+    color = "Referencia"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+## 8.2 Recta Ajustada en Escala Semi-Logarítmica ($\ln(X)$ vs. $Y$)
+
+```{r sobreponer-semilog}
+ggplot(df_logaritmica, aes(x = X, y = Y)) +
+  geom_point(alpha = 0.25, color = "#8C6D46", size = 1.3) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, color = "#0d2b24", linewidth = 1.1) +
+  scale_x_log10(labels = label_number(accuracy = 0.01)) +
+  labs(
+    title = "Ajuste Linealizado en Eje Horizontal Logarítmico: y = a + b·ln(x)",
+    subtitle = "Proyección de Y respecto a ln(X)",
+    x = "Óleo (bbl/día) [Escala Log10]",
+    y = "Petróleo Total (bbl/día)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#0d2b24"),
+    plot.subtitle = element_text(color = "#8C6D46"),
+    axis.title = element_text(color = "#0B221E")
+  )
+```
+
+# 9. Test
+
+Se evalúa la bondad de ajuste mediante el coeficiente de correlación lineal de Pearson ($r$), el coeficiente de determinación ($R^2$), el estadístico $t$ y su $p$-valor entre los valores observados $Y$ y las predicciones $\hat{Y} = a + b \cdot \ln(X)$:
+
+```{r test-pearson}
+test_log <- cor.test(df_logaritmica$Y, fitted(mod_log), method = "pearson")
+
+tabla_pearson <- data.frame(
+  Modelo = "Regresión Logarítmica: y = a + b · ln(x)",
+  Pearson_r = round(test_log$estimate, 4),
+  R2_Determinacion = round(test_log$estimate^2, 4),
+  Estadistico_t = round(test_log$statistic, 2),
+  P_Valor = format.pval(test_log$p.value, digits = 4, eps = 2.2e-16)
+)
+
+tabla_pearson %>%
+  kable(
+    caption = "Test de bondad de ajuste de Pearson para el modelo de Regresión Logarítmica",
+    col.names = c("Modelo", "Pearson (r)", "R²", "Estadístico t", "p-valor")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 10. Restricciones
+
+## Dominios de las variables
+
+```{r dominios-variables}
+dominios_var <- data.frame(
+  Variable = c("Óleo (X)", "Petróleo Total (Y)"),
+  Dominio_Matematico = c(
+    "X ∈ (0, +∞) bbl/día (estrictamente positivo)",
+    "Y ∈ [0, +∞) bbl/día (no negativo)"
+  ),
+  Dominio_Observado = c(
+    sprintf("[%.4f, %.4f] bbl/día", min(df_logaritmica$X), max(df_logaritmica$X)),
+    sprintf("[%.4f, %.4f] bbl/día", min(df_logaritmica$Y), max(df_logaritmica$Y))
+  )
+)
+
+dominios_var %>%
+  kable(
+    caption = "Dominios matemáticos y observados de las variables",
+    col.names = c("Variable", "Dominio Matemático", "Rango Observado en Dataset")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+## Restricciones del modelo
+
+```{r restricciones-modelo}
+restricciones_mod <- data.frame(
+  Aspecto = c(
+    "Singularidad en el origen (X <= 0)",
+    "Valores cercanos a cero (0 < X < 1)",
+    "Comportamiento asintótico en valores altos"
+  ),
+  Condicion = c(
+    "X > 0 obligatorio",
+    "ln(X) < 0 cuando 0 < X < 1",
+    "Crecimiento cóncavo (b > 0)"
+  ),
+  Impacto_Operativo = c(
+    "No puede evaluarse en pozos cerrados o sin producción de óleo (X = 0) porque ln(0) tiende a -∞.",
+    "Para caudales muy pequeños cercanos a 0, el término a + b·ln(x) puede arrojar predicciones negativas sin sentido físico.",
+    "En pozos de muy alto rendimiento, la curva logarítmica crece lentamente y tiende a subestimar la producción real."
+  )
+)
+
+restricciones_mod %>%
+  kable(
+    caption = "Restricciones matemáticas y operativas de la Regresión Logarítmica",
+    col.names = c("Aspecto", "Condición", "Impacto Operativo")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 11. Estimación
+
+A continuación se presentan escenarios de estimación puntual para niveles representativos de producción y una **calculadora interactiva** donde puedes ingresar cualquier caudal positivo de `Óleo (X)` para obtener la predicción inmediata del modelo logarítmico:
+
+```{r estimacion-escenarios}
+escenarios <- data.frame(
+  Escenario = c(
+    "Pozo Marginal (P25)",
+    "Pozo Mediano (P50)",
+    "Pozo Promedio",
+    "Pozo Alto Rendimiento (P90)",
+    "Pozo Productor Alto (250 bbl/día)"
+  ),
+  X_Oleo = round(c(
+    quantile(df_logaritmica$X, 0.25),
+    median(df_logaritmica$X),
+    mean(df_logaritmica$X),
+    quantile(df_logaritmica$X, 0.90),
+    250
+  ), 4)
+)
+
+pred_ic <- predict(mod_log, newdata = data.frame(X = escenarios$X_Oleo), interval = "confidence")
+escenarios$Y_Estimado_Logaritmico <- round(pred_ic[, 1], 4)
+escenarios$Intervalo_Confianza_95 <- sprintf("[%.4f, %.4f]", pred_ic[, 2], pred_ic[, 3])
+
+escenarios %>%
+  kable(
+    caption = "Estimaciones puntuales e intervalos de confianza (95%) mediante Regresión Logarítmica",
+    col.names = c("Escenario", "Óleo X (bbl/día)", "Petróleo Estimado Ŷ (bbl/día)", "IC 95% de la Media")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+```{r calculadora-interactiva, echo=FALSE}
+script_calc <- sprintf('
+(function() {
+  const aLog = %.12f;
+  const bLog = %.12f;
+
+  window.calcularLogaritmica = function() {
+    const x = parseFloat(document.getElementById("input_x_log").value);
+    const out = document.getElementById("resultado_logaritmica");
+
+    if (isNaN(x)) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Ingresa un valor numérico válido para el Óleo (X).</strong></p>";
+      return;
+    }
+
+    if (x <= 0) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Restricción de dominio:</strong> La regresión logarítmica requiere estrictamente <strong>X &gt; 0 bbl/día</strong>.</p>";
+      return;
+    }
+
+    const lnX = Math.log(x);
+    const yEst = aLog + bLog * lnX;
+
+    out.innerHTML = "<table class=\'table table-striped table-condensed\' style=\'max-width:640px; margin-top:8px;\'>" +
+      "<thead><tr><th>Indicador</th><th>Resultado</th></tr></thead>" +
+      "<tbody>" +
+      "<tr><td>Caudal de Óleo ingresado (X)</td><td><strong>" + x.toFixed(4) + " bbl/día</strong></td></tr>" +
+      "<tr><td>Transformación logarítmica ln(X)</td><td>" + lnX.toFixed(4) + "</td></tr>" +
+      "<tr><td>Petróleo Total Estimado (Ŷ = a + b · ln(X))</td><td><strong>" + yEst.toFixed(4) + " bbl/día</strong></td></tr>" +
+      "</tbody></table>";
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.calcularLogaritmica);
+  } else {
+    window.calcularLogaritmica();
+  }
+})();
+', a_log, b_log)
+
+htmltools::tagList(
+  htmltools::div(
+    class = "calc-box",
+    htmltools::h3("Calculadora Interactiva — Regresión Logarítmica"),
+    htmltools::p(
+      "Ingresa un valor positivo de ",
+      htmltools::strong("Óleo X (bbl/día)"),
+      " para calcular la producción estimada mediante ",
+      htmltools::strong(sprintf("Ŷ = %.4f + %.4f · ln(X)", a_log, b_log)),
+      ":"
+    ),
+    htmltools::div(
+      class = "calc-grid",
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x_log", "Óleo X (bbl/día, X > 0):"),
+        htmltools::tags$input(type = "number", id = "input_x_log", step = "any", min = "0.0001", value = "25")
+      ),
+      htmltools::tags$button(
+        type = "button",
+        class = "calc-btn",
+        onclick = "calcularLogaritmica()",
+        "Calcular Estimación"
+      )
+    ),
+    htmltools::div(id = "resultado_logaritmica")
+  ),
+  htmltools::tags$script(htmltools::HTML(script_calc))
+)
+```
+
+# 12. Conclusión
+
+1. **Capacidad Explicativa del Modelo:** El modelo de regresión logarítmica $\hat{y} = `r round(a_log, 4)` + `r round(b_log, 4)` \cdot \ln(x)$ alcanza una correlación de Pearson de $r = `r round(test_log$estimate, 4)`$ ($R^2 = `r round(test_log$estimate^2, 4)`$, $p < 2.2 \times 10^{-16}$), mostrando una relación estadísticamente significativa pero menor capacidad de ajuste global frente a modelos lineales o potenciales.
+2. **Comportamiento de Rendimientos Decrecientes:** Debido a la curvatura cóncava de la función $\ln(x)$, el modelo describe adecuadamente la transición en estratos bajos y medios de producción, pero subestima sistemáticamente la producción total en pozos de alto caudal.
+3. **Validez Operativa:** Su aplicación está restringida estrictamente a pozos activos con producción positiva de óleo ($X > 0$), evitando valores cercanos a cero donde el logaritmo tiende a $-\infty$.
+
+```{r limpieza-final, include=FALSE}
+rm(df_total, df_logaritmica, mod_log, grid_x)
+invisible(gc())
+```

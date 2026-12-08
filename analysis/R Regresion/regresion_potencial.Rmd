@@ -46,7 +46,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# 1 Librerías
+# 1. Librerías
 
 Se cargan únicamente los paquetes ligeros requeridos (`dplyr`, `ggplot2`, `knitr`, `kableExtra`, `DT`, `scales`, `htmltools`), evitando `tidyverse` completo para prevenir conflictos de librerías compartidas (`stringi`/`libicui18n.so.66`) y optimizar el consumo de memoria RAM en Pandoc.
 
@@ -66,7 +66,7 @@ library(scales)
 library(htmltools)
 ```
 
-# 2 Carga de Datos
+# 2. Carga de datos
 
 El archivo `2023_01_producao_Terra.csv` posee un encabezado multinivel de 4 filas, delimitador punto y coma (`;`) y separador decimal con coma (`,`). Se localiza automáticamente el archivo y se cargan exclusivamente las columnas necesarias mediante `colClasses` para mantener bajo el consumo de memoria RAM.
 
@@ -123,7 +123,7 @@ cat("Total de registros cargados:", nrow(datos_pozos), "pozos\n")
 cat("Total de columnas conservadas:", ncol(datos_pozos), "\n")
 ```
 
-# 3 Selección de Variables
+# 3. Selección de variables
 
 Para el ajuste del **modelo de regresión potencial** ($y = a \cdot x^b$), se seleccionan las variables de producción diaria por pozo y se filtran los registros estrictamente positivos ($X > 0$ e $Y > 0$), condición matemática indispensable para aplicar la transformación logarítmica $\ln(y) = \ln(a) + b \cdot \ln(x)$:
 
@@ -149,28 +149,54 @@ cat("Pozos válidos totales (N):", nrow(df_total), "\n")
 cat("Pozos activos estrictamente positivos (X > 0, Y > 0) para Regresión Potencial:", nrow(df_potencial), "\n")
 ```
 
-# 4 Tabla de Pares de Valores
+# 4. Tablas
 
-## 4.1 Media de la variable Y por percentil de X
+## 4.1 Tabla de valores
 
-Se agrupan los pozos activos ($X > 0, Y > 0$) en **25 grupos cuantílicos** de `Oleo_bbl_dia` para estabilizar la varianza local y presentar una tabla interactiva paginada con los pares de medias $(\bar{x}, \bar{y})$.
+Resumen de valores clave (mínimos, cuartiles, mediana, media, máximos y desviación estándar) para las variables de producción en los pozos activos ($X > 0, Y > 0$):
 
-```{r tabla-pares-percentiles}
+```{r tabla-valores}
+resumen_stats <- df_potencial %>%
+  summarise(
+    variable = c("Oleo_bbl_dia (X)", "Petroleo_bbl_dia (Y)"),
+    n_activos = c(n(), n()),
+    minimo = round(c(min(X), min(Y)), 4),
+    q1 = round(c(quantile(X, 0.25), quantile(Y, 0.25)), 4),
+    mediana = round(c(median(X), median(Y)), 4),
+    media = round(c(mean(X), mean(Y)), 4),
+    q3 = round(c(quantile(X, 0.75), quantile(Y, 0.75)), 4),
+    maximo = round(c(max(X), max(Y)), 4),
+    desv_est = round(c(sd(X), sd(Y)), 4)
+  )
+
+datatable(
+  resumen_stats,
+  rownames = FALSE,
+  caption = "Tabla de valores resumen de Óleo (X) y Petróleo Total (Y) en pozos activos",
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+## 4.2 Tabla de pares (X, Y) usando la mediana
+
+Se agrupan los pozos activos ($X > 0, Y > 0$) en **25 percentiles** de `Oleo_bbl_dia` y se calculan los pares $(x_{\text{mediana}}, y_{\text{mediana}})$ utilizando la **mediana** de cada grupo para reducir la influencia de valores extremos:
+
+```{r tabla-pares-mediana}
 n_grupos <- 25
-tabla_percentiles <- df_potencial %>%
+tabla_pares_mediana <- df_potencial %>%
   mutate(percentil = ntile(X, n_grupos)) %>%
   group_by(percentil) %>%
   summarise(
     n_pozos = n(),
-    x_media = round(mean(X), 2),
-    y_media = round(mean(Y), 2),
+    x_mediana = round(median(X), 2),
+    y_mediana = round(median(Y), 2),
     .groups = "drop"
   )
 
 datatable(
-  tabla_percentiles,
+  tabla_pares_mediana,
   rownames = FALSE,
-  caption = "Tabla de Pares (x̄, ȳ) — Media de Petróleo Total por Percentil de Óleo (Pozos Activos)",
+  caption = "Tabla de Pares (X, Y) usando la Mediana por Percentil de Óleo",
   options = list(
     pageLength = 10,
     lengthMenu = c(10, 25, 50, 100),
@@ -179,28 +205,7 @@ datatable(
 )
 ```
 
-## 4.2 Mínimos, máximos y resumen general
-
-```{r resumen-estadistico-general}
-resumen_stats <- df_potencial %>%
-  summarise(
-    variable = c("Oleo_bbl_dia (X)", "Petroleo_bbl_dia (Y)"),
-    n_activos = c(n(), n()),
-    minimo = round(c(min(X), min(Y)), 4),
-    mediana = round(c(median(X), median(Y)), 4),
-    media = round(c(mean(X), mean(Y)), 4),
-    maximo = round(c(max(X), max(Y)), 4),
-    desv_est = round(c(sd(X), sd(Y)), 4)
-  )
-
-datatable(
-  resumen_stats,
-  rownames = FALSE,
-  options = list(dom = "t", paging = FALSE)
-)
-```
-
-# 5 Gráfica de Dispersión
+# 5. Gráfica de Dispersión
 
 ## 5.1 Todos los valores positivos (`r nrow(df_potencial)` pozos activos)
 
@@ -221,19 +226,19 @@ ggplot(df_potencial, aes(x = X, y = Y)) +
   )
 ```
 
-## 5.2 Pares ($\bar{x}$, $\bar{y}$) por percentil (escala lineal y escala log-log)
+## 5.2 Pares de medianas ($x_{\text{mediana}}, y_{\text{mediana}}$) por percentil (escala log-log)
 
-```{r dispersion-percentiles}
-ggplot(tabla_percentiles, aes(x = x_media, y = y_media)) +
+```{r dispersion-medianas}
+ggplot(tabla_pares_mediana, aes(x = x_mediana, y = y_mediana)) +
   geom_point(color = "#0d2b24", size = 3.2) +
   geom_line(color = "#C9930A", linetype = "dashed", linewidth = 0.8) +
   scale_x_log10(labels = label_number(accuracy = 0.01)) +
   scale_y_log10(labels = label_number(accuracy = 0.01)) +
   labs(
-    title = "Pares de Medias (x̄, ȳ) por Percentil en Escala Log-Log",
+    title = "Pares de Medianas (X, Y) por Percentil en Escala Log-Log",
     subtitle = "Linealización en ejes logarítmicos como evidencia de ley de potencia y = a · x^b",
-    x = "Media de Óleo por Percentil (x̄, bbl/día) [Escala Log10]",
-    y = "Media de Petróleo Total por Percentil (ȳ, bbl/día) [Escala Log10]"
+    x = "Mediana de Óleo por Percentil (bbl/día) [Escala Log10]",
+    y = "Mediana de Petróleo Total por Percentil (bbl/día) [Escala Log10]"
   ) +
   theme_minimal(base_size = 12) +
   theme(
@@ -243,9 +248,9 @@ ggplot(tabla_percentiles, aes(x = x_media, y = y_media)) +
   )
 ```
 
-# 6 Conjetura
+# 6. Conjetura
 
-A partir de la distribución de los pozos activos y de la alineación recta observada al proyectar los pares $(\bar{x}, \bar{y})$ sobre ejes logarítmicos ($\ln(x)$ vs. $\ln(y)$), se plantea la conjetura de que la relación entre el óleo producido ($X$) y el petróleo total ($Y$) sigue un **modelo de regresión potencial**:
+A partir de la distribución de los pozos activos y de la alineación recta observada al proyectar los pares de medianas $(x_{\text{mediana}}, y_{\text{mediana}})$ sobre ejes logarítmicos ($\ln(x)$ vs. $\ln(y)$), se plantea la conjetura de que la relación entre el óleo producido ($X$) y el petróleo total ($Y$) sigue un **modelo de regresión potencial**:
 
 $$y = a \cdot x^b$$
 
@@ -257,7 +262,7 @@ Donde:
 * **$a = e^{\beta_0}$** representa el factor de escala base cuando $x = 1\text{ bbl/día}$.
 * **$b = \beta_1$** representa la **elasticidad producción-óleo** (variación porcentual esperada en el petróleo total ante un incremento del 1% en la producción de óleo crudo), esperándose un valor cercano a $b \approx 1$.
 
-# 7 Cálculo de Parámetros
+# 7. Cálculo de Parámetros
 
 Se ajusta el modelo linealizado `lm(log(Y) ~ log(X))` por mínimos cuadrados ordinarios sobre los `r nrow(df_potencial)` pozos activos y se recuperan los parámetros originales $a$ y $b$:
 
@@ -311,7 +316,7 @@ $$\hat{y} = `r round(a_pot, 4)` \cdot x^{`r round(b_pot, 4)`}$$
 
 $$\ln(\hat{y}) = `r round(beta0, 4)` + `r round(beta1, 4)` \cdot \ln(x)$$
 
-# 8 Sobreponer Modelo con la Realidad
+# 8. Realidad y modelo
 
 ## 8.1 Curva Potencial en Escala Original
 
@@ -322,8 +327,8 @@ grid_x$Y_hat <- a_pot * (grid_x$X ^ b_pot)
 ggplot() +
   geom_point(data = df_potencial, aes(x = X, y = Y), alpha = 0.28, color = "#8C6D46", size = 1.4) +
   geom_line(data = grid_x, aes(x = X, y = Y_hat, color = "Curva Potencial"), linewidth = 1.2) +
-  geom_point(data = tabla_percentiles, aes(x = x_media, y = y_media, color = "Medias por Percentil"), size = 2.4) +
-  scale_color_manual(values = c("Curva Potencial" = "#0d2b24", "Medias por Percentil" = "#C9930A")) +
+  geom_point(data = tabla_pares_mediana, aes(x = x_mediana, y = y_mediana, color = "Medianas por Percentil"), size = 2.4) +
+  scale_color_manual(values = c("Curva Potencial" = "#0d2b24", "Medianas por Percentil" = "#C9930A")) +
   labs(
     title = sprintf("Realidad vs. Modelo Potencial: y = %.4f · x^(%.4f)", a_pot, b_pot),
     subtitle = "Superposición de la curva de potencia sobre los datos reales en escala original",
@@ -361,7 +366,7 @@ ggplot(df_potencial, aes(x = X, y = Y)) +
   )
 ```
 
-# 9 Test de Bondad (Pearson)
+# 9. Test
 
 Se evalúa la correlación de Pearson ($r$) y el coeficiente de determinación ($R^2$) tanto en el **espacio transformado log-log** ($\ln(Y)$ vs. $\ln(\hat{Y})$) como en la **escala original** ($Y$ vs. $\hat{Y} = a \cdot X^b$):
 
@@ -390,9 +395,7 @@ tabla_pearson %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
 ```
 
-# 10 Restricciones
-
-## 10.1 Dominios de las variables
+# 10. Restricciones
 
 Debido a la naturaleza matemática de la función potencia $y = a \cdot x^b$ y su estimación logarítmica, el modelo está sujeto a las siguientes restricciones operativas:
 
@@ -418,7 +421,7 @@ dominios %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
 ```
 
-# 11 Estimación
+# 11. Estimación
 
 A continuación se presentan escenarios de estimación puntual para niveles representativos de producción y una **calculadora interactiva** donde puedes ingresar cualquier caudal positivo de `Óleo (X)` para obtener la predicción inmediata del modelo potencial:
 
@@ -526,7 +529,7 @@ htmltools::tagList(
 )
 ```
 
-# 12 Conclusiones
+# 12. Conclusión
 
 1. **Ajuste en Espacio Log-Log y Escala Original:** El modelo de regresión potencial $\hat{y} = `r round(a_pot, 4)` \cdot x^{`r round(b_pot, 4)`}$ presenta una correlación de Pearson en el espacio logarítmico de $r = `r round(test_loglog$estimate, 4)`$ ($R^2 = `r round(test_loglog$estimate^2, 4)`$, $p < 2.2 \times 10^{-16}$) y en escala original de $r = `r round(test_orig$estimate, 4)`$ ($R^2 = `r round(test_orig$estimate^2, 4)`$).
 2. **Interpretación Física de la Elasticidad ($b$):** El exponente estimado $b = `r round(b_pot, 4)`$ indica la respuesta proporcional del petróleo total líquido ante variaciones porcentuales en el caudal de óleo crudo, capturando de forma continua la escala productiva desde pozos marginales hasta pozos de alto rendimiento.

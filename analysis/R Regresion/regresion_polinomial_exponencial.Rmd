@@ -1,0 +1,533 @@
+---
+title: "Regresión Polinómica y Exponencial por Tramos — Producción de Hidrocarburos en Tierra (2023/01)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: readable
+    highlight: tango
+    number_sections: false
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+.table > thead > tr > th { background-color: #F2C14E !important; color: #0B221E; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #EDEAE4 !important; }
+.table > caption { color: #8C6D46; font-size: 13px; }
+.calc-box { background-color: #F5F0E6; border: 1px solid #8C6D46; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+.calc-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px; }
+.calc-field { display: flex; flex-direction: column; min-width: 220px; }
+.calc-field label { font-weight: 600; color: #0d2b24; margin-bottom: 4px; }
+.calc-field input { padding: 6px 10px; border: 1px solid #8C6D46; border-radius: 4px; background: #ffffff; color: #0B221E; }
+.calc-btn { background-color: #0d2b24; color: #F5F0E6; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.calc-btn:hover { background-color: #8C6D46; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5,
+  dpi = 100,
+  fig.align = "center"
+)
+```
+
+# 1. Librerías
+
+```{r librerias}
+paquetes <- c("dplyr", "ggplot2", "knitr", "kableExtra", "DT", "scales", "htmltools")
+instalados <- paquetes %in% rownames(installed.packages())
+if (any(!instalados)) {
+  install.packages(paquetes[!instalados], repos = "https://cloud.r-project.org")
+}
+
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+library(DT)
+library(scales)
+library(htmltools)
+```
+
+# 2. Carga de datos
+
+```{r carga-datos}
+candidatos <- c(
+  "2023_01_producao_Terra.csv",
+  file.path("..", "2023_01_producao_Terra.csv"),
+  file.path("data", "2023_01_producao_Terra.csv"),
+  list.files(pattern = "producao_Terra\\.csv$", recursive = TRUE, full.names = TRUE)
+)
+candidatos <- candidatos[file.exists(candidatos)]
+
+if (length(candidatos) == 0) {
+  stop("No se encontró '2023_01_producao_Terra.csv'. Verifica que esté en la carpeta de trabajo.")
+}
+
+ruta_archivo <- candidatos[1]
+
+col_classes <- rep("NULL", 48)
+col_classes[c(1, 2, 5, 6, 9, 11, 14)] <- "character"
+
+raw_data <- read.csv2(
+  file = ruta_archivo,
+  skip = 4,
+  header = FALSE,
+  sep = ";",
+  dec = ",",
+  colClasses = col_classes,
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8"
+)
+
+colnames(raw_data) <- c(
+  "Estado",
+  "Bacia",
+  "Campo",
+  "Operador",
+  "Oleo_bbl_dia",
+  "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia"
+)
+
+datos_pozos <- raw_data %>%
+  mutate(
+    Oleo_bbl_dia = as.numeric(gsub(",", ".", Oleo_bbl_dia)),
+    Petroleo_bbl_dia = as.numeric(gsub(",", ".", Petroleo_bbl_dia)),
+    Gas_Total_Mm3_dia = as.numeric(gsub(",", ".", Gas_Total_Mm3_dia))
+  )
+
+rm(raw_data, candidatos, col_classes)
+invisible(gc())
+```
+
+# 3. Selección de variables
+
+```{r seleccion-variables}
+df_modelo <- datos_pozos %>%
+  select(
+    Estado, Bacia, Campo, Operador,
+    X = Oleo_bbl_dia,
+    Y = Petroleo_bbl_dia
+  ) %>%
+  filter(!is.na(X), !is.na(Y), X > 0, Y > 0)
+
+rm(datos_pozos)
+invisible(gc())
+```
+
+# 4. Tablas
+
+## 4.1 Tabla de valores
+
+```{r tabla-valores}
+resumen_stats <- df_modelo %>%
+  summarise(
+    variable = c("Oleo_bbl_dia (X)", "Petroleo_bbl_dia (Y)"),
+    n_pozos = c(n(), n()),
+    minimo = round(c(min(X), min(Y)), 4),
+    q1 = round(c(quantile(X, 0.25), quantile(Y, 0.25)), 4),
+    mediana = round(c(median(X), median(Y)), 4),
+    media = round(c(mean(X), mean(Y)), 4),
+    q3 = round(c(quantile(X, 0.75), quantile(Y, 0.75)), 4),
+    maximo = round(c(max(X), max(Y)), 4),
+    desv_est = round(c(sd(X), sd(Y)), 4)
+  )
+
+datatable(
+  resumen_stats,
+  rownames = FALSE,
+  caption = "Tabla de valores resumen de Óleo (X) y Petróleo Total (Y)",
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+## 4.2 Tabla de pares (X, Y) usando la media
+
+```{r tabla-pares-media}
+n_grupos <- 25
+tabla_pares_media <- df_modelo %>%
+  mutate(percentil = ntile(X, n_grupos)) %>%
+  group_by(percentil) %>%
+  summarise(
+    n_pozos = n(),
+    x_media = round(mean(X), 2),
+    y_media = round(mean(Y), 2),
+    .groups = "drop"
+  )
+
+datatable(
+  tabla_pares_media,
+  rownames = FALSE,
+  caption = "Tabla de Pares (X, Y) usando la Media por Percentil de Óleo",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(10, 25, 50, 100),
+    order = list(list(0L, "asc"))
+  )
+)
+```
+
+## 4.3 División en tres partes según el valor máximo de X
+
+```{r division-tres-partes}
+x_min_global <- min(df_modelo$X)
+x_max_global <- max(df_modelo$X)
+corte_1 <- x_min_global + (x_max_global - x_min_global) / 3
+corte_2 <- x_min_global + 2 * (x_max_global - x_min_global) / 3
+
+df_tramos <- df_modelo %>%
+  mutate(
+    parte = case_when(
+      X <= corte_1 ~ "Parte 1 (Exponencial)",
+      X <= corte_2 ~ "Parte 2 (Polinómico grado 2)",
+      TRUE ~ "Parte 3 (Exponencial)"
+    )
+  )
+
+tabla_tres_partes <- df_tramos %>%
+  group_by(parte) %>%
+  summarise(
+    n_pozos = n(),
+    x_min = round(min(X), 4),
+    x_max = round(max(X), 4),
+    x_media = round(mean(X), 4),
+    y_media = round(mean(Y), 4),
+    .groups = "drop"
+  )
+
+datatable(
+  tabla_tres_partes,
+  rownames = FALSE,
+  caption = "División en tres partes según el rango hasta el valor máximo de X",
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+# 5. Gráfica de Dispersión
+
+```{r dispersion-tramos}
+ggplot(df_tramos, aes(x = X, y = Y, color = parte)) +
+  geom_point(alpha = 0.35, size = 1.5) +
+  geom_vline(xintercept = c(corte_1, corte_2), linetype = "dashed", color = "#0d2b24") +
+  scale_color_manual(
+    values = c(
+      "Parte 1 (Exponencial)" = "#0d2b24",
+      "Parte 2 (Polinómico grado 2)" = "#8C6D46",
+      "Parte 3 (Exponencial)" = "#C9930A"
+    )
+  ) +
+  labs(
+    title = "Dispersión por Tres Partes Según el Valor Máximo de X",
+    x = "Óleo (bbl/día)",
+    y = "Petróleo Total (bbl/día)",
+    color = "Tramo"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+# 6. Conjetura
+
+```{r conjetura-resumen, echo=FALSE}
+cat("Tramo 1 (hasta", round(corte_1, 4), "bbl/día): ajuste exponencial y = a · exp(b · x).\n")
+cat("Tramo 2 (", round(corte_1, 4), "a", round(corte_2, 4), "bbl/día): ajuste polinómico de grado 2 y = a + b·x + c·x².\n")
+cat("Tramo 3 (", round(corte_2, 4), "a", round(x_max_global, 4), "bbl/día): ajuste exponencial y = a · exp(b · x).\n")
+```
+
+# 7. Cálculo de Parámetros
+
+## Parte 1 — Modelo exponencial
+
+```{r parametros-parte-1}
+df_p1 <- filter(df_tramos, parte == "Parte 1 (Exponencial)")
+mod_p1 <- lm(log(Y) ~ X, data = df_p1)
+a_p1 <- exp(coef(mod_p1)[1])
+b_p1 <- coef(mod_p1)[2]
+
+cat(sprintf("Parte 1 (Exponencial): y = %.6f · exp(%.6f · x)\n", a_p1, b_p1))
+```
+
+## Parte 2 — Modelo polinómico (grado 2)
+
+```{r parametros-parte-2}
+df_p2 <- filter(df_tramos, parte == "Parte 2 (Polinómico grado 2)")
+mod_p2 <- lm(Y ~ X + I(X^2), data = df_p2)
+a_p2 <- coef(mod_p2)[1]
+b_p2 <- coef(mod_p2)[2]
+c_p2 <- coef(mod_p2)[3]
+
+cat(sprintf("Parte 2 (Polinómico grado 2): y = %.6f + %.6f · x + %.6f · x²\n", a_p2, b_p2, c_p2))
+```
+
+## Parte 3 — Modelo exponencial
+
+```{r parametros-parte-3}
+df_p3 <- filter(df_tramos, parte == "Parte 3 (Exponencial)")
+mod_p3 <- lm(log(Y) ~ X, data = df_p3)
+a_p3 <- exp(coef(mod_p3)[1])
+b_p3 <- coef(mod_p3)[2]
+
+cat(sprintf("Parte 3 (Exponencial): y = %.6f · exp(%.6f · x)\n", a_p3, b_p3))
+```
+
+# 8. Realidad y modelo
+
+## Parte 1 — Modelo exponencial sobrepuesto a la realidad
+
+```{r realidad-modelo-parte-1}
+if (nrow(df_p1) > 0) {
+  grid_p1 <- data.frame(X = seq(min(df_p1$X), max(df_p1$X), length.out = 200))
+  grid_p1$Y_hat <- a_p1 * exp(b_p1 * grid_p1$X)
+  eq_p1 <- sprintf("y = %.2f · e^(%.4f·x)", a_p1, b_p1)
+
+  ggplot() +
+    geom_point(data = df_p1, aes(x = X, y = Y, color = "Datos (X, Y)"), alpha = 0.55, size = 1.8) +
+    geom_line(data = grid_p1, aes(x = X, y = Y_hat, color = eq_p1), linewidth = 1.1) +
+    scale_color_manual(
+      name = NULL,
+      values = setNames(c("#8C6D46", "#0d2b24"), c("Datos (X, Y)", eq_p1))
+    ) +
+    labs(
+      title = "Parte 1 — Modelo exponencial sobrepuesto a la realidad",
+      x = "X (Óleo, bbl/día)",
+      y = "Y (Petróleo Total, bbl/día)"
+    ) +
+    theme_minimal(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5, color = "#0B221E"),
+      legend.position = c(0.18, 0.86),
+      legend.background = element_rect(fill = "#F5F0E6", color = "#8C6D46")
+    )
+}
+```
+
+## Parte 2 — Modelo polinómico sobrepuesto a la realidad
+
+```{r realidad-modelo-parte-2}
+if (nrow(df_p2) > 0) {
+  grid_p2 <- data.frame(X = seq(min(df_p2$X), max(df_p2$X), length.out = 200))
+  grid_p2$Y_hat <- predict(mod_p2, newdata = grid_p2)
+
+  ggplot() +
+    geom_point(data = df_p2, aes(x = X, y = Y, color = "Datos (X, Y)"), alpha = 0.55, size = 1.8) +
+    geom_line(data = grid_p2, aes(x = X, y = Y_hat, color = "Modelo Polinómico"), linewidth = 1.1) +
+    scale_color_manual(
+      name = NULL,
+      values = c("Datos (X, Y)" = "#8C6D46", "Modelo Polinómico" = "#0d2b24")
+    ) +
+    labs(
+      title = "Parte 2 — Modelo polinómico sobrepuesto a la realidad",
+      x = "X (Óleo, bbl/día)",
+      y = "Y (Petróleo Total, bbl/día)"
+    ) +
+    theme_minimal(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5, color = "#0B221E"),
+      legend.position = c(0.18, 0.86),
+      legend.background = element_rect(fill = "#F5F0E6", color = "#8C6D46")
+    )
+}
+```
+
+## Parte 3 — Modelo exponencial sobrepuesto a la realidad
+
+```{r realidad-modelo-parte-3}
+if (nrow(df_p3) > 0) {
+  grid_p3 <- data.frame(X = seq(min(df_p3$X), max(df_p3$X), length.out = 200))
+  grid_p3$Y_hat <- a_p3 * exp(b_p3 * grid_p3$X)
+  eq_p3 <- sprintf("y = %.2f · e^(%.4f·x)", a_p3, b_p3)
+
+  ggplot() +
+    geom_point(data = df_p3, aes(x = X, y = Y, color = "Datos (X, Y)"), alpha = 0.55, size = 1.8) +
+    geom_line(data = grid_p3, aes(x = X, y = Y_hat, color = eq_p3), linewidth = 1.1) +
+    scale_color_manual(
+      name = NULL,
+      values = setNames(c("#8C6D46", "#0d2b24"), c("Datos (X, Y)", eq_p3))
+    ) +
+    labs(
+      title = "Parte 3 — Modelo exponencial sobrepuesto a la realidad",
+      x = "X (Óleo, bbl/día)",
+      y = "Y (Petróleo Total, bbl/día)"
+    ) +
+    theme_minimal(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", hjust = 0.5, color = "#0B221E"),
+      legend.position = c(0.18, 0.86),
+      legend.background = element_rect(fill = "#F5F0E6", color = "#8C6D46")
+    )
+}
+```
+
+# 9. Test
+
+```{r test-bondad}
+calc_cor <- function(y_real, y_pred, label) {
+  if (length(y_real) >= 3 && sd(y_pred) > 0) {
+    ct <- cor.test(y_real, y_pred, method = "pearson")
+    data.frame(
+      Tramo = label,
+      N = length(y_real),
+      Pearson_r = round(ct$estimate, 4),
+      R2 = round(ct$estimate^2, 4),
+      p_valor = format.pval(ct$p.value, digits = 4, eps = 2.2e-16)
+    )
+  } else {
+    data.frame(Tramo = label, N = length(y_real), Pearson_r = NA, R2 = NA, p_valor = "N/A")
+  }
+}
+
+tabla_test <- bind_rows(
+  calc_cor(df_p1$Y, a_p1 * exp(b_p1 * df_p1$X), "Parte 1 (Exponencial)"),
+  calc_cor(df_p2$Y, predict(mod_p2, newdata = df_p2), "Parte 2 (Polinómico grado 2)"),
+  calc_cor(df_p3$Y, a_p3 * exp(b_p3 * df_p3$X), "Parte 3 (Exponencial)")
+)
+
+tabla_test %>%
+  kable(caption = "Correlación de Pearson y R² por parte") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 10. Restricciones
+
+```{r restricciones-tramos}
+restricciones_df <- data.frame(
+  Tramo = c("Parte 1 (Exponencial)", "Parte 2 (Polinómico grado 2)", "Parte 3 (Exponencial)"),
+  Rango_X = c(
+    sprintf("[%.4f, %.4f]", x_min_global, corte_1),
+    sprintf("(%.4f, %.4f]", corte_1, corte_2),
+    sprintf("(%.4f, %.4f]", corte_2, x_max_global)
+  ),
+  Restriccion = c(
+    "X > 0 y Y > 0 para ajuste exponencial",
+    "Válido en el intervalo definido del tramo; evitar extrapolación cuadrática fuera de rango",
+    "X > 0 y Y > 0 en el tramo superior hasta X_max"
+  )
+)
+
+restricciones_df %>%
+  kable(caption = "Dominios y restricciones por parte") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 11. Estimación
+
+```{r estimacion-tramos}
+valores_x_eval <- round(c(
+  quantile(df_modelo$X, 0.20),
+  median(df_modelo$X),
+  quantile(df_modelo$X, 0.85)
+), 4)
+
+est_df <- data.frame(X = valores_x_eval) %>%
+  mutate(
+    Tramo = case_when(
+      X <= corte_1 ~ "Parte 1 (Exponencial)",
+      X <= corte_2 ~ "Parte 2 (Polinómico grado 2)",
+      TRUE ~ "Parte 3 (Exponencial)"
+    ),
+    Y_Estimado = case_when(
+      X <= corte_1 ~ round(a_p1 * exp(b_p1 * X), 4),
+      X <= corte_2 ~ round(a_p2 + b_p2 * X + c_p2 * (X^2), 4),
+      TRUE ~ round(a_p3 * exp(b_p3 * X), 4)
+    )
+  )
+
+est_df %>%
+  kable(caption = "Estimación puntual según el tramo de X") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+```{r calculadora-interactiva, echo=FALSE}
+script_calc <- sprintf('
+(function() {
+  const corte1 = %.10f;
+  const corte2 = %.10f;
+  const aP1 = %.10f, bP1 = %.10f;
+  const aP2 = %.10f, bP2 = %.10f, cP2 = %.10f;
+  const aP3 = %.10f, bP3 = %.10f;
+
+  window.calcularPorParte = function() {
+    const x = parseFloat(document.getElementById("input_x_parte").value);
+    const out = document.getElementById("resultado_parte");
+
+    if (isNaN(x) || x <= 0) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Ingresa un valor de X &gt; 0.</strong></p>";
+      return;
+    }
+
+    let tramo = "";
+    let yHat = 0;
+    if (x <= corte1) {
+      tramo = "Parte 1 — Modelo exponencial";
+      yHat = aP1 * Math.exp(bP1 * x);
+    } else if (x <= corte2) {
+      tramo = "Parte 2 — Modelo polinómico (grado 2)";
+      yHat = aP2 + bP2 * x + cP2 * x * x;
+    } else {
+      tramo = "Parte 3 — Modelo exponencial";
+      yHat = aP3 * Math.exp(bP3 * x);
+    }
+
+    out.innerHTML = "<p><strong>Tramo:</strong> " + tramo + " | <strong>Ŷ:</strong> " + yHat.toFixed(4) + " bbl/día</p>";
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.calcularPorParte);
+  } else {
+    window.calcularPorParte();
+  }
+})();
+', corte_1, corte_2, a_p1, b_p1, a_p2, b_p2, c_p2, a_p3, b_p3)
+
+htmltools::tagList(
+  htmltools::div(
+    class = "calc-box",
+    htmltools::h3("Calculadora Interactiva por Parte"),
+    htmltools::div(
+      class = "calc-grid",
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x_parte", "Óleo X (bbl/día):"),
+        htmltools::tags$input(type = "number", id = "input_x_parte", step = "any", min = "0.0001", value = "25")
+      ),
+      htmltools::tags$button(
+        type = "button",
+        class = "calc-btn",
+        onclick = "calcularPorParte()",
+        "Calcular"
+      )
+    ),
+    htmltools::div(id = "resultado_parte")
+  ),
+  htmltools::tags$script(htmltools::HTML(script_calc))
+)
+```
+
+# 12. Conclusión
+
+```{r conclusion-resumen, echo=FALSE}
+cat("La relación entre X e Y se divide en tres partes según el valor máximo de X:\n")
+cat("- Parte 1 (Exponencial):", sprintf("y = %.4f · exp(%.4f · x)\n", a_p1, b_p1))
+cat("- Parte 2 (Polinómico grado 2):", sprintf("y = %.4f + %.4f · x + %.4f · x²\n", a_p2, b_p2, c_p2))
+cat("- Parte 3 (Exponencial):", sprintf("y = %.4f · exp(%.4f · x)\n", a_p3, b_p3))
+```
+
+```{r limpieza-final, include=FALSE}
+rm(df_modelo, df_tramos, df_p1, df_p2, df_p3, curvas_tramos)
+invisible(gc())
+```

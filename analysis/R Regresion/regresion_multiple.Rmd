@@ -1,0 +1,451 @@
+---
+title: "Regresión Múltiple — Producción de Hidrocarburos en Tierra (2023/01)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    theme: readable
+    highlight: tango
+    number_sections: false
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+.table > thead > tr > th { background-color: #F2C14E !important; color: #0B221E; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { background-color: #EDEAE4 !important; }
+.table > caption { color: #8C6D46; font-size: 13px; }
+.calc-box { background-color: #F5F0E6; border: 1px solid #8C6D46; border-radius: 8px; padding: 14px 18px; margin: 14px 0; }
+.calc-grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 12px; }
+.calc-field { display: flex; flex-direction: column; min-width: 220px; }
+.calc-field label { font-weight: 600; color: #0d2b24; margin-bottom: 4px; }
+.calc-field input { padding: 6px 10px; border: 1px solid #8C6D46; border-radius: 4px; background: #ffffff; color: #0B221E; }
+.calc-btn { background-color: #0d2b24; color: #F5F0E6; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.calc-btn:hover { background-color: #8C6D46; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5,
+  dpi = 100,
+  fig.align = "center"
+)
+```
+
+# 1. Librerías
+
+```{r librerias}
+paquetes <- c("dplyr", "ggplot2", "knitr", "kableExtra", "DT", "plotly", "scales", "htmltools")
+instalados <- paquetes %in% rownames(installed.packages())
+if (any(!instalados)) {
+  install.packages(paquetes[!instalados], repos = "https://cloud.r-project.org")
+}
+
+library(dplyr)
+library(ggplot2)
+library(knitr)
+library(kableExtra)
+library(DT)
+library(plotly)
+library(scales)
+library(htmltools)
+```
+
+# 2. Carga de datos
+
+```{r carga-datos}
+candidatos <- c(
+  "2023_01_producao_Terra.csv",
+  file.path("..", "2023_01_producao_Terra.csv"),
+  file.path("data", "2023_01_producao_Terra.csv"),
+  list.files(pattern = "producao_Terra\\.csv$", recursive = TRUE, full.names = TRUE)
+)
+candidatos <- candidatos[file.exists(candidatos)]
+
+if (length(candidatos) == 0) {
+  stop("No se encontró '2023_01_producao_Terra.csv'. Verifica que esté en la carpeta de trabajo.")
+}
+
+ruta_archivo <- candidatos[1]
+
+col_classes <- rep("NULL", 48)
+col_classes[c(1, 2, 5, 6, 9, 11, 14)] <- "character"
+
+raw_data <- read.csv2(
+  file = ruta_archivo,
+  skip = 4,
+  header = FALSE,
+  sep = ";",
+  dec = ",",
+  colClasses = col_classes,
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8"
+)
+
+colnames(raw_data) <- c(
+  "Estado",
+  "Bacia",
+  "Campo",
+  "Operador",
+  "Oleo_bbl_dia",
+  "Petroleo_bbl_dia",
+  "Gas_Total_Mm3_dia"
+)
+
+datos_pozos <- raw_data %>%
+  mutate(
+    Oleo_bbl_dia = as.numeric(gsub(",", ".", Oleo_bbl_dia)),
+    Petroleo_bbl_dia = as.numeric(gsub(",", ".", Petroleo_bbl_dia)),
+    Gas_Total_Mm3_dia = as.numeric(gsub(",", ".", Gas_Total_Mm3_dia))
+  )
+
+rm(raw_data, candidatos, col_classes)
+invisible(gc())
+```
+
+# 3. Selección de variables
+
+```{r seleccion-variables}
+df_multiple <- datos_pozos %>%
+  select(
+    Estado, Bacia, Campo, Operador,
+    X1 = Oleo_bbl_dia,
+    X2 = Gas_Total_Mm3_dia,
+    Y = Petroleo_bbl_dia
+  ) %>%
+  filter(!is.na(X1), !is.na(X2), !is.na(Y), X1 >= 0, X2 >= 0, Y >= 0)
+
+rm(datos_pozos)
+invisible(gc())
+```
+
+# 4. Tabla de Tripleta de Valores
+
+## 4.1 Tripleta de valores
+
+```{r tripleta-valores}
+resumen_tripleta <- df_multiple %>%
+  summarise(
+    variable = c("Oleo_bbl_dia (X1)", "Gas_Total_Mm3_dia (X2)", "Petroleo_bbl_dia (Y)"),
+    n_pozos = c(n(), n(), n()),
+    minimo = round(c(min(X1), min(X2), min(Y)), 4),
+    q1 = round(c(quantile(X1, 0.25), quantile(X2, 0.25), quantile(Y, 0.25)), 4),
+    mediana = round(c(median(X1), median(X2), median(Y)), 4),
+    media = round(c(mean(X1), mean(X2), mean(Y)), 4),
+    q3 = round(c(quantile(X1, 0.75), quantile(X2, 0.75), quantile(Y, 0.75)), 4),
+    maximo = round(c(max(X1), max(X2), max(Y)), 4),
+    desv_est = round(c(sd(X1), sd(X2), sd(Y)), 4)
+  )
+
+datatable(
+  resumen_tripleta,
+  rownames = FALSE,
+  caption = "Resumen de valores para la tripleta (X1, X2, Y)",
+  options = list(dom = "t", paging = FALSE)
+)
+```
+
+## 4.2 Tripletas (X1, X2, Y) usando la mediana
+
+```{r tripletas-mediana}
+n_grupos <- 25
+tabla_tripletas_mediana <- df_multiple %>%
+  mutate(percentil = ntile(X1, n_grupos)) %>%
+  group_by(percentil) %>%
+  summarise(
+    n_pozos = n(),
+    x1_mediana = round(median(X1), 2),
+    x2_mediana = round(median(X2), 2),
+    y_mediana = round(median(Y), 2),
+    .groups = "drop"
+  )
+
+datatable(
+  tabla_tripletas_mediana,
+  rownames = FALSE,
+  caption = "Tabla de Tripletas (X1, X2, Y) usando la Mediana por Percentil",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(10, 25, 50, 100),
+    order = list(list(0L, "asc"))
+  )
+)
+```
+
+# 5. Gráfica de Dispersión
+
+```{r dispersion-3d}
+set.seed(123)
+muestra_3d <- df_multiple[sample(seq_len(nrow(df_multiple)), min(1000, nrow(df_multiple))), ]
+
+plot_ly(
+  data = muestra_3d,
+  x = ~X1,
+  y = ~X2,
+  z = ~Y,
+  type = "scatter3d",
+  mode = "markers",
+  marker = list(size = 3.2, color = "#8C6D46", opacity = 0.65),
+  name = "Pozos (X1, X2, Y)"
+) %>%
+  layout(
+    font = list(family = "Raleway, sans-serif", color = "#0B221E"),
+    title = "Dispersión 3D: Óleo (X1), Gas Total (X2) y Petróleo Total (Y)",
+    scene = list(
+      xaxis = list(title = "Óleo X1 (bbl/día)"),
+      yaxis = list(title = "Gas Total X2 (Mm³/día)"),
+      zaxis = list(title = "Petróleo Total Y (bbl/día)")
+    )
+  )
+```
+
+# 6. Conjetura
+
+```{r conjetura-texto, echo=FALSE}
+cat("Se plantea una relación lineal múltiple en el espacio tridimensional:\n")
+cat("y = a + b1 · x1 + b2 · x2\n")
+cat("donde X1 es Óleo (bbl/día), X2 es Gas Total (Mm³/día) y Y es Petróleo Total (bbl/día).\n")
+```
+
+# 7. Cálculo de Parámetros
+
+```{r calculo-parametros}
+mod_multiple <- lm(Y ~ X1 + X2, data = df_multiple)
+resumen_mult <- summary(mod_multiple)
+
+a_m <- coef(mod_multiple)[1]
+b1_m <- coef(mod_multiple)[2]
+b2_m <- coef(mod_multiple)[3]
+
+tabla_parametros <- data.frame(
+  Parametro = c(
+    "Intercepto (a)",
+    "Pendiente Óleo (b1)",
+    "Pendiente Gas Total (b2)"
+  ),
+  Estimacion = round(c(a_m, b1_m, b2_m), 6),
+  Error_Estandar = round(resumen_mult$coefficients[, 2], 6),
+  Estadistico_t = round(resumen_mult$coefficients[, 3], 2),
+  P_Valor = format.pval(resumen_mult$coefficients[, 4], digits = 4, eps = 2.2e-16)
+)
+
+tabla_parametros %>%
+  kable(
+    caption = "Parámetros estimados de la Regresión Lineal Múltiple",
+    col.names = c("Parámetro", "Estimación", "Error Estándar", "Estadístico t", "p-valor")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+**Ecuación del plano de regresión múltiple:**
+
+$$\hat{y} = `r round(a_m, 4)` + `r round(b1_m, 4)` \cdot x_1 + `r round(b2_m, 4)` \cdot x_2$$
+
+# 8. Realidad y modelo
+
+```{r realidad-y-modelo-3d}
+seq_x1 <- seq(min(df_multiple$X1), max(df_multiple$X1), length.out = 25)
+seq_x2 <- seq(min(df_multiple$X2), max(df_multiple$X2), length.out = 25)
+malla_3d <- expand.grid(X1 = seq_x1, X2 = seq_x2)
+malla_3d$Y_pred <- predict(mod_multiple, newdata = malla_3d)
+matriz_z <- matrix(malla_3d$Y_pred, nrow = 25, ncol = 25)
+
+plot_ly() %>%
+  add_markers(
+    data = muestra_3d,
+    x = ~X1, y = ~X2, z = ~Y,
+    marker = list(size = 3, color = "#8C6D46", opacity = 0.6),
+    name = "Datos Reales (X1, X2, Y)"
+  ) %>%
+  add_surface(
+    x = ~seq_x1, y = ~seq_x2, z = ~matriz_z,
+    opacity = 0.55,
+    colorscale = list(c(0, "#FBEFC8"), c(0.55, "#8C6D46"), c(1, "#0d2b24")),
+    showscale = FALSE,
+    name = "Plano de Regresión Múltiple"
+  ) %>%
+  layout(
+    font = list(family = "Raleway, sans-serif", color = "#0B221E"),
+    title = sprintf("Realidad vs. Plano Múltiple: y = %.2f + %.4f·x1 + %.4f·x2", a_m, b1_m, b2_m),
+    scene = list(
+      xaxis = list(title = "Óleo X1 (bbl/día)"),
+      yaxis = list(title = "Gas Total X2 (Mm³/día)"),
+      zaxis = list(title = "Petróleo Total Y (bbl/día)")
+    )
+  )
+
+rm(malla_3d, matriz_z, muestra_3d)
+invisible(gc())
+```
+
+# 9. Test
+
+```{r test-pearson}
+test_mult <- cor.test(df_multiple$Y, fitted(mod_multiple), method = "pearson")
+
+tabla_test <- data.frame(
+  Modelo = "Regresión Lineal Múltiple: y = a + b1·x1 + b2·x2",
+  N = nrow(df_multiple),
+  Pearson_r = round(test_mult$estimate, 4),
+  R2 = round(test_mult$estimate^2, 4),
+  R2_Ajustado = round(resumen_mult$adj.r.squared, 4),
+  Estadistico_t = round(test_mult$statistic, 2),
+  P_Valor = format.pval(test_mult$p.value, digits = 4, eps = 2.2e-16)
+)
+
+tabla_test %>%
+  kable(
+    caption = "Test de bondad de ajuste de Pearson para Regresión Múltiple",
+    col.names = c("Modelo", "N", "Pearson (r)", "R²", "R² Ajustado", "Estadístico t", "p-valor")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 10. Restricciones
+
+```{r restricciones-multiple}
+restricciones_df <- data.frame(
+  Variable = c("Óleo (X1)", "Gas Total (X2)", "Petróleo Total (Y)"),
+  Dominio_Fisico = c("X1 >= 0 bbl/día", "X2 >= 0 Mm³/día", "Y >= 0 bbl/día"),
+  Rango_Observado = c(
+    sprintf("[%.4f, %.4f] bbl/día", min(df_multiple$X1), max(df_multiple$X1)),
+    sprintf("[%.4f, %.4f] Mm³/día", min(df_multiple$X2), max(df_multiple$X2)),
+    sprintf("[%.4f, %.4f] bbl/día", min(df_multiple$Y), max(df_multiple$Y))
+  ),
+  Restriccion_Modelo = c(
+    "Válido dentro del rango observado de producción diaria de óleo",
+    "Válido dentro del rango observado de gas total; admite X2 = 0",
+    "Físicamente debe cumplirse Y >= 0; evitar extrapolación extrema fuera de dominio"
+  )
+)
+
+restricciones_df %>%
+  kable(
+    caption = "Dominios y restricciones de la Regresión Múltiple",
+    col.names = c("Variable", "Dominio Físico", "Rango Observado", "Restricción del Modelo")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+# 11. Estimación
+
+```{r estimacion-multiple}
+escenarios <- data.frame(
+  Escenario = c("Pozo Marginal (P25)", "Pozo Mediano (P50)", "Pozo Promedio", "Pozo Alto Rendimiento (P90)"),
+  X1_Oleo = round(c(
+    quantile(df_multiple$X1, 0.25),
+    median(df_multiple$X1),
+    mean(df_multiple$X1),
+    quantile(df_multiple$X1, 0.90)
+  ), 4),
+  X2_Gas = round(c(
+    quantile(df_multiple$X2, 0.25),
+    median(df_multiple$X2),
+    mean(df_multiple$X2),
+    quantile(df_multiple$X2, 0.90)
+  ), 4)
+)
+
+pred_ic <- predict(mod_multiple, newdata = data.frame(X1 = escenarios$X1_Oleo, X2 = escenarios$X2_Gas), interval = "confidence")
+escenarios$Y_Estimado <- round(pred_ic[, 1], 4)
+escenarios$IC_95 <- sprintf("[%.4f, %.4f]", pred_ic[, 2], pred_ic[, 3])
+
+escenarios %>%
+  kable(
+    caption = "Estimaciones puntuales e intervalos de confianza (95%) mediante Regresión Múltiple",
+    col.names = c("Escenario", "Óleo X1 (bbl/día)", "Gas Total X2 (Mm³/día)", "Petróleo Estimado Ŷ (bbl/día)", "IC 95%")
+  ) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed"), full_width = FALSE)
+```
+
+```{r calculadora-interactiva, echo=FALSE}
+script_calc <- sprintf('
+(function() {
+  const aM = %.12f;
+  const b1M = %.12f;
+  const b2M = %.12f;
+
+  window.calcularMultiple = function() {
+    const x1 = parseFloat(document.getElementById("input_x1_mult").value);
+    const x2 = parseFloat(document.getElementById("input_x2_mult").value);
+    const out = document.getElementById("resultado_multiple");
+
+    if (isNaN(x1) || isNaN(x2) || x1 < 0 || x2 < 0) {
+      out.innerHTML = "<p style=\'color:#8C6D46;\'><strong>Ingresa valores numéricos válidos (X1 &ge; 0 y X2 &ge; 0).</strong></p>";
+      return;
+    }
+
+    const yHat = aM + b1M * x1 + b2M * x2;
+
+    out.innerHTML = "<table class=\'table table-striped table-condensed\' style=\'max-width:640px; margin-top:8px;\'>" +
+      "<thead><tr><th>Indicador</th><th>Resultado</th></tr></thead>" +
+      "<tbody>" +
+      "<tr><td>Óleo ingresado (X1)</td><td><strong>" + x1.toFixed(4) + " bbl/día</strong></td></tr>" +
+      "<tr><td>Gas Total ingresado (X2)</td><td><strong>" + x2.toFixed(4) + " Mm³/día</strong></td></tr>" +
+      "<tr><td>Petróleo Total Estimado (Ŷ)</td><td><strong>" + yHat.toFixed(4) + " bbl/día</strong></td></tr>" +
+      "</tbody></table>";
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.calcularMultiple);
+  } else {
+    window.calcularMultiple();
+  }
+})();
+', a_m, b1_m, b2_m)
+
+htmltools::tagList(
+  htmltools::div(
+    class = "calc-box",
+    htmltools::h3("Calculadora Interactiva — Regresión Múltiple"),
+    htmltools::div(
+      class = "calc-grid",
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x1_mult", "Óleo X1 (bbl/día):"),
+        htmltools::tags$input(type = "number", id = "input_x1_mult", step = "any", min = "0", value = "25")
+      ),
+      htmltools::div(
+        class = "calc-field",
+        htmltools::tags$label(`for` = "input_x2_mult", "Gas Total X2 (Mm³/día):"),
+        htmltools::tags$input(type = "number", id = "input_x2_mult", step = "any", min = "0", value = "5")
+      ),
+      htmltools::tags$button(
+        type = "button",
+        class = "calc-btn",
+        onclick = "calcularMultiple()",
+        "Calcular Estimación"
+      )
+    ),
+    htmltools::div(id = "resultado_multiple")
+  ),
+  htmltools::tags$script(htmltools::HTML(script_calc))
+)
+```
+
+# 12. Conclusión
+
+```{r conclusion-texto, echo=FALSE}
+cat(sprintf("El modelo de regresión lineal múltiple ajustado es: y = %.4f + %.4f·x1 + %.4f·x2\n", a_m, b1_m, b2_m))
+cat(sprintf("Con correlación de Pearson r = %.4f (R² = %.4f, R² ajustado = %.4f), ambas variables predictoras (X1 y X2) explican de forma conjunta la producción total de petróleo Y.\n",
+            test_mult$estimate, test_mult$estimate^2, resumen_mult$adj.r.squared))
+```
+
+```{r limpieza-final, include=FALSE}
+rm(df_multiple, mod_multiple)
+invisible(gc())
+```
