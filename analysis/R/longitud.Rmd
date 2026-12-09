@@ -257,7 +257,8 @@ cat("Número de clases de Sturges (k):", k, "\n")
 # 4. Fila TOTAL y formateo
 resultado <- bind_rows(
   tabla_final %>% transmute(
-    Clase,
+    Li            = f_num(Lim_inf),
+    Ls            = f_num(Lim_sup),
     Marca_xi      = f_num(Marca_xi),
     Frecuencia_ni,
     Porcentaje_hi = sprintf("%.2f", Porcentaje_hi),
@@ -265,7 +266,8 @@ resultado <- bind_rows(
     Porcentaje_Hi = sprintf("%.2f", Porcentaje_Hi)
   ),
   data.frame(
-    Clase         = "TOTAL",
+    Li            = "TOTAL",
+    Ls            = "",
     Marca_xi      = "",
     Frecuencia_ni = sum(tabla_final$Frecuencia_ni),
     Porcentaje_hi = sprintf("%.2f", sum(tabla_final$Porcentaje_hi)),
@@ -282,7 +284,8 @@ resultado %>%
     subtitle = md("*Variable Cuantitativa Continua: Longitud (°)*")
   ) %>%
   cols_label(
-    Clase         = md("**Clase [Li ; Ls)**"),
+    Li            = md("**Li**"),
+    Ls            = md("**Ls**"),
     Marca_xi      = md("**Marca (xi)**"),
     Frecuencia_ni = md("**Frecuencia (ni)**"),
     Porcentaje_hi = md("**Porcentaje (hi%)**"),
@@ -310,7 +313,7 @@ resultado %>%
       cell_text(weight = "bold")
     ),
     locations = cells_body(
-      rows    = Clase == "TOTAL",
+      rows    = Li == "TOTAL",
       columns = everything()
     )
   ) %>%
