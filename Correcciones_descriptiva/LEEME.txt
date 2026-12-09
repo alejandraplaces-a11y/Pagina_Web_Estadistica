@@ -1,0 +1,47 @@
+CORRECCIONES · PÁGINA DESCRIPTIVA Y RPUBS ORDINALES
+
+Copia el contenido de esta carpeta sobre la raíz del repositorio (reemplaza los
+archivos que ya existen) y borra pages/estadistica/indicadores-tabla1.html.
+
+1. analysis/r/clase_api.Rmd, actividad.Rmd, nivel_produccion.Rmd,
+   clase_profundidad.Rmd
+   - En variables cualitativas no se acumulan frecuencias. Se quitó:
+       · la Gráfica N°4 (frecuencia porcentual acumulada / ojiva);
+       · las columnas Ni y Hi% de la tabla de frecuencias;
+       · la mediana categórica (se calculaba acumulando); queda solo la moda,
+         como en las nominales.
+     Quedan la tabla ni / hi%, barras de frecuencia, barras de porcentaje y
+     gráfico circular.
+   - Después de reemplazarlos: Knit y «Republish» en RPubs de cada uno, para
+     que el enlace de la tarjeta muestre la versión corregida.
+
+2. pages/estadistica/estadistica.html
+   - Numeración según el temario: 4.1.3 Variables, 4.1.4–4.1.5 TDF y GDF por
+     variable (tarjetas), 4.1.6 Indicadores (ahora va después de las tarjetas).
+   - Índice lateral: se quitó el enlace roto «#tablas-documentacion» y los
+     números repetidos.
+   - Sección Indicadores: texto corregido (no todos usan n = 5.308; en las
+     cualitativas solo aplica la moda) y el botón abre indicadores-tabla.html.
+   - Se quitó la referencia «(ver 4.2.11)», que ya no existe.
+   - Se quitaron plotly, frecuencias.js e indicadores.js: daban errores en la
+     consola porque sus secciones ya no están.
+   - Aviso sin JavaScript actualizado.
+
+3. pages/estadistica/indicadores-tabla.html
+   - Tabla con las 27 variables de las tarjetas (la anterior tenía 17, y la
+     «1» tenía variables que no se analizan y el C.V. del grado API, que no
+     aplica en escala de intervalo). Formato numérico uniforme y enlace a
+     cada RPubs. Las 4 ordinales muestran solo la moda (sin mediana).
+
+4. pages/estadistica/variables-tabla.html
+   - Se añadieron Produce óleo, Produce gas total y Pozos por campo (tienen
+     tarjeta, pero faltaban en la tabla).
+   - Clase de profundidad: «somero ≤ 1.000 m» (así salen los conteos).
+
+5. pages/general/introduccion.html y analysis/data/contexto.json
+   - Los objetivos hablaban de «tierra, mar y pre-sal» y de «ambiente», pero el
+     estudio solo usa pozos terrestres de enero de 2023. Se ajustaron al
+     alcance real.
+
+6. index.html
+   - «energéticos..» → «energéticos.»

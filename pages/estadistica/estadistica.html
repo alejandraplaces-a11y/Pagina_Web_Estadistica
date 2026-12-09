@@ -12,14 +12,11 @@
   </script>
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <link rel="stylesheet" href="../../assets/css/estadistica.css">
-  <script defer src="../../assets/js/plotly.min.js"></script>
   <script defer src="../../assets/js/common.js"></script>
   <script defer src="../../assets/js/sidebar.js"></script>
   <script defer src="../../assets/js/aviso.js"></script>
   <script defer src="../../assets/js/resumen-cifras.js?v=3"></script>
   <script defer src="../../assets/js/estadistica.js"></script>
-  <script defer src="../../assets/js/frecuencias.js"></script>
-  <script defer src="../../assets/js/indicadores.js"></script>
   <script defer src="../../assets/js/indice-lateral.js"></script>
 </head>
 
@@ -148,7 +145,7 @@
               <div><dt>Pozos sin óleo</dt><dd><span class="metric-value" data-target="420" data-decimals="0">420</span> <span class="metric-unit">(7,9 %)</span></dd></div>
               <div><dt>Pozos con grado API</dt><dd><span class="metric-value" data-target="4435" data-decimals="0">4.435</span> <span class="metric-unit">(83,6 %)</span></dd></div>
             </dl>
-            <noscript><p class="status status-error">Las tablas y gráficas de esta página se generan con JavaScript. Las cifras clave están en este resumen y los 17 análisis por variable están disponibles como informes locales en <a href="../../docs/descriptiva-brasil/LEEME.html">docs/descriptiva-brasil</a>>; para ver el resto, activa JavaScript y abre la página desde un servidor (python3 -m http.server).</p></noscript>
+            <noscript><p class="status status-error">Algunas animaciones de esta página usan JavaScript. Las cifras clave están en este resumen, las tablas de variables e indicadores se abren en páginas aparte y el análisis de cada variable está en RPubs.</p></noscript>
           </div>
         </section>
 
@@ -162,19 +159,18 @@
                   <ul class="indice-lista" aria-labelledby="indice-grupo-1">
                     <li><a href="#resumen-inicial"><span class="indice-numero">—</span><span>Resumen en cifras<span class="indice-estado"></span></span></a></li>
                     <li><a href="#poblacion-individuo"><span class="indice-numero">4.1.1</span><span>Población, individuo y muestra<span class="indice-estado"></span></span></a></li>
-                    <li><a href="#tablas-documentacion"><span class="indice-numero">4.1.3</span><span>Tablas de variables e indicadores<span class="indice-estado"></span></span></a></li>
                   </ul>
                 </div>
                 <div class="indice-grupo">
                   <p class="indice-grupo-titulo" id="indice-grupo-2">Variables</p>
                   <ul class="indice-lista" aria-labelledby="indice-grupo-2">
                     <li><a href="#variables"><span class="indice-numero">4.1.3</span><span>Tabla de variables<span class="indice-estado"></span></span></a></li>
-                    <li><a href="#indicadores"><span class="indice-numero">4.1.6</span><span>Tabla de indicadores<span class="indice-estado"></span></span></a></li>
-                    <li><a href="#analisis-variables"><span class="indice-numero">4.1.3</span><span>Análisis por tipo de variable<span class="indice-estado"></span></span></a></li>
+                    <li><a href="#analisis-variables"><span class="indice-numero">4.1.4</span><span>TDF y GDF por variable<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-nominal"><span class="indice-numero">A</span><span>Cualitativas nominales<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-ordinal"><span class="indice-numero">B</span><span>Cualitativas ordinales<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-discreta"><span class="indice-numero">C</span><span>Cuantitativas discretas<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-continua"><span class="indice-numero">D</span><span>Cuantitativas continuas<span class="indice-estado"></span></span></a></li>
+                    <li><a href="#indicadores"><span class="indice-numero">4.1.6</span><span>Tabla de indicadores<span class="indice-estado"></span></span></a></li>
                   </ul>
                 </div>
               </nav>
@@ -227,7 +223,7 @@
                 <article class="method-card">
                   <p class="method-card-tag">Método</p>
                   <h4>Muestreo por corte temporal</h4>
-                  <p>Muestreo no probabilístico: se toman todos los pozos de un mes cerrado, sin excluir los que tienen producción igual a cero. Enero de 2023 se eligió porque es un corte publicado y cerrado (actualizado el 13/03/2023), con un valor por pozo y mes. La independencia entre pozos no se comprueba: se asume para modelar, aunque los pozos de un mismo campo se parecen (ver 4.2.11).</p>
+                  <p>Muestreo no probabilístico: se toman todos los pozos de un mes cerrado, sin excluir los que tienen producción igual a cero. Enero de 2023 se eligió porque es un corte publicado y cerrado (actualizado el 13/03/2023), con un valor por pozo y mes. La independencia entre pozos no se comprueba: se asume para modelar, aunque los pozos de un mismo campo se parecen.</p>
                 </article>
                 <article class="method-card teal">
                   <p class="method-card-tag">Notación</p>
@@ -252,19 +248,9 @@
           </div>
         </section>
 
-        <section class="section" id="indicadores" aria-labelledby="indicadores-titulo">
-          <div class="container">
-            <p class="section-kicker">4.1.6</p>
-            <h2 id="indicadores-titulo">Indicadores</h2>
-            <p class="section-intro">Indicadores de tendencia central, dispersión y forma calculados por pozo (n = 5.308): media, mediana, moda o clase modal, desviación estándar, coeficiente de variación, asimetría, curtosis en exceso y atípicos por rango intercuartílico.</p>
-
-            <p class="variables-tabla-enlace"><button type="button" onclick="window.open('indicadores-tabla1.html', '_blank')">Tabla de indicadores</button></p>
-          </div>
-        </section>
-
         <section class="section" id="analisis-variables" aria-labelledby="analisis-variables-titulo">
           <div class="container">
-            <p class="section-kicker">4.1.3 · Análisis por tipo de variable</p>
+            <p class="section-kicker">4.1.4 – 4.1.5 · TDF y GDF por variable</p>
             <h2 id="analisis-variables-titulo">Análisis por tipo de variable</h2>
 
             <!-- TARJETAS-VARIABLES:INICIO -->
@@ -626,6 +612,15 @@
             <!-- TARJETAS-VARIABLES:FIN -->
           </div>
         </section>       
+        <section class="section" id="indicadores" aria-labelledby="indicadores-titulo">
+          <div class="container">
+            <p class="section-kicker">4.1.6</p>
+            <h2 id="indicadores-titulo">Indicadores</h2>
+            <p class="section-intro">Indicadores de las 27 variables analizadas, cada uno calculado con los datos válidos de su variable (la unidad es el pozo, n = 5.308; en «Pozos por campo» es el campo, n = 221). En las cualitativas solo aplica la moda (sus frecuencias no se acumulan); en las cuantitativas se informan tendencia central, dispersión, forma y atípicos por rango intercuartílico. El coeficiente de variación no se calcula en escala de intervalo.</p>
+
+            <p class="variables-tabla-enlace"><button type="button" onclick="window.open('indicadores-tabla.html', '_blank')">Tabla de indicadores</button></p>
+          </div>
+        </section>
           </div>
         </div>
       </main>

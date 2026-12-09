@@ -5,17 +5,155 @@
 .section.cream .method-grid article.method-card { background: #FFFFFF; }
 .stat-scope { overflow-wrap: anywhere; }
 .code-block { margin: 16px 0; padding: 18px 20px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; max-width: 100%; font-size: 13px; line-height: 1.7; color: var(--ink); }
-.member-grid { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
-.member-grid > li { display: flex; min-width: 0; }
-.member-card { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; padding: 20px; background: #FFFFFF; border: 1px solid var(--line); border-top: 3px solid var(--oil); border-radius: 12px; color: inherit; text-decoration: none; cursor: pointer; box-sizing: border-box; }
-.member-card:hover, .member-card:focus-visible { border-color: var(--oil); box-shadow: 0 4px 16px rgba(0,0,0,.06); }
-.member-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--oil-deep); color: #FFFFFF; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; }
-.member-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.member-name { font-family: var(--serif); font-size: 18px; color: var(--ink); overflow-wrap: anywhere; }
-.member-role { font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
-.member-email { font-size: 12px; line-height: 1.5; color: var(--oil-deep); overflow-wrap: anywhere; }
-.member-email:hover { text-decoration: underline; }
+/* Integrantes */
+.member-grid {
+  list-style: none;
+  margin: 84px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 64px 16px;
+}
+.member-grid > li { min-width: 0; }
+
+.member-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  padding: 62px 16px 20px;
+  background: #ffffff;
+  border: 1px solid #e3dacb;
+  border-radius: 14px;
+  color: #122620;
+  text-align: center;
+  box-sizing: border-box;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s ease;
+}
+.member-card:hover,
+.member-card:focus-within {
+  transform: translateY(-6px);
+  border-color: #8a6b47;
+  box-shadow: 0 18px 34px rgba(138, 107, 71, .16);
+}
+
+.member-card-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.member-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.member-card-link:focus-visible { outline: none; }
+.member-card-link:focus-visible::after { outline: 3px solid #8a6b47; outline-offset: 4px; }
+
+.avatar-wrapper {
+  position: absolute;
+  top: -54px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 108px;
+  height: 108px;
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: #efe7da;
+  box-shadow: 0 8px 18px rgba(138, 107, 71, .18);
+  transform: translateX(-50%);
+  transition: transform .35s ease, background-color .35s ease;
+}
+.member-card:hover .avatar-wrapper,
+.member-card:focus-within .avatar-wrapper,
+.avatar-wrapper:hover {
+  background: #e6dac6;
+  transform: translateX(-50%) scale(1.04);
+}
+.avatar-svg { display: block; width: 100px; height: 100px; overflow: visible; }
+
+.member-name { font-family: var(--serif); font-size: 19px; line-height: 1.25; color: #122620; overflow-wrap: anywhere; }
+.member-role { font-size: 12px; line-height: 1.5; color: #525c58; }
+.member-email {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8a6b47;
+  overflow-wrap: anywhere;
+}
+.member-email:hover,
+.member-email:focus-visible { color: #122620; text-decoration: underline; }
+
+/* Personajes: brazo hacia afuera y cabeceo sutil */
+.char-head {
+  transform-box: view-box;
+  transform-origin: 50px 52px;
+  transition: transform .35s ease;
+}
+.member-card:hover .char-head,
+.member-card:focus-within .char-head,
+.avatar-wrapper:hover .char-head,
+.member-card.is-waving .char-head { transform: rotate(3deg) translateY(-1px); }
+
+.waving-arm {
+  transform-box: view-box;
+  transform-origin: 70px 76px;
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+}
+.member-card:hover .waving-arm,
+.member-card:focus-within .waving-arm,
+.avatar-wrapper:hover .waving-arm,
+.member-card.is-waving .waving-arm { animation: wave-outward .65s ease-in-out infinite alternate; }
+
+@keyframes wave-outward {
+  from { transform: rotate(2deg); }
+  to { transform: rotate(18deg); }
+}
+
+.eyes-group {
+  transform-box: view-box;
+  transform-origin: 50px 46px;
+  animation: blink 4.5s infinite;
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(.1); }
+}
+
+@media (max-width: 1000px) { .member-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .member-grid { grid-template-columns: 1fr; } .code-block { padding: 14px; font-size: 12px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .member-card, .avatar-wrapper, .char-head, .waving-arm { transition: none; }
+  .member-card:hover, .member-card:focus-within { transform: none; }
+  .member-card:hover .avatar-wrapper,
+  .member-card:focus-within .avatar-wrapper,
+  .avatar-wrapper:hover { background: #efe7da; transform: translateX(-50%); }
+  .member-card:hover .char-head,
+  .member-card:focus-within .char-head,
+  .avatar-wrapper:hover .char-head,
+  .member-card.is-waving .char-head { transform: none; }
+  .member-card:hover .waving-arm,
+  .member-card:focus-within .waving-arm,
+  .avatar-wrapper:hover .waving-arm,
+  .member-card.is-waving .waving-arm { animation: none; }
+  .eyes-group { animation: none; }
+}
 
 /* Fondo en canvas: contenedores generales transparentes; el hero con video
    conserva su fondo y superposición originales. */

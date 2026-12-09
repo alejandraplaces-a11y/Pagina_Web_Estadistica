@@ -2825,6 +2825,17 @@ html.sidebar-expanded body.has-sidebar { padding-left: 0; }
   width: calc(100% + 32px);
 }
 
+.map-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.map-frame .map-caption {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
 .map-frame-bar {
   display: flex;
   align-items: center;

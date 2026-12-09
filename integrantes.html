@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrantes — Avatares Animados Mejorados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #f7f3eb;
+      --bg-card: #ffffff;
+      --accent-brown: #8a6b47;
+      --accent-brown-light: #efe7da;
+      --text-dark: #122620;
+      --text-muted: #525c58;
+      --border-subtle: rgba(138, 107, 71, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .topo-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    .team-section {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-brown);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-eyebrow::before {
+      content: "";
+      display: block;
+      width: 24px;
+      height: 1.5px;
+      background-color: var(--accent-brown);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.4rem, 4vw, 3.25rem);
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.1;
+      margin-bottom: 3.75rem;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.35rem;
+    }
+
+    @media (max-width: 1120px) {
+      .team-grid {
+        grid-template-columns: repeat(3, 1fr);
+        row-gap: 4.2rem;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 4.2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .team-grid {
+        grid-template-columns: 1fr;
+        row-gap: 4.2rem;
+      }
+    }
+
+    .member-card {
+      position: relative;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--accent-brown);
+      padding: 4.3rem 1rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(18, 38, 32, 0.04);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease;
+      cursor: pointer;
+    }
+
+    .member-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent-brown);
+      box-shadow: 0 18px 34px rgba(138, 107, 71, 0.16);
+    }
+
+    .avatar-wrapper {
+      position: absolute;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: var(--accent-brown-light);
+      border: 4px solid var(--bg-card);
+      box-shadow: 0 8px 18px rgba(138, 107, 71, 0.18);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
+      transition: transform 0.35s ease, background-color 0.35s ease;
+    }
+
+    .member-card:hover .avatar-wrapper {
+      background-color: #e6dac6;
+      transform: translateX(-50%) scale(1.04);
+    }
+
+    .avatar-svg {
+      width: 104px;
+      height: 104px;
+      overflow: visible;
+    }
+
+    .greeting-bubble {
+      position: absolute;
+      top: -14px;
+      right: -24px;
+      background: var(--text-dark);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.62rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(18, 38, 32, 0.2);
+      opacity: 0;
+      transform: translateY(8px) scale(0.75);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 4;
+    }
+
+    .greeting-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 10px;
+      border-width: 5px 5px 0 0;
+      border-style: solid;
+      border-color: var(--text-dark) transparent transparent transparent;
+    }
+
+    .member-card:hover .greeting-bubble,
+    .member-card.is-waving .greeting-bubble {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Capas del personaje */
+    .char-head {
+      transform-origin: 50px 52px;
+      transition: transform 0.35s ease;
+    }
+
+    .member-card:hover .char-head,
+    .member-card.is-waving .char-head {
+      transform: rotate(3deg) translateY(-1px);
+    }
+
+    /* Brazo derecho: sale hacia afuera (derecha) y agita sin cruzar la cabeza */
+    .waving-arm {
+      transform-origin: 70px 74px;
+      transform: rotate(0deg);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .member-card:hover .waving-arm,
+    .member-card.is-waving .waving-arm {
+      animation: wave-outward 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes wave-outward {
+      0% {
+        transform: rotate(-16deg) translate(2px, -3px);
+      }
+      50% {
+        transform: rotate(-32deg) translate(4px, -6px);
+      }
+      100% {
+        transform: rotate(-10deg) translate(2px, -2px);
+      }
+    }
+
+    .eyes-group {
+      transform-origin: 50px 46px;
+      animation: blink 4.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+
+    .member-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 0.35rem;
+      line-height: 1.25;
+    }
+
+    .member-role {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      padding: 0.2rem 0.65rem;
+      background: #f5f1e8;
+      border-radius: 999px;
+    }
+
+    .member-email {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-brown);
+      text-decoration: none;
+      word-break: break-all;
+      transition: color 0.2s ease;
+      margin-top: auto;
+    }
+
+    .member-email:hover {
+      color: var(--text-dark);
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-dark);
+      color: #fff;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 20;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <svg class="topo-bg" viewBox="0 0 1440 800" fill="none" preserveAspectRatio="xMidYMid slice">
+    <path d="M-100 120 C 300 40, 750 220, 1540 80" stroke="#C8B496" stroke-width="1.2"/>
+    <path d="M-100 210 C 350 130, 820 310, 1540 190" stroke="#D8C7AC" stroke-width="1.2"/>
+    <path d="M-100 320 C 420 240, 900 430, 1540 310" stroke="#C8B496" stroke-width="1.2"/>
+    <path d="M-100 460 C 480 390, 950 560, 1540 450" stroke="#D8C7AC" stroke-width="1.2"/>
+    <ellipse cx="760" cy="480" rx="220" ry="75" stroke="#C8B496" stroke-width="1.2"/>
+    <ellipse cx="760" cy="480" rx="110" ry="34" stroke="#E2D3BA" stroke-width="1.2"/>
+  </svg>
+
+  <section class="team-section">
+    <span class="section-eyebrow">Integrantes</span>
+    <h1 class="section-title">Integrantes</h1>
+
+    <div class="team-grid" id="team-grid"></div>
+  </section>
+
+  <div class="toast" id="toast">Correo copiado al portapapeles</div>
+
+  <script>
+    const integrantes = [
+      {
+        nombre: "Génesis Once",
+        rol: "Rol por definir",
+        correo: "gsonce@uce.edu.ec",
+        saludo: "¡Hola! 👋",
+        skin: "#EFC19E",
+        skinShadow: "#DCA57E",
+        hairColor: "#1B1715",
+        hairHighlight: "#3B332F",
+        shirtColor: "#8A6B47",
+        lipColor: "#C97A6B",
+        hairStyle: "genesis-side-part",
+        glasses: false,
+        noseRing: false
+      },
+      {
+        nombre: "Esther Places",
+        rol: "Rol por definir",
+        correo: "eaplaces@uce.edu.ec",
+        saludo: "¡Qué tal!",
+        skin: "#F7D3BE",
+        skinShadow: "#E3B69D",
+        hairColor: "#C85A28",
+        hairHighlight: "#E67E4A",
+        shirtColor: "#122620",
+        lipColor: "#C46254",
+        hairStyle: "esther-auburn-center",
+        glasses: false,
+        noseRing: true
+      },
+      {
+        nombre: "Evelyn Rodríguez",
+        rol: "Rol por definir",
+        correo: "ejrodriguezc1@uce.edu.ec",
+        saludo: "¡Hola! ✨",
+        skin: "#F4C9AE",
+        skinShadow: "#DFAC8D",
+        hairColor: "#332219",
+        hairHighlight: "#573C2D",
+        shirtColor: "#1B2631",
+        lipColor: "#BE6B63",
+        hairStyle: "evelyn-soft-bangs",
+        glasses: false,
+        noseRing: false
+      },
+      {
+        nombre: "Andrea Sarmiento",
+        rol: "Rol por definir",
+        correo: "avsaemiento@uce.edu.ec",
+        saludo: "¡Saludos!",
+        skin: "#DF9E74",
+        skinShadow: "#C58258",
+        hairColor: "#1C1816",
+        hairHighlight: "#3A332F",
+        shirtColor: "#234238",
+        lipColor: "#B36355",
+        hairStyle: "andrea-straight-center",
+        glasses: false,
+        noseRing: false
+      },
+      {
+        nombre: "Melany Zapata",
+        rol: "Rol por definir",
+        correo: "mgzapatat@uce.edu.ec",
+        saludo: "¡Hola! 😊",
+        skin: "#F2C29B",
+        skinShadow: "#D8A37A",
+        hairColor: "#5C3822",
+        hairHighlight: "#825336",
+        shirtColor: "#9E7B52",
+        lipColor: "#C26E5E",
+        hairStyle: "melany-default",
+        glasses: true,
+        noseRing: false
+      }
+    ];
+
+    function crearAvatarSVG(person) {
+      let hairBack = "";
+      let hairFront = "";
+
+      if (person.hairStyle === "genesis-side-part") {
+        hairBack = `
+          <path d="M27 38 C22 62, 23 86, 30 95 L70 95 C77 86, 78 62, 73 38 Z" fill="${person.hairColor}"/>
+          <path d="M34 45 C32 65, 33 82, 37 93" stroke="${person.hairHighlight}" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        `;
+        hairFront = `
+          <path d="M28 45 C28 24, 72 24, 72 45 C73 57, 72 68, 68 75 L64 74 C66 65, 66 54, 65 44 C60 37, 40 37, 35 44 C34 54, 34 65, 36 74 L32 75 C28 68, 27 57, 28 45 Z" fill="${person.hairColor}"/>
+        `;
+      } else if (person.hairStyle === "esther-auburn-center") {
+        hairBack = `
+          <path d="M26 38 C20 64, 22 88, 30 96 L70 96 C78 88, 80 64, 74 38 Z" fill="${person.hairColor}"/>
+          <path d="M36 44 C33 65, 34 83, 38 94" stroke="${person.hairHighlight}" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+        `;
+        hairFront = `
+          <path d="M28 45 C28 24, 72 24, 72 45 C74 58, 73 70, 69 78 L64 77 C67 66, 67 54, 65 44 C59 37, 41 37, 35 44 C33 54, 33 66, 36 77 L31 78 C27 70, 26 58, 28 45 Z" fill="${person.hairColor}"/>
+        `;
+      } else if (person.hairStyle === "evelyn-soft-bangs") {
+        hairBack = `
+          <path d="M27 39 C23 63, 24 86, 31 94 L69 94 C76 86, 77 63, 73 39 Z" fill="${person.hairColor}"/>
+          <path d="M64 46 C66 64, 66 80, 64 92" stroke="${person.hairHighlight}" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        `;
+        hairFront = `
+          <path d="M28 45 C28 24, 72 24, 72 45 C73 56, 72 67, 68 74 L64 73 C66 64, 66 53, 65 44 C58 38, 42 38, 35 44 C34 53, 34 64, 36 73 L32 74 C28 67, 27 56, 28 45 Z" fill="${person.hairColor}"/>
+        `;
+      } else if (person.hairStyle === "andrea-straight-center") {
+        hairBack = `
+          <path d="M27 39 C24 63, 25 86, 31 94 L69 94 C75 86, 76 63, 73 39 Z" fill="${person.hairColor}"/>
+          <path d="M40 45 C39 64, 39 80, 40 92" stroke="${person.hairHighlight}" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/>
+        `;
+        hairFront = `
+          <path d="M28 45 C28 24, 72 24, 72 45 C74 57, 73 69, 69 79 L65 79 C66 66, 66 54, 65 44 C59 37, 41 37, 35 44 C34 54, 34 66, 35 79 L31 79 C27 69, 26 57, 28 45 Z" fill="${person.hairColor}"/>
+        `;
+      } else {
+        hairBack = `<path d="M28 38 C25 62, 26 85, 31 93 L69 93 C74 85, 75 62, 72 38 Z" fill="${person.hairColor}"/>`;
+        hairFront = `
+          <path d="M28 45 C28 24, 72 24, 72 45 C73 56, 72 67, 68 74 L64 73 C66 64, 66 53, 65 44 C59 38, 41 38, 35 44 C34 53, 34 64, 36 73 L32 74 C28 67, 27 56, 28 45 Z" fill="${person.hairColor}"/>
+        `;
+      }
+
+      const glassesSVG = person.glasses
+        ? `<g stroke="#122620" stroke-width="1.6" fill="rgba(255,255,255,0.22)">
+             <rect x="35.5" y="41.5" width="12.5" height="9" rx="4.2"/>
+             <rect x="52" y="41.5" width="12.5" height="9" rx="4.2"/>
+             <line x1="48" y1="45.5" x2="52" y2="45.5"/>
+           </g>`
+        : "";
+
+      const noseRingSVG = person.noseRing
+        ? `<circle cx="52.6" cy="51.8" r="1.4" stroke="#E0B84C" stroke-width="1.25" fill="none"/>`
+        : "";
+
+      const clipId = `circle-clip-${person.nombre.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+      return `
+        <svg class="avatar-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="${clipId}">
+              <circle cx="50" cy="50" r="49" />
+            </clipPath>
+          </defs>
+
+          <!-- Cuerpo y cabello trasero dentro del círculo -->
+          <g clip-path="url(#${clipId})">
+            ${hairBack}
+
+            <!-- Cuello con sombra sutil bajo barbilla -->
+            <rect x="44.5" y="58" width="11" height="15" rx="5" fill="${person.skin}"/>
+            <path d="M44.5 62 Q50 66 55.5 62 L55.5 65 Q50 69 44.5 65 Z" fill="${person.skinShadow}" opacity="0.65"/>
+
+            <!-- Torso / Camisa -->
+            <path d="M23 99 C23 78, 34 70, 50 70 C66 70, 77 78, 77 99 Z" fill="${person.shirtColor}"/>
+            <!-- Solapa / detalle cuello -->
+            <path d="M42 70 L50 79 L58 70" stroke="#F7F3EB" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="83" r="1.3" fill="#F7F3EB" opacity="0.8"/>
+
+            <!-- Brazo izquierdo en reposo -->
+            <path d="M29 75 C23 82, 22 90, 24 99" stroke="${person.shirtColor}" stroke-width="9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Brazo derecho que saluda hacia afuera (no cruza la cabeza) -->
+          <g class="waving-arm">
+            <path d="M70 75 C78 69, 84 61, 86 52" stroke="${person.shirtColor}" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="86.5" cy="49" r="5" fill="${person.skin}"/>
+            <!-- Dedos abiertos saludando -->
+            <path d="M84 44.5 L82.5 41.2 M86.5 44 L86.5 40.5 M89 44.8 L90.8 41.8" stroke="${person.skin}" stroke-width="1.9" stroke-linecap="round"/>
+          </g>
+
+          <!-- Cabeza animada -->
+          <g class="char-head">
+            <!-- Orejas -->
+            <ellipse cx="30.5" cy="47.5" rx="3.4" ry="4.5" fill="${person.skin}"/>
+            <ellipse cx="69.5" cy="47.5" rx="3.4" ry="4.5" fill="${person.skin}"/>
+
+            <!-- Rostro -->
+            <path d="M31.5 44 C31.5 32, 39 27, 50 27 C61 27, 68.5 32, 68.5 44 C68.5 55, 60.5 63.5, 50 63.5 C39.5 63.5, 31.5 55, 31.5 44 Z" fill="${person.skin}"/>
+
+            <!-- Rubor en mejillas -->
+            <ellipse cx="38.5" cy="51.5" rx="3.8" ry="2.1" fill="#E07A5F" opacity="0.35"/>
+            <ellipse cx="61.5" cy="51.5" rx="3.8" ry="2.1" fill="#E07A5F" opacity="0.35"/>
+
+            <!-- Nariz sutil -->
+            <path d="M50 45.5 L48.8 51.5 Q50.3 52.8 51.6 51.6" stroke="${person.skinShadow}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+
+            <!-- Ojos con pestañas y brillo -->
+            <g class="eyes-group">
+              <circle cx="42" cy="46" r="2.6" fill="#122620"/>
+              <circle cx="58" cy="46" r="2.6" fill="#122620"/>
+              <circle cx="42.9" cy="45" r="0.95" fill="#FFFFFF"/>
+              <circle cx="58.9" cy="45" r="0.95" fill="#FFFFFF"/>
+              <path d="M39.3 45.2 L37.6 44.4" stroke="#122620" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M60.7 45.2 L62.4 44.4" stroke="#122620" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Cejas -->
+            <path d="M38 41.2 Q42 39.6 46 41.2" stroke="${person.hairColor}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+            <path d="M54 41.2 Q58 39.6 62 41.2" stroke="${person.hairColor}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+
+            <!-- Boca / sonrisa -->
+            <path d="M45.2 55.2 Q50 59.2 54.8 55.2" stroke="${person.lipColor}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+            ${noseRingSVG}
+            ${glassesSVG}
+            ${hairFront}
+          </g>
+        </svg>
+      `;
+    }
+
+    const grid = document.getElementById("team-grid");
+    const toast = document.getElementById("toast");
+    let toastTimeout;
+
+    function mostrarToast(texto) {
+      toast.textContent = texto;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    integrantes.forEach((persona) => {
+      const card = document.createElement("article");
+      card.className = "member-card";
+      card.innerHTML = `
+        <div class="avatar-wrapper">
+          <span class="greeting-bubble">${persona.saludo}</span>
+          ${crearAvatarSVG(persona)}
+        </div>
+        <h2 class="member-name">${persona.nombre}</h2>
+        <span class="member-role">${persona.rol}</span>
+        <a href="mailto:${persona.correo}" class="member-email" title="Clic para copiar correo">
+          ${persona.correo}
+        </a>
+      `;
+
+      card.addEventListener("touchstart", () => {
+        card.classList.add("is-waving");
+        setTimeout(() => card.classList.remove("is-waving"), 1800);
+      }, { passive: true });
+
+      const emailLink = card.querySelector(".member-email");
+      emailLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        navigator.clipboard.writeText(persona.correo).then(() => {
+          mostrarToast(`Correo copiado: ${persona.correo}`);
+        });
+      });
+
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

@@ -649,7 +649,7 @@
                         <td>— (derivada de la profundidad perforada)</td>
                         <td>Clase_profundidad</td>
                         <td>clase_profundidad</td>
-                        <td>Profundidad del pozo: somero &lt; 1.000 m, intermedio de 1.000 a 3.000 m, profundo &gt; 3.000 m (criterio del grupo)</td>
+                        <td>Profundidad del pozo: somero ≤ 1.000 m, intermedio &gt; 1.000 y ≤ 3.000 m, profundo &gt; 3.000 m (criterio del grupo)</td>
                         <td>Cualitativa</td>
                         <td>Ordinal</td>
                         <td>D = {Somero, Intermedio, Profundo}</td>
@@ -658,6 +658,51 @@
                         <td>Clasificación por profundidad</td>
                         <td>Ordinal</td>
                         <td>Sí, permite comparar la producción según la profundidad.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">43</td>
+                        <td>— (derivada del óleo)</td>
+                        <td>Produce_óleo</td>
+                        <td>produce_oleo</td>
+                        <td>Indica si el pozo reportó óleo en enero: Sí cuando el óleo es mayor que 0, No cuando es 0</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal (dicotómica)</td>
+                        <td>D = {Sí, No}</td>
+                        <td>R = {Sí, No}</td>
+                        <td>Cálculo a partir del óleo</td>
+                        <td>Clasificación binaria</td>
+                        <td>Nominal</td>
+                        <td>Sí, separa los pozos productores de óleo (n<sub>Y</sub> = 4.888).</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">44</td>
+                        <td>— (derivada de Gás Total)</td>
+                        <td>Produce_gas</td>
+                        <td>produce_gas</td>
+                        <td>Indica si el pozo reportó gas natural en enero: Sí cuando el gas total es mayor que 0, No cuando es 0</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal (dicotómica)</td>
+                        <td>D = {Sí, No}</td>
+                        <td>R = {Sí, No}</td>
+                        <td>Cálculo a partir del gas total</td>
+                        <td>Clasificación binaria</td>
+                        <td>Nominal</td>
+                        <td>Sí, muestra qué pozos producen gas además de petróleo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">45</td>
+                        <td>— (derivada de Campo y Nome Poço)</td>
+                        <td>Pozos_por_campo</td>
+                        <td>pozos_por_campo</td>
+                        <td>Número de pozos distintos que producen en cada campo (unidad: el campo, n = 221)</td>
+                        <td>Cuantitativa</td>
+                        <td>Discreta</td>
+                        <td>D = {x ∈ ℕ | x ≥ 1}</td>
+                        <td>R = {y ∈ ℕ | 1 ≤ y ≤ 950}</td>
+                        <td>Conteo a partir del archivo de producción</td>
+                        <td>Conteo (pozos)</td>
+                        <td>Razón</td>
+                        <td>Sí, es la variable x de la regresión por campo.</td>
                       </tr>
                     </tbody>
 

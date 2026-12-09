@@ -42,7 +42,7 @@ library(gt)
 
 autor <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
 
-ruta_archivo <- "../data/2023_01_producao_Terra.csv"
+ruta_archivo <- "2023_01_producao_Terra.csv"
 if (!file.exists(ruta_archivo)) ruta_archivo <- file.choose()
 
 datos_brasil <- read_delim(
@@ -219,7 +219,7 @@ tabla_id %>%
 
 # Tabla de Distribución de Frecuencias
 
-Se calcula la distribución de frecuencias absolutas (ni), porcentuales (hi%) y, por tratarse de una variable con **orden natural** (Bajo < Medio < Alto), también las frecuencias acumuladas absolutas (Ni) y porcentuales (Hi%).
+Se calcula la distribución de frecuencias absolutas (ni) y porcentuales (hi%) para las categorías de la variable, presentadas en su orden lógico (Bajo < Medio < Alto). No se incluyen frecuencias acumuladas: la variable es cualitativa y sus categorías describen cualidades, que no se pueden acumular.
 
 ```{r}
 # 1. Frecuencias absolutas en el orden lógico de la variable
@@ -228,13 +228,9 @@ frecuencias_base <- data.frame(
   Frecuencia_ni = as.integer(table(x_raw))
 )
 
-# 2. Porcentaje y frecuencias acumuladas
+# 2. Porcentaje
 tabla_final <- frecuencias_base %>%
-  mutate(
-    Porcentaje_hi = (Frecuencia_ni / sum(Frecuencia_ni)) * 100,
-    Frecuencia_Ni = cumsum(Frecuencia_ni),
-    Porcentaje_Hi = cumsum(Porcentaje_hi)
-  )
+  mutate(Porcentaje_hi = (Frecuencia_ni / sum(Frecuencia_ni)) * 100)
 
 # 3. Fila TOTAL
 total_fila <- data.frame(
@@ -245,16 +241,8 @@ total_fila <- data.frame(
 
 # 4. Formateo
 resultado <- bind_rows(
-  tabla_final %>% mutate(
-    Porcentaje_hi = sprintf("%.2f", Porcentaje_hi),
-    Frecuencia_Ni = as.character(Frecuencia_Ni),
-    Porcentaje_Hi = sprintf("%.2f", Porcentaje_Hi)
-  ),
-  total_fila %>% mutate(
-    Porcentaje_hi = sprintf("%.2f", Porcentaje_hi),
-    Frecuencia_Ni = "—",
-    Porcentaje_Hi = "—"
-  )
+  tabla_final %>% mutate(Porcentaje_hi = sprintf("%.2f", Porcentaje_hi)),
+  total_fila  %>% mutate(Porcentaje_hi = sprintf("%.2f", Porcentaje_hi))
 )
 
 # 5. Tabla GT
@@ -267,9 +255,7 @@ resultado %>%
   cols_label(
     Categoria     = md("**Nivel de producción de óleo**"),
     Frecuencia_ni = md("**Frecuencia (ni)**"),
-    Porcentaje_hi = md("**Porcentaje (hi%)**"),
-    Frecuencia_Ni = md("**Frec. acumulada (Ni)**"),
-    Porcentaje_Hi = md("**Porc. acumulado (Hi%)**")
+    Porcentaje_hi = md("**Porcentaje (hi%)**")
   ) %>%
   tab_style(
     style = list(
@@ -302,7 +288,7 @@ resultado %>%
     locations = cells_source_notes()
   ) %>%
   tab_options(
-    table.width                = pct(75),
+    table.width                = pct(60),
     heading.title.font.size    = px(16),
     heading.subtitle.font.size = px(12),
     table.font.size            = px(13),
@@ -312,13 +298,13 @@ resultado %>%
 
 # Representación Gráfica
 
-Se presentan cuatro gráficas en tonos amarillo y verde claro. Las categorías se dibujan siempre en su orden lógico: Bajo < Medio < Alto.
+Se presentan tres gráficas en tonos amarillo y verde claro. Por ser una variable cualitativa no se grafican frecuencias acumuladas; las categorías se dibujan en su orden lógico: Bajo < Medio < Alto.
 
 ```{r}
 colores <- colorRampPalette(c("#FBEFC8", "#EDEAE4", "#0d2b24"))(nrow(tabla_final))
 ```
 
-## Gráfica N°1 — Barras de frecuencia absoluta
+## Gráfica N°1 — Distribución de frecuencias absolutas (diagrama de barras)
 
 ```{r}
 par(mar = c(6, 6, 5, 2))
@@ -344,7 +330,7 @@ text(x      = bp1,
      pos    = 3, cex = 0.9, col = "#C9930A")
 ```
 
-## Gráfica N°2 — Barras de porcentaje
+## Gráfica N°2 — Distribución porcentual (diagrama de barras)
 
 ```{r}
 par(mar = c(6, 6, 5, 2))
@@ -369,7 +355,7 @@ text(x      = bp2,
      pos    = 3, cex = 0.9, col = "#C9930A")
 ```
 
-## Gráfica N°3 — Gráfico circular porcentual
+## Gráfica N°3 — Distribución porcentual (gráfico circular)
 
 ```{r}
 par(mar = c(5, 2, 4, 10), xpd = TRUE)
@@ -394,45 +380,14 @@ legend(x      = 1.2,
        bty    = "n")
 ```
 
-## Gráfica N°4 — Frecuencia porcentual acumulada (ojiva)
-
-```{r}
-par(mar = c(6, 6, 5, 2))
-bp4 <- barplot(tabla_final$Porcentaje_Hi,
-               main      = "",
-               xlab      = "",
-               ylab      = "Porcentaje acumulado (Hi%)",
-               col       = colores,
-               border    = "#8C6D46",
-               ylim      = c(0, 115),
-               names.arg = as.character(tabla_final$Categoria),
-               cex.names = 0.95,
-               las       = 1)
-
-lines(bp4, tabla_final$Porcentaje_Hi, type = "b", pch = 19, lwd = 2, col = "#8C6D46")
-abline(h = 50, lty = 2, col = "#0d2b24")
-
-mtext("Nivel de producción de óleo", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°4: Distribución Porcentual Acumulada de la Variable Nivel de producción de óleo",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-
-text(x      = bp4,
-     y      = tabla_final$Porcentaje_Hi,
-     labels = paste0(round(tabla_final$Porcentaje_Hi, 2), "%"),
-     pos    = 3, cex = 0.9, col = "#C9930A")
-```
-
 # Tabla de Indicadores
 
-Para la variable cualitativa ordinal **Nivel de producción de óleo** se informan la moda y la **mediana categórica** (la primera categoría cuyo porcentaje acumulado alcanza el 50 %). La media, la varianza y las demás medidas numéricas no aplican: promediar categorías ordenadas no tiene sentido.
+Para la variable cualitativa ordinal **Nivel de producción de óleo** el único indicador aplicable es la moda. La mediana se obtiene acumulando frecuencias, y en una variable cualitativa las frecuencias no se acumulan; la media, la varianza y las demás medidas numéricas tampoco aplican.
 
 ```{r}
 # Moda: categoría con mayor frecuencia
 moda_variable   <- as.character(tabla_final$Categoria[which.max(tabla_final$Frecuencia_ni)])
 porcentaje_moda <- max(tabla_final$Porcentaje_hi)
-
-# Mediana categórica: primera categoría con Hi% >= 50
-mediana_variable <- as.character(tabla_final$Categoria[which(tabla_final$Porcentaje_Hi >= 50)[1]])
 
 # Tabla de indicadores en formato largo
 tabla_indicadores <- data.frame(
@@ -454,7 +409,7 @@ tabla_indicadores <- data.frame(
     "Cualitativa Ordinal",
     paste(levels(x_raw), collapse = " < "),
     moda_variable,
-    mediana_variable,
+    "—",
     "—",
     "—",
     "—",
@@ -496,7 +451,7 @@ tabla_indicadores %>%
       cell_text(weight = "bold")
     ),
     locations = cells_body(
-      rows    = Indicador %in% c("Moda (Mo)", "Mediana (Me)"),
+      rows    = Indicador == "Moda (Mo)",
       columns = everything()
     )
   ) %>%
@@ -523,6 +478,6 @@ tabla_indicadores %>%
 
 # Conclusión
 
-La variable **Nivel de producción de óleo** es una variable cualitativa ordinal con `r nlevels(x_raw)` categorías ordenadas (`r paste(levels(x_raw), collapse = " < ")`), observada en `r format(n, big.mark = ",")` pozos con dato. Su moda es **`r moda_variable`**, con el `r sprintf("%.2f", porcentaje_moda)`% de los pozos, y su mediana categórica es **`r mediana_variable`**: al menos la mitad de los pozos está en esa categoría o en las anteriores. Por construcción con los cuartiles, la mitad de los pozos queda en el nivel medio y una cuarta parte en cada extremo.
+La variable **Nivel de producción de óleo** es una variable cualitativa ordinal con `r nlevels(x_raw)` categorías ordenadas (`r paste(levels(x_raw), collapse = " < ")`), observada en `r format(n, big.mark = ",")` pozos con dato. Su moda es **`r moda_variable`**, con el `r sprintf("%.2f", porcentaje_moda)`% de los pozos. Por construcción con los cuartiles, la mitad de los pozos queda en el nivel medio y una cuarta parte en cada extremo.
 
 *Autor: `r autor`*
