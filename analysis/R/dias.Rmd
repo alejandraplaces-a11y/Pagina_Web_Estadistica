@@ -300,7 +300,7 @@ resultado %>%
 
 # Representación Gráfica
 
-Se presentan cuatro gráficas en tonos amarillo y verde claro para la variable discreta **Días equivalentes completos**.
+Se presentan cinco gráficas en tonos amarillo y verde claro para la variable discreta **Días equivalentes completos**.
 
 ## Gráfica N°1 — Diagrama de bastones (frecuencia absoluta)
 
@@ -343,7 +343,7 @@ mtext("Gráfica N°2: Distribución Porcentual de la Variable Días equivalentes
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 ```
 
-## Gráfica N°3 — Ojiva escalonada (Hi%)
+## Gráfica N°3 — Ojiva creciente (Hi%)
 
 ```{r}
 par(mar = c(6, 6, 5, 2))
@@ -355,11 +355,28 @@ abline(h = 50, lty = 2, col = "#0d2b24")
 grid(col = "#D8D2C5")
 
 mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°3: Ojiva Escalonada de la Variable Días equivalentes completos",
+mtext("Gráfica N°3: Ojiva Creciente de la Variable Días equivalentes completos",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 ```
 
-## Gráfica N°4 — Diagrama de caja
+## Gráfica N°4 — Ojiva decreciente (Hi%)
+
+```{r}
+par(mar = c(6, 6, 5, 2))
+hi_dec <- 100 - c(0, head(tabla_final$Porcentaje_Hi, -1))
+plot(stepfun(tabla_final$Valor, c(100, hi_dec)),
+     main = "", xlab = "", ylab = "Porcentaje acumulado descendente (Hi%)",
+     col = "#8C6D46", lwd = 2, verticals = FALSE, pch = 19,
+     ylim = c(0, 105))
+abline(h = 50, lty = 2, col = "#0d2b24")
+grid(col = "#D8D2C5")
+
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
+mtext("Gráfica N°4: Ojiva Decreciente de la Variable Días equivalentes completos",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```
+
+## Gráfica N°5 — Diagrama de caja
 
 ```{r}
 par(mar = c(6, 4, 5, 2))
@@ -368,7 +385,7 @@ boxplot(x_raw, horizontal = TRUE,
         outcol = "#8C6D46", pch = 19, cex = 0.6)
 
 mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°4: Diagrama de Caja de la Variable Días equivalentes completos",
+mtext("Gráfica N°5: Diagrama de Caja de la Variable Días equivalentes completos",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 ```
 

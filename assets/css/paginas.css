@@ -1,6 +1,10 @@
 /* Estilos de conclusiones, herramientas y equipo */
 .lista-simple { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
 .lista-simple li + li { margin-top: 8px; }
+/* Conclusiones 4.1: las tarjetas de variable muestran un párrafo, así que
+   necesitan más ancho que las miniaturas de 4.1.3. */
+.conclusiones-variables .tarjetas-variables { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.conclusiones-variables .tarjeta-variable-descripcion { font-size: 13.5px; line-height: 1.7; }
 .method-grid article.method-card { background: #FFFFFF; }
 .section.cream .method-grid article.method-card { background: #FFFFFF; }
 .stat-scope { overflow-wrap: anywhere; }

@@ -317,7 +317,7 @@ resultado %>%
 
 # Representación Gráfica
 
-Se presentan cuatro gráficas en tonos amarillo y verde claro para la variable continua **Gas natural no asociado**. En el histograma y el polígono, la barra verde es la clase {0} y las amarillas son las clases de igual ancho en log₁₀.
+Se presentan cinco gráficas en tonos amarillo y verde claro para la variable continua **Gas natural no asociado**. En el histograma y el polígono, la barra verde es la clase {0} y las amarillas son las clases de igual ancho en log₁₀.
 
 ## Gráfica N°1 — Histograma de frecuencias absolutas
 
@@ -370,7 +370,7 @@ text(x = bp2, y = tabla_final$Porcentaje_hi,
      pos = 3, cex = 0.65, col = "#C9930A")
 ```
 
-## Gráfica N°3 — Ojiva (Hi%)
+## Gráfica N°3 — Ojiva creciente (Hi%)
 
 ```{r, fig.height = 7}
 par(mar = c(10, 6, 5, 2))
@@ -379,9 +379,6 @@ plot(seq_len(nrow(tabla_final)), tabla_final$Porcentaje_Hi,
      xlab = "", ylab = "Porcentaje acumulado (Hi%)",
      ylim = c(0, 105), main = "")
 grid(col = "#D8D2C5")
-polygon(c(1, seq_len(nrow(tabla_final)), nrow(tabla_final)),
-        c(0, tabla_final$Porcentaje_Hi, 0),
-        col = "#FBEFC8", border = NA)
 lines(seq_len(nrow(tabla_final)), tabla_final$Porcentaje_Hi,
       type = "b", pch = 19, lwd = 2, col = "#8C6D46")
 abline(h = 50, lty = 2, col = "#0d2b24")
@@ -389,11 +386,32 @@ axis(1, at = seq_len(nrow(tabla_final)), labels = f_num(tabla_final$Lim_sup),
      las = 2, cex.axis = 0.7)
 
 mtext("Límite superior de clase (Mm³/día)", side = 1, line = 8, cex = 1)
-mtext("Gráfica N°3: Ojiva de la Variable Gas natural no asociado",
+mtext("Gráfica N°3: Ojiva Creciente de la Variable Gas natural no asociado",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 ```
 
-## Gráfica N°4 — Diagrama de caja
+## Gráfica N°4 — Ojiva decreciente (Hi%)
+
+```{r, fig.height = 7}
+par(mar = c(10, 6, 5, 2))
+hi_dec <- 100 - c(0, head(tabla_final$Porcentaje_Hi, -1))
+plot(seq_len(nrow(tabla_final)), hi_dec,
+     type = "n", xaxt = "n",
+     xlab = "", ylab = "Porcentaje acumulado descendente (Hi%)",
+     ylim = c(0, 105), main = "")
+grid(col = "#D8D2C5")
+lines(seq_len(nrow(tabla_final)), hi_dec,
+      type = "b", pch = 19, lwd = 2, col = "#8C6D46")
+abline(h = 50, lty = 2, col = "#0d2b24")
+axis(1, at = seq_len(nrow(tabla_final)), labels = f_num(tabla_final$Lim_sup),
+     las = 2, cex.axis = 0.7)
+
+mtext("Límite superior de clase (Mm³/día)", side = 1, line = 8, cex = 1)
+mtext("Gráfica N°4: Ojiva Decreciente de la Variable Gas natural no asociado",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```
+
+## Gráfica N°5 — Diagrama de caja
 
 ```{r}
 par(mar = c(6, 4, 5, 2))
@@ -402,7 +420,7 @@ boxplot(x_raw[x_raw > 0], horizontal = TRUE, log = "x",
         outcol = "#8C6D46", pch = 19, cex = 0.5)
 
 mtext("Gas natural no asociado (Mm³/día, escala logarítmica; solo valores > 0)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°4: Diagrama de Caja de la Variable Gas natural no asociado",
+mtext("Gráfica N°5: Diagrama de Caja de la Variable Gas natural no asociado",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 ```
 

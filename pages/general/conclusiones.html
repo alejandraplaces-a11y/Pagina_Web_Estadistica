@@ -131,7 +131,7 @@
             <p class="section-kicker">05 / Cierre</p>
             <h1 id="conclusiones-titulo">Conclusiones.</h1>
             <p class="aside-meta">Brasil · Enero de 2023</p>
-            <p class="page-lead">Síntesis de los hallazgos descriptivos e inferenciales sobre la producción de óleo, agua y gas por pozo, y de lo que queda pendiente.</p>
+            <p class="page-lead">Resumen de los resultados descriptivos e inferenciales sobre la producción de óleo, agua y gas por pozo, y de lo que queda pendiente.</p>
           </div>
         </section>
 
@@ -152,33 +152,341 @@
           <div class="container">
             <p class="section-kicker">4.1</p>
             <h2 id="descriptivas-titulo" class="subsection-title">Conclusiones descriptivas (4.1)</h2>
-            <div class="method-grid">
-              <article class="method-card">
-                <p class="method-card-tag">Óleo</p>
-                <h4>Distribución muy asimétrica</h4>
-                <ul class="lista-simple">
-                  <li>Media 11,95 frente a mediana 4,42 bbl/día; coeficiente de variación de 276 %.</li>
-                  <li>420 pozos (7,9 %) no producen óleo.</li>
-                  <li>539 valores atípicos altos (&gt; 24,41 bbl/día, criterio Q₃ + 1,5·RIC).</li>
-                  <li>Clase modal 4,31–13,07 bbl/día (1.613 pozos) en clases log₁₀.</li>
-                </ul>
-              </article>
-              <article class="method-card">
-                <p class="method-card-tag">Agua y gas</p>
-                <h4>Pocos pozos concentran el volumen</h4>
-                <ul class="lista-simple">
-                  <li>Agua: media 244,65 y mediana 99,88 bbl/día; 290 atípicos altos.</li>
-                  <li>Gas natural total: mediana 0,0057 y media 3,79 Mm³/día; unos pocos pozos de gas concentran el volumen y hay 993 atípicos altos.</li>
-                </ul>
-              </article>
-              <article class="method-card">
-                <p class="method-card-tag">Crudo</p>
-                <h4>Predomina el crudo mediano</h4>
-                <ul class="lista-simple">
-                  <li>De 4.435 pozos con grado API, 74,3 % es mediano (22,3°–31,1°), 15,1 % ligero y 10,6 % pesado.</li>
-                  <li>873 pozos no tienen dato de API.</li>
-                </ul>
-              </article>
+            <p class="section-intro">Conclusión de cada una de las 27 variables del archivo por pozo, agrupadas por tipo: qué mide, qué categoría o rango domina y qué implica para la producción terrestre.</p>
+
+            <div class="conclusiones-variables">
+              <div class="grupo-variables">
+                <div class="grupo-variables-encabezado">
+                  <h3 class="grupo-variables-titulo">Cualitativas nominales</h3>
+                  <p class="grupo-variables-conteo">9 variables</p>
+                </div>
+                <div class="tarjetas-variables">
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Estado</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Estado"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Estado es cualitativa nominal con 9 categorías y 5.308 pozos con dato. Su moda es Rio Grande do Norte, con el 60,19 % de los pozos, seguida de Bahia con el 15,28 %. Por lo tanto, la actividad petrolera terrestre se concentra en el noreste de Brasil.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Cuenca</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Cuenca"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Cuenca es cualitativa nominal con 12 categorías y 5.308 pozos con dato. Su moda es Potiguar, con el 64,00 % de los pozos, seguida de Recôncavo con el 14,92 %. Por lo tanto, la mayoría de los pozos terrestres pertenece a una sola cuenca sedimentaria.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Campo principal</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Campo principal"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Campo principal es cualitativa nominal con 213 categorías y 5.308 pozos con dato. Su moda es Estreito, con el 17,90 % de los pozos, seguido de Canto do Amaro con el 13,32 %. Por lo tanto, la producción se concentra en pocos campos grandes, mientras la mayoría de los campos tiene pocos pozos.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Operador principal</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Operador principal"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Operador principal es cualitativa nominal con 39 categorías y 5.308 pozos con dato. Su moda es Petrobras, con el 58,38 % de los pozos, seguida de Carmo con el 9,04 %. Por lo tanto, una sola empresa opera más de la mitad de los pozos terrestres.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Tipo de instalación</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Tipo de instalación"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Tipo de instalación es cualitativa nominal con 2 categorías y 5.096 pozos con dato. Su moda es Instalación de embarque/desembarque, con el 99,61 % de los pozos, seguida de Unidad estacionaria de producción con el 0,39 %. Por lo tanto, casi toda la producción terrestre se envía a instalaciones de embarque.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Produce óleo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Produce óleo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Produce óleo es cualitativa nominal dicotómica con 2 categorías y 5.308 pozos con dato. Su moda es Sí, con el 92,09 % de los pozos, frente al 7,91 % que no produjo. Por lo tanto, la gran mayoría de los pozos estuvo activa en la producción de petróleo en enero de 2023.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Produce gas total</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Produce gas total"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Produce gas total es cualitativa nominal dicotómica con 2 categorías y 5.308 pozos con dato. Su moda es Sí, con el 95,50 % de los pozos, frente al 4,50 % que no produjo. Por lo tanto, casi todos los pozos producen gas natural junto con el petróleo.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Categoría del pozo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Categoría del pozo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Categoría del pozo es cualitativa nominal con 8 categorías y 5.308 pozos con dato. Su moda es Desarrollo, con el 90,64 % de los pozos, seguida de Extensión con el 3,30 %. Por lo tanto, casi todos los pozos se perforaron para explotar campos ya descubiertos.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Dirección del pozo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Dirección del pozo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Dirección del pozo es cualitativa nominal con 3 categorías y 5.308 pozos con dato. Su moda es Vertical, con el 76,04 % de los pozos, seguida de Direccional con el 22,19 %. Por lo tanto, la mayoría de los pozos terrestres se perforó en línea recta.</p>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <div class="grupo-variables">
+                <div class="grupo-variables-encabezado">
+                  <h3 class="grupo-variables-titulo">Cualitativas ordinales</h3>
+                  <p class="grupo-variables-conteo">4 variables</p>
+                </div>
+                <div class="tarjetas-variables">
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Clase de crudo por API</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Clase de crudo por API"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Clase de crudo es cualitativa ordinal con 3 categorías y 4.435 pozos con dato. Su moda es Mediano, con el 74,32 % de los pozos, seguido de Ligero con el 15,13 %. Por lo tanto, predomina el crudo mediano, de buen valor comercial.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Nivel de actividad en el mes</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Nivel de actividad en el mes"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Nivel de actividad es cualitativa ordinal con 3 categorías y 5.308 pozos con dato. Su moda es Parcial, con el 63,26 % de los pozos, seguido de Continuo con el 30,03 %. Por lo tanto, la mayoría de los pozos produjo solo una parte del mes.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Nivel de producción de óleo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Nivel de producción de óleo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Nivel de producción es cualitativa ordinal con 3 categorías y 5.308 pozos con dato. Su moda es Medio, con el 50,00 % de los pozos; Bajo y Alto tienen el 25,00 % cada uno. Por lo tanto, la mitad de los pozos tiene una producción intermedia, como corresponde a una clasificación por cuartiles.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Clase de profundidad</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Clase de profundidad"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable Clase de profundidad es cualitativa ordinal con 3 categorías y 4.806 pozos con dato. Su moda es Somero, con el 68,79 % de los pozos, seguido de Intermedio con el 28,71 %. Por lo tanto, la mayoría de los pozos terrestres son someros, de hasta 1.000 m.</p>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <div class="grupo-variables">
+                <div class="grupo-variables-encabezado">
+                  <h3 class="grupo-variables-titulo">Cuantitativas discretas</h3>
+                  <p class="grupo-variables-conteo">2 variables</p>
+                </div>
+                <div class="tarjetas-variables">
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Días equivalentes completos</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Días equivalentes completos"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 31 días, y sus valores giran en torno a una media de 24,00 días (mediana de 30 días), con una desviación estándar de 10,33 días. Es un conjunto heterogéneo (C.V. = 43,03 %), cuyos valores se concentran en la parte superior, con 508 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: la mayoría de los pozos produjo casi todo el mes.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Pozos por campo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Pozos por campo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 1 y 950 pozos, y sus valores giran en torno a una media de 24,76 pozos (mediana de 3 pozos), con una desviación estándar de 90,63 pozos. Es un conjunto heterogéneo (C.V. = 366,11 %), cuyos valores se concentran en la parte inferior, con 24 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: la mayoría de los campos es pequeña y la producción depende de pocos campos grandes.</p>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <div class="grupo-variables">
+                <div class="grupo-variables-encabezado">
+                  <h3 class="grupo-variables-titulo">Cuantitativas continuas</h3>
+                  <p class="grupo-variables-conteo">12 variables</p>
+                </div>
+                <div class="tarjetas-variables">
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Óleo por pozo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Óleo por pozo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 1.102,83 bbl/día, y sus valores giran en torno a una media de 11,95 bbl/día (mediana de 4,42 bbl/día), con una desviación estándar de 32,98 bbl/día. Es un conjunto heterogéneo (C.V. = 276,04 %), cuyos valores se concentran en la parte inferior, con 539 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: la mayoría de los pozos produce pocos barriles diarios.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Condensado por pozo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Condensado por pozo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 722,73 bbl/día, y sus valores giran en torno a una media de 0,70 bbl/día (mediana de 0 bbl/día), con una desviación estándar de 14,27 bbl/día. Es un conjunto heterogéneo (C.V. = 2.039,19 %), cuyos valores se concentran en la parte inferior, con 99 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: casi ningún pozo produce condensado.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Gas natural asociado</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Gas natural asociado"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 550,69 Mm³/día, y sus valores giran en torno a una media de 2,01 Mm³/día (mediana de 0,0043 Mm³/día), con una desviación estándar de 21,01 Mm³/día. Es un conjunto heterogéneo (C.V. = 1.045,22 %), cuyos valores se concentran en la parte inferior, con 924 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: la mayoría de los pozos libera muy poco gas con el petróleo.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Gas natural no asociado</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Gas natural no asociado"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 499,61 Mm³/día, y sus valores giran en torno a una media de 1,78 Mm³/día (mediana de 0 Mm³/día), con una desviación estándar de 17,58 Mm³/día. Es un conjunto heterogéneo (C.V. = 987,10 %), cuyos valores se concentran en la parte inferior, con 227 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: solo unos pocos pozos producen gas no asociado.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Gas natural total</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Gas natural total"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 550,69 Mm³/día, y sus valores giran en torno a una media de 3,79 Mm³/día (mediana de 0,0057 Mm³/día), con una desviación estándar de 27,27 Mm³/día. Es un conjunto heterogéneo (C.V. = 719,14 %), cuyos valores se concentran en la parte inferior, con 993 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: casi todos los pozos producen gas, pero en cantidades pequeñas.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Agua por pozo</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Agua por pozo"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 5.074,23 bbl/día, y sus valores giran en torno a una media de 244,65 bbl/día (mediana de 99,88 bbl/día), con una desviación estándar de 401,41 bbl/día. Es un conjunto heterogéneo (C.V. = 164,08 %), cuyos valores se concentran en la parte inferior, con 290 valores atípicos. Por lo tanto, el comportamiento de la variable es perjudicial: los pozos producen mucha más agua que petróleo, típico de campos maduros.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Horas de producción</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Horas de producción"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 744 h/mes, y sus valores giran en torno a una media de 585,38 h/mes (mediana de 738 h/mes), con una desviación estándar de 248,05 h/mes. Es un conjunto heterogéneo (C.V. = 42,37 %), cuyos valores se concentran en la parte superior, con 615 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: la mayoría de los pozos trabajó casi todo el mes.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Grado API</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Grado API"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 13,20 y 64,64 °API, y sus valores giran en torno a una media de 25,20 °API (mediana de 23,20 °API), con una desviación estándar de 7,04 °API. Sus valores se concentran en la parte inferior, con 1.211 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: predomina el crudo mediano, de mejor valor comercial que el pesado.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Latitud</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Latitud"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre −24,73° y −2,58°, y sus valores giran en torno a una media de −7,76° (mediana de −5,39°), con una desviación estándar de 3,96°. Sus valores se concentran en la parte superior, con 244 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: los pozos están agrupados en el noreste de Brasil, lo que facilita la operación.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Longitud</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Longitud"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre −65,66° y −35,58°, y sus valores giran en torno a una media de −37,76° (mediana de −37,10°), con una desviación estándar de 3,33°. Sus valores se concentran en la parte superior, con 423 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: la mayoría de los pozos está cerca de la costa este, próxima a las instalaciones de destino.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Altitud del terreno</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Altitud del terreno"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 0 y 397,50 m, y sus valores giran en torno a una media de 47,14 m (mediana de 37,70 m), con una desviación estándar de 39,71 m. Sus valores se concentran en la parte inferior, con 77 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: los pozos están en terrenos bajos y de fácil acceso.</p>
+                    </div>
+                  </details>
+                  <details class="tarjeta-variable" open>
+                    <summary class="tarjeta-variable-resumen">
+                      <span class="tarjeta-variable-pie">
+                        <span class="tarjeta-variable-nombre">Profundidad perforada</span>
+                        <button type="button" class="tarjeta-variable-boton" aria-label="Mostrar u ocultar la conclusión de Profundidad perforada"><svg class="tarjeta-variable-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+                      </span>
+                    </summary>
+                    <div class="tarjeta-variable-cuerpo">
+                      <p class="tarjeta-variable-descripcion">La variable fluctúa entre 181,40 y 4.618 m, y sus valores giran en torno a una media de 921,50 m (mediana de 739 m), con una desviación estándar de 730,66 m. Es un conjunto heterogéneo (C.V. = 79,29 %), cuyos valores se concentran en la parte inferior, con 307 valores atípicos. Por lo tanto, el comportamiento de la variable es beneficioso: la mayoría de los pozos es somera y su perforación cuesta menos.</p>
+                    </div>
+                  </details>
+                </div>
+              </div>
             </div>
           </div>
         </section>
