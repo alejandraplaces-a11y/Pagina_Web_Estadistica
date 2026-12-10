@@ -213,7 +213,7 @@ function enlazarControles() {
 
 async function iniciar() {
   try {
-    if (!window.L) throw new Error('No se cargó la librería Leaflet (assets/vendor/leaflet).');
+    if (!window.L) throw new Error('No se cargó la librería Leaflet (assets/js/leaflet.js).');
 
     const [datos, geojson] = await Promise.all([
       leerJSON('analysis/data/map_data.json'),
