@@ -311,3 +311,23 @@
 .method-grid.elementos-estudio p + .method-card-tag { margin-top: 14px; }
 .method-grid.elementos-estudio .method-symbolic { overflow-wrap: anywhere; }
 @media (max-width: 760px) { .method-grid.elementos-estudio { grid-template-columns: 1fr; } }
+
+/* Documentación: tablas de variables e indicadores dentro de la página (vista con desplazamiento) + botón a Excel */
+.caja-tabla { max-height: 560px; overflow: auto; }
+.caja-tabla .data-table thead th { position: sticky; top: 0; z-index: 1; }
+.tabla-documento.tabla-variables { min-width: 1500px; font-size: 13px; }
+.tabla-documento.tabla-indicadores { min-width: 1500px; font-size: 13px; }
+.tabla-documento td, .tabla-documento th { padding: 9px 11px; }
+.tabla-documento tbody th[scope="row"] { white-space: nowrap; }
+.tabla-documento .fila-grupo th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: #F6EBD0; color: #5C4300; }
+#documentacion .subsection-title { margin-top: 34px; }
+.notas-indicadores { margin: 14px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.notas-indicadores li + li { margin-top: 4px; }
+.variables-tabla-enlace .boton-tabla { display: block; width: 100%; margin-top: 17px; padding: 10px 32px; text-align: center; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--oil-deep); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.variables-tabla-enlace .boton-tabla:hover { border-color: var(--oil-deep); }
+.variables-tabla-enlace .boton-tabla:focus-visible { outline: 2px solid var(--oil); outline-offset: 3px; }
+#documentacion h3.subsection-title { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; }
+.tabla-documento.tabla-variables td:nth-child(5) { min-width: 300px; }
+.tabla-documento.tabla-variables td:nth-child(8), .tabla-documento.tabla-variables td:nth-child(9) { min-width: 200px; }
+.tabla-documento.tabla-variables td:nth-child(13) { min-width: 260px; }
+.tabla-documento.tabla-indicadores tbody th[scope="row"] { min-width: 160px; }
