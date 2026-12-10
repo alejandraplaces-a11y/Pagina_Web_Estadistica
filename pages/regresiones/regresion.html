@@ -12,14 +12,11 @@
   </script>
   <link rel="stylesheet" href="../../assets/css/estadistica-inferencial.css">
   <link rel="stylesheet" href="../../assets/css/regresion.css">
-  <script defer src="../../assets/js/plotly.min.js"></script>
   <script defer src="../../assets/js/common.js"></script>
   <script defer src="../../assets/js/sidebar.js"></script>
   <script defer src="../../assets/js/aviso.js"></script>
-  <script defer src="../../assets/js/resumen-cifras.js?v=3"></script>
-  <script defer src="../../assets/js/regresion-comun.js"></script>
-  <script defer src="../../assets/js/regresion.js"></script>
-  <script defer src="../../assets/js/indice-lateral.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../assets/css/en-proceso.css">
 </head>
 <body class="has-sidebar">
   <div class="app-shell">
@@ -116,237 +113,64 @@
         </div>
       </header>
 
-      <main id="contenido">
-        <section class="page-hero" aria-labelledby="pagina-titulo">
-          <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
-            <source src="../../assets/video/video-regresion.mp4" type="video/mp4">
-            Tu navegador no puede reproducir el video.
-          </video>
-          <div class="hero-overlay" aria-hidden="true"></div>
-          <div class="container hero-content">
-            <p class="section-kicker">04 / Análisis estadístico · 4.3</p>
-            <h1 id="pagina-titulo">Modelos de Regresión.</h1>
-            <p class="aside-meta">Brasil · Enero de 2023 · 4.3.1</p>
-            <p class="page-lead">¿Cuánto óleo produce un campo según su número de pozos? Cuatro modelos de regresión simple y una regresión múltiple, cada uno con su propia página de cálculo, indicadores y diagnóstico.</p>
-          </div>
+      <main id="contenido" class="proceso">
+        <section class="proceso-tarjeta" aria-labelledby="proceso-titulo">
+          <p class="proceso-kicker">Proyecto de Estadística · Pozos terrestres de Brasil</p>
+          <h1 id="proceso-titulo">En proceso</h1>
+          <p class="proceso-titulo-seccion">Regresión</p>
+          <svg viewBox="30 62 410 188" role="img" aria-label="Balancín petrolero animado extrayendo petróleo hacia un tanque">
+            <rect x="0" y="228" width="440" height="22" fill="#E4DCCB"/>
+            <line x1="0" y1="228" x2="440" y2="228" stroke="#8C6D46" stroke-width="2"/>
+            <!-- Pozo y cabezal -->
+            <rect x="70" y="212" width="28" height="16" rx="2" fill="#0B221E"/>
+            <rect x="64" y="206" width="40" height="8" rx="2" fill="#2C3531"/>
+            <!-- Tubería al tanque -->
+            <path d="M104 214 H352 V196" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Gotas de petróleo cayendo al tanque -->
+            <g fill="#0B221E">
+              <path class="balancin-gota" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+              <path class="balancin-gota g2" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+              <path class="balancin-gota g3" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+            </g>
+            <path d="M352 196 V150 H380 V158" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Tanque -->
+            <rect x="350" y="190" width="60" height="38" rx="4" fill="#F5F0E6" stroke="#0B221E" stroke-width="2.5"/>
+            <rect class="balancin-nivel" x="353" y="198" width="54" height="27" rx="2" fill="#C9930A"/>
+            <!-- Base (poste de Sansón) -->
+            <path d="M178 228 L210 96 L242 228" fill="none" stroke="#0B221E" stroke-width="7" stroke-linejoin="round"/>
+            <line x1="188" y1="190" x2="232" y2="190" stroke="#0B221E" stroke-width="5"/>
+            <rect x="150" y="222" width="200" height="8" rx="2" fill="#0B221E"/>
+            <!-- Manivela y contrapeso -->
+            <g class="balancin-manivela">
+              <rect x="294" y="146" width="12" height="60" rx="5" fill="#8C6D46"/>
+              <circle cx="300" cy="150" r="13" fill="#C9930A" stroke="#0B221E" stroke-width="2"/>
+            </g>
+            <circle cx="300" cy="176" r="7" fill="#0B221E"/>
+            <rect x="286" y="182" width="28" height="44" rx="3" fill="#2C3531"/>
+            <!-- Varilla de bombeo -->
+            <g class="balancin-varilla">
+              <line x1="84" y1="110" x2="84" y2="208" stroke="#2C3531" stroke-width="3"/>
+            </g>
+            <!-- Viga balancín con cabeza de caballo -->
+            <g class="balancin-viga">
+              <rect x="88" y="86" width="226" height="13" rx="4" fill="#0B221E"/>
+              <path d="M88 76 Q66 92 88 116 L100 116 L100 76 Z" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
+              <line x1="300" y1="99" x2="300" y2="148" stroke="#8C6D46" stroke-width="5"/>
+              <circle cx="210" cy="92" r="8" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <p class="proceso-texto">Estamos extrayendo los resultados de esta sección. Se publicará cuando haya sido revisada por el docente.</p>
+          <div class="proceso-barra" aria-hidden="true"><span></span></div>
+          <p class="proceso-barra-texto">Trabajo en curso</p>
+          <ul class="proceso-enlaces" aria-label="Secciones disponibles">
+            <li><a href="../../index.html">Inicio</a></li>
+            <li><a href="../general/introduccion.html">Introducción</a></li>
+            <li><a href="../general/mapa.html">Mapa web</a></li>
+            <li><a href="../estadistica/estadistica.html">Estadística descriptiva</a></li>
+            <li><a href="../general/equipo.html">Equipo</a></li>
+          </ul>
         </section>
-        
-
-        <section class="section resumen-clave" id="resumen-regresion" aria-labelledby="resumen-regresion-titulo">
-          <div class="container">
-            <p class="section-kicker">En cifras</p>
-            <h2 id="resumen-regresion-titulo" class="subsection-title">Resumen de la regresión</h2>
-            <dl class="stat-metrics resumen-metrics">
-              <div><dt>Campos analizados · n</dt><dd><span class="metric-value" data-target="165" data-decimals="0">165</span> <span class="metric-unit">campos</span></dd></div>
-              <div><dt>Modelo simple elegido</dt><dd>Potencial <span class="metric-unit">r = <span class="metric-value" data-target="0.801" data-decimals="3">0,801</span></span></dd></div>
-              <div><dt>Exponente b · IC 95 %</dt><dd><span class="metric-value" data-target="1.057" data-decimals="3">1,057</span> <span class="metric-unit">[0,935; 1,179]</span></dd></div>
-              <div><dt>Múltiple recomendado · R²</dt><dd><span class="metric-value" data-target="0.809" data-decimals="3">0,809</span> <span class="metric-unit">ln y = f(ln x₁, ln x₂)</span></dd></div>
-            </dl>
-            <noscript><p class="status status-error">Las tablas y gráficas de esta página se generan con JavaScript. Las cifras clave están en este resumen y las fórmulas de cada modelo, en las tarjetas de arriba.</p></noscript>
-          </div>
-        </section>
-
-        <section class="section" id="galeria-modelos" aria-labelledby="galeria-titulo">
-          <div class="container">
-            <p class="section-kicker reg-miga"><a href="../estadistica/estadistica.html">Análisis de datos</a> / Modelos de regresión</p>
-            <h2 id="galeria-titulo" class="subsection-title">Modelado de relaciones</h2>
-
-            <div class="regression-group">
-              <h3 class="regression-group-title">Regresión simple <span class="regression-badge">1 variable</span></h3>
-              <p class="regression-group-desc">Relación entre una variable independiente y una dependiente bajo distintos modelos funcionales.</p>
-
-              <div class="regression-grid regression-grid-simple">
-                <article class="regression-card" data-expanded="false">
-                  <div class="card-top-drawing">
-                    <div class="dots-grid" aria-hidden="true"></div>
-                    <div class="card-illustration">
-                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una nube de puntos y una recta ajustada que la atraviesa">
-                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
-                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="58" y1="116" x2="282" y2="48" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
-                        <g fill="#0B251E">
-                          <circle cx="72" cy="108" r="3.4" /><circle cx="90" cy="102" r="3.4" /><circle cx="108" cy="106" r="3.4" />
-                          <circle cx="126" cy="92" r="3.4" /><circle cx="144" cy="96" r="3.4" /><circle cx="162" cy="86" r="3.4" />
-                          <circle cx="184" cy="84" r="3.4" /><circle cx="208" cy="72" r="3.4" /><circle cx="232" cy="68" r="3.4" />
-                          <circle cx="256" cy="58" r="3.4" /><circle cx="274" cy="50" r="3.4" />
-                        </g>
-                      </svg>
-                    </div>
-                    <div class="decorative-lines" aria-hidden="true"></div>
-                  </div>
-                  <div class="card-bottom-info">
-                    <div class="card-header-row">
-                      <h3 class="card-title">Regresión lineal</h3>
-                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-lineal" aria-label="Expandir modelo">
-                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
-                      </button>
-                    </div>
-                    <div class="card-expand-content" id="detalle-modelo-lineal">
-                      <p class="formula-text">Fórmula: y = a + bx</p>
-                      <a href="https://rpubs.com/Alejandra_/1481387" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="regression-card" data-expanded="false">
-                  <div class="card-top-drawing">
-                    <div class="dots-grid" aria-hidden="true"></div>
-                    <div class="card-illustration">
-                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una curva polinómica ondulada, una curva exponencial punteada y puntos dispersos">
-                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
-                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M 56 114 C 130 108 210 86 284 38" fill="none" stroke="#0B251E" stroke-width="2" stroke-dasharray="5 6" opacity="0.5" stroke-linecap="round" />
-                        <path d="M 56 112 C 96 110 102 78 138 74 C 178 70 196 96 224 80 C 250 66 264 48 284 42" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
-                        <g fill="#0B251E">
-                          <circle cx="68" cy="108" r="3.4" /><circle cx="92" cy="100" r="3.4" /><circle cx="114" cy="94" r="3.4" />
-                          <circle cx="138" cy="84" r="3.4" /><circle cx="162" cy="76" r="3.4" /><circle cx="186" cy="68" r="3.4" />
-                          <circle cx="210" cy="72" r="3.4" /><circle cx="234" cy="62" r="3.4" /><circle cx="258" cy="52" r="3.4" />
-                          <circle cx="278" cy="44" r="3.4" />
-                        </g>
-                      </svg>
-                    </div>
-                    <div class="decorative-lines" aria-hidden="true"></div>
-                  </div>
-                  <div class="card-bottom-info">
-                    <div class="card-header-row">
-                      <h3 class="card-title">Regresión polinomial y exponencial</h3>
-                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-polinomial" aria-label="Expandir modelo">
-                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
-                      </button>
-                    </div>
-                    <div class="card-expand-content" id="detalle-modelo-polinomial">
-                      <p class="formula-text">Fórmula: y = a + bx + cx² + ... | y = a · e<sup>b·x</sup></p>
-                      <a href="https://rpubs.com/Alejandra_/1481389" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="regression-card" data-expanded="false">
-                  <div class="card-top-drawing">
-                    <div class="dots-grid" aria-hidden="true"></div>
-                    <div class="card-illustration">
-                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una curva potencial creciente y puntos dispersos">
-                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
-                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M 60 116 C 110 104 152 78 196 64 C 230 54 262 48 286 44" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
-                        <g fill="#0B251E">
-                          <circle cx="66" cy="110" r="3.4" /><circle cx="80" cy="104" r="3.4" /><circle cx="98" cy="98" r="3.4" />
-                          <circle cx="120" cy="90" r="3.4" /><circle cx="144" cy="84" r="3.4" /><circle cx="170" cy="76" r="3.4" />
-                          <circle cx="200" cy="66" r="3.4" /><circle cx="232" cy="56" r="3.4" /><circle cx="266" cy="49" r="3.4" />
-                        </g>
-                      </svg>
-                    </div>
-                    <div class="decorative-lines" aria-hidden="true"></div>
-                  </div>
-                  <div class="card-bottom-info">
-                    <div class="card-header-row">
-                      <h3 class="card-title">Regresión potencial</h3>
-                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-potencial" aria-label="Expandir modelo">
-                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
-                      </button>
-                    </div>
-                    <div class="card-expand-content" id="detalle-modelo-potencial">
-                      <p class="formula-text">Fórmula: y = a · x<sup>b</sup></p>
-                      <a href="https://rpubs.com/Alejandra_/1481390" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="regression-card" data-expanded="false">
-                  <div class="card-top-drawing">
-                    <div class="dots-grid" aria-hidden="true"></div>
-                    <div class="card-illustration">
-                      <svg viewBox="0 0 320 150" role="img" aria-label="Ejes cartesianos con una curva logarítmica que asciende rápido y se aplana, y puntos dispersos">
-                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
-                        <line x1="44" y1="124" x2="292" y2="124" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="44" y1="124" x2="44" y2="38" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M 58 116 C 74 68 108 56 152 52 C 208 48 252 44 286 42" fill="none" stroke="#E5A93B" stroke-width="3" stroke-linecap="round" />
-                        <g fill="#0B251E">
-                          <circle cx="64" cy="108" r="3.4" /><circle cx="74" cy="90" r="3.4" /><circle cx="86" cy="76" r="3.4" />
-                          <circle cx="102" cy="66" r="3.4" /><circle cx="122" cy="59" r="3.4" /><circle cx="148" cy="55" r="3.4" />
-                          <circle cx="178" cy="52" r="3.4" /><circle cx="216" cy="48" r="3.4" /><circle cx="258" cy="45" r="3.4" />
-                        </g>
-                      </svg>
-                    </div>
-                    <div class="decorative-lines" aria-hidden="true"></div>
-                  </div>
-                  <div class="card-bottom-info">
-                    <div class="card-header-row">
-                      <h3 class="card-title">Regresión logarítmica</h3>
-                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-logaritmica" aria-label="Expandir modelo">
-                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
-                      </button>
-                    </div>
-                    <div class="card-expand-content" id="detalle-modelo-logaritmica">
-                      <p class="formula-text">Fórmula: y = a + b·ln(x)</p>
-                      <a href="https://rpubs.com/Alejandra_/1481391" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            </div>
-
-            <div class="regression-group">
-              <h3 class="regression-group-title">Regresión múltiple <span class="regression-badge">N variables</span></h3>
-              <p class="regression-group-desc">Modelado conjunto de varias variables predictoras sobre una respuesta, con visualización tridimensional.</p>
-
-              <div class="regression-grid regression-grid-multiple">
-                <article class="regression-card" data-expanded="false">
-                  <div class="card-top-drawing">
-                    <div class="dots-grid" aria-hidden="true"></div>
-                    <div class="card-illustration">
-                      <svg viewBox="0 0 320 150" role="img" aria-label="Perspectiva tridimensional con los ejes X1, X2 e Y, un plano de malla inclinado y puntos proyectados">
-                        <circle cx="205" cy="82" r="58" fill="#FDEEBE" />
-                        <line x1="160" y1="118" x2="160" y2="40" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="160" y1="118" x2="282" y2="86" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <line x1="160" y1="118" x2="44" y2="86" stroke="#0B251E" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M160 72 L205 59 L160 46 L115 59 Z" fill="#E5A93B" fill-opacity="0.25" stroke="#E5A93B" stroke-width="2" stroke-linejoin="round" />
-                        <g stroke="#0B251E" stroke-width="1.4" opacity="0.45">
-                          <line x1="160" y1="72" x2="160" y2="46" />
-                          <line x1="115" y1="59" x2="205" y2="59" />
-                          <line x1="137.5" y1="65.5" x2="137.5" y2="52.5" />
-                          <line x1="182.5" y1="65.5" x2="182.5" y2="52.5" />
-                          <line x1="137.5" y1="65.5" x2="182.5" y2="65.5" />
-                          <line x1="137.5" y1="52.5" x2="182.5" y2="52.5" />
-                        </g>
-                        <g fill="#0B251E" stroke="#FDEEBE" stroke-width="1.2">
-                          <circle cx="144" cy="64" r="3.4" /><circle cx="176" cy="63" r="3.4" /><circle cx="160" cy="56" r="3.4" />
-                          <circle cx="190" cy="60" r="3.4" /><circle cx="130" cy="59" r="3.4" /><circle cx="154" cy="53" r="3.4" />
-                        </g>
-                        <g font-family="Archivo, sans-serif" font-size="10" font-weight="600" fill="#0B251E">
-                          <text x="152" y="36">Y</text>
-                          <text x="286" y="86">X₁</text>
-                          <text x="30" y="86">X₂</text>
-                        </g>
-                      </svg>
-                    </div>
-                    <div class="decorative-lines" aria-hidden="true"></div>
-                  </div>
-                  <div class="card-bottom-info">
-                    <div class="card-header-row">
-                      <h3 class="card-title">Regresión múltiple 3D</h3>
-                      <button class="toggle-card-btn" type="button" aria-expanded="false" aria-controls="detalle-modelo-multiple" aria-label="Expandir modelo">
-                        <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5H7z" /></svg>
-                      </button>
-                    </div>
-                    <div class="card-expand-content" id="detalle-modelo-multiple">
-                      <p class="formula-text">Fórmula: y = a + b₁x₁ + b₂x₂</p>
-                      <a href="https://rpubs.com/Alejandra_/1481392" target="_blank" rel="noopener noreferrer" class="ver-modelo-link">Ver modelo <span class="arrow" aria-hidden="true">↗</span></a>
-                    </div>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div class="inferencial-cuerpo">
-          <div class="inferencial-secciones">
-          </div>
-        </div>
       </main>
 
       <footer class="site-footer">
