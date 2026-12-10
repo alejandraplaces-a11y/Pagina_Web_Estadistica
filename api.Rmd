@@ -1,0 +1,631 @@
+---
+title: "Grado API"
+subtitle: "Pozos terrestres de Brasil · ANP · enero de 2023"
+author: "Grupo Brasil · Universidad Central del Ecuador"
+date: "`r format(Sys.Date(), '%d-%m-%Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    theme: readable
+    highlight: tango
+---
+
+```{css, echo=FALSE}
+body { background-color: #F5F0E6; }
+h1.title { color: #0d2b24; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #8C6D46; }
+h1, h2, h3 { color: #0B221E; }
+.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
+.tocify { border-color: #F2C14E; }
+pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
+pre.r { border-left: 4px solid #0d2b24; }
+.btn-default { color: #0d2b24; border-color: #F2C14E; }
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.width = 10, fig.height = 6)
+```
+
+# Configuración y Carga de Datos
+
+Se carga el archivo de producción de petróleo y gas natural por pozo **en tierra** de Brasil, publicado por la **ANP** (Agência Nacional do Petróleo, Gás Natural e Biocombustíveis), correspondiente a **enero de 2023**. El archivo debe estar en la misma carpeta que este documento; si no se encuentra, se abre una ventana para elegirlo.
+
+```{r}
+library(readr)
+library(dplyr)
+library(gt)
+library(DT)
+
+autor <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
+
+ruta_archivo <- "../data/2023_01_producao_Terra.csv"
+if (!file.exists(ruta_archivo)) ruta_archivo <- file.choose()
+
+datos_brasil <- read_delim(
+  ruta_archivo,
+  delim     = ";",
+  col_names = FALSE,
+  col_types = cols(.default = col_character()),
+  locale    = locale(encoding = "UTF-8")
+)
+
+cat("Base de datos cargada correctamente.\n")
+```
+
+Las tres primeras filas del archivo son encabezados (el nombre de la columna y dos subencabezados), por eso se leen las columnas por posición y se conservan solo las filas del período **2023/01**. Los números usan coma decimal y punto de miles.
+
+```{r}
+a_numero <- function(x) as.numeric(gsub(",", ".", gsub(".", "", x, fixed = TRUE), fixed = TRUE))
+
+registros <- datos_brasil %>%
+  filter(X8 == "2023/01") %>%
+  transmute(
+    estado          = X1,
+    cuenca          = X2,
+    pozo            = X3,
+    campo           = X5,
+    operador        = X6,
+    instalacion     = X18,
+    oleo            = a_numero(X9),
+    condensado      = a_numero(X10),
+    gas_asociado    = a_numero(X12),
+    gas_no_asociado = a_numero(X13),
+    gas_total       = a_numero(X14),
+    agua            = a_numero(X16),
+    horas           = a_numero(X19),
+    api             = a_numero(X22)
+  ) %>%
+  mutate(orden = row_number())
+
+cat("Total de registros (filas):", nrow(registros), "\n")
+cat("Total de pozos distintos:", n_distinct(registros$pozo), "\n")
+```
+
+Un mismo pozo puede aparecer en varias filas (una por cada campo al que entrega producción). Se consolida **un registro por pozo**: los volúmenes se suman, las horas toman el máximo, y los datos cualitativos y el grado API se toman de la fila con más óleo (en caso de empate, la primera del archivo).
+
+```{r}
+suma_na   <- function(x) if (all(is.na(x))) NA_real_ else sum(x, na.rm = TRUE)
+maximo_na <- function(x) if (all(is.na(x))) NA_real_ else max(x, na.rm = TRUE)
+
+pozos <- registros %>%
+  arrange(desc(oleo), orden) %>%
+  group_by(pozo) %>%
+  summarise(
+    estado          = first(estado),
+    cuenca          = first(cuenca),
+    campo           = first(campo),
+    operador        = first(operador),
+    instalacion     = first(instalacion),
+    api             = first(api[!is.na(api)]),
+    oleo            = suma_na(oleo),
+    condensado      = suma_na(condensado),
+    gas_asociado    = suma_na(gas_asociado),
+    gas_no_asociado = suma_na(gas_no_asociado),
+    gas_total       = suma_na(gas_total),
+    agua            = suma_na(agua),
+    horas           = maximo_na(horas),
+    .groups = "drop"
+  )
+
+cat("Pozos consolidados:", nrow(pozos), "\n")
+```
+
+
+## Tabla completa
+
+Base de datos original de la ANP tal como viene en el archivo: todas las filas del período 2023/01 y todas sus columnas, antes de cualquier limpieza. Los nombres de las columnas unen el encabezado y los subencabezados del archivo.
+
+```{r}
+# Nombres de columna: encabezado + subencabezados (las tres primeras filas del archivo)
+encabezados <- datos_brasil[1:3, ]
+nombres_columnas <- sapply(encabezados, function(col) {
+  partes <- gsub("\\s+", " ", col[!is.na(col)])
+  if (length(partes) == 0) "Sin nombre" else paste(partes, collapse = " · ")
+})
+nombres_columnas <- make.unique(nombres_columnas, sep = " ")
+
+tabla_completa <- datos_brasil %>%
+  filter(X8 == "2023/01")
+names(tabla_completa) <- nombres_columnas
+
+cat("Tabla completa:", nrow(tabla_completa), "filas y", ncol(tabla_completa), "columnas\n")
+
+datatable(
+  tabla_completa,
+  caption  = "Tabla completa: producción terrestre por pozo, ANP, enero de 2023",
+  rownames = FALSE,
+  filter   = "top",
+  options  = list(pageLength = 10, scrollX = TRUE, autoWidth = TRUE,
+                  language = list(url = "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"))
+)
+```
+
+# Extracción y Limpieza de la Variable
+
+Se realiza el aislamiento y limpieza de la variable **Grado API** (columna `Grau API`: para los pozos con varias filas se toma el primer grado no nulo de la fila con más óleo; los grados de distintas corrientes no se promedian). Se descartan los pozos sin dato (`NA`).
+
+```{r}
+cat("Resumen de api antes de la limpieza:\n")
+print(summary(pozos$api))
+```
+
+```{r}
+x_raw <- pozos %>%
+  filter(!is.na(api)) %>%
+  pull(api)
+
+n <- length(x_raw)
+
+if (n == 0) {
+  stop("No se encontraron valores en api. Revisa el resumen impreso arriba.")
+}
+
+f_num <- function(x, d = 2) formatC(x, format = "f", digits = d, big.mark = ",")
+
+cat("Observaciones válidas:", n, "\n")
+cat("Sin dato:", sum(is.na(pozos$api)), "\n")
+cat("Valores únicos:", length(unique(x_raw)), "\n")
+cat("Ceros:", sum(x_raw == 0), "\n")
+```
+
+
+## Tabla limpia
+
+Base depurada que se usa en el análisis: un pozo por fila (las filas repetidas de un mismo pozo ya están consolidadas), sin datos faltantes en la variable **Grado API**.
+
+```{r}
+tabla_limpia <- pozos %>%
+  filter(!is.na(api)) %>%
+  select(pozo, estado, campo, api)
+
+cat("Tabla limpia:", nrow(tabla_limpia), "filas y", ncol(tabla_limpia), "columnas\n")
+
+datatable(
+  tabla_limpia,
+  caption  = "Tabla limpia: Grado API",
+  rownames = FALSE,
+  colnames = c("Pozo", "Estado", "Campo", "Grado API"),
+  filter   = "top",
+  options  = list(pageLength = 10, scrollX = TRUE,
+                  language = list(url = "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"))
+)
+```
+
+# Identificación de la Variable
+
+Se presenta la ficha técnica de identificación de la variable, especificando su naturaleza estadística y su fuente de origen.
+
+```{r}
+tabla_id <- data.frame(
+  Criterio = c(
+    "Nombre", "Nombre técnico", "Tipo", "Subtipo",
+    "Dominio", "Rango", "Unidad", "Escala", "Fuente"
+  ),
+  Clasificacion = c(
+    "Grado API",
+    "Grau API",
+    "Cuantitativa",
+    "Continua",
+    "ℝ (valores reales)",
+    paste0("[", f_num(min(x_raw)), " ; ", f_num(max(x_raw)), "] °API"),
+    "°API",
+    "Intervalo",
+    "ANP – Producción por pozo en tierra, enero 2023"
+  )
+)
+
+tabla_id %>%
+  gt() %>%
+  tab_header(
+    title = md("**Identificación de la Variable**")
+  ) %>%
+  cols_label(
+    Criterio      = md("**Criterio**"),
+    Clasificacion = md("**Clasificación**")
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = cell_fill(color = "#EDEAE4"),
+    locations = cells_body(rows = seq(1, nrow(tabla_id), by = 2))
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  tab_options(
+    table.width                = pct(70),
+    heading.title.font.size    = px(16),
+    heading.subtitle.font.size = px(12),
+    table.font.size            = px(13),
+    data_row.padding           = px(6)
+  )
+```
+
+**Justificación:** El grado API se mide en una escala continua cuyo cero es convencional, no ausencia de densidad. Corresponde a una variable cuantitativa continua en escala de intervalo.
+
+# Tabla de Distribución de Frecuencias
+
+La tabla se construye con clases de **igual amplitud**: el número de clases sigue la regla de **Sturges**, k = 1 + log₂(n), y la amplitud es (máximo − mínimo) / k. Cada clase incluye su límite inferior (Li) y excluye el superior (Ls), salvo la última, que es cerrada. La marca de clase es el punto medio, (Li + Ls) / 2.
+
+```{r}
+# 1. Regla de Sturges
+k        <- ceiling(1 + log2(n))
+amplitud <- (max(x_raw) - min(x_raw)) / k
+cortes   <- seq(min(x_raw), max(x_raw), length.out = k + 1)
+clase    <- cut(x_raw, breaks = cortes, right = FALSE,
+                include.lowest = TRUE, labels = FALSE)
+
+cat("Amplitud de clase:", f_num(amplitud), "°API\n")
+
+# 2. Límites, marca de clase y frecuencia absoluta de cada clase
+Li <- cortes[1:k]
+Ls <- cortes[2:(k + 1)]
+MC <- (Li + Ls) / 2
+ni <- tabulate(clase, nbins = k)
+numero_clase <- 1:k
+
+cat("Número de clases de Sturges (k):", k, "\n")
+
+# 4. Frecuencias relativas y acumuladas (crecientes y decrecientes)
+tdf <- data.frame(
+  Clase = numero_clase,
+  Li    = Li,
+  Ls    = Ls,
+  MC    = MC,
+  ni    = ni
+) %>%
+  mutate(
+    hi          = ni / sum(ni) * 100,
+    Ni_creciente    = cumsum(ni),
+    Ni_decreciente  = rev(cumsum(rev(ni))),
+    Hi_creciente    = cumsum(hi),
+    Hi_decreciente  = rev(cumsum(rev(hi)))
+  )
+
+# 5. Formateo y fila TOTAL
+tdf_mostrar <- bind_rows(
+  tdf %>% transmute(
+    Clase          = as.character(Clase),
+    Li             = f_num(Li),
+    Ls             = f_num(Ls),
+    MC             = f_num(MC),
+    ni,
+    hi             = sprintf("%.2f", hi),
+    Ni_creciente   = as.character(Ni_creciente),
+    Ni_decreciente = as.character(Ni_decreciente),
+    Hi_creciente   = sprintf("%.2f", Hi_creciente),
+    Hi_decreciente = sprintf("%.2f", Hi_decreciente)
+  ),
+  data.frame(
+    Clase = "TOTAL", Li = "", Ls = "", MC = "",
+    ni = sum(tdf$ni), hi = sprintf("%.2f", sum(tdf$hi)),
+    Ni_creciente = "", Ni_decreciente = "", Hi_creciente = "", Hi_decreciente = ""
+  )
+)
+
+# 6. Tabla GT
+tdf_mostrar %>%
+  gt() %>%
+  tab_header(
+    title    = md("**Tabla N°1: Distribución de Frecuencias**"),
+    subtitle = md("*Variable Cuantitativa Continua: Grado API (°API)*")
+  ) %>%
+  tab_spanner(label = md("**Clase**"), columns = c(Li, Ls)) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_spanners()
+  ) %>%
+  cols_label(
+    Clase          = md("**N°**"),
+    Li             = md("**Li**"),
+    Ls             = md("**Ls**"),
+    MC             = md("**MC**"),
+    ni             = md("**ni**"),
+    hi             = md("**hi (%)**"),
+    Ni_creciente   = md("**Ni ↑**"),
+    Ni_decreciente = md("**Ni ↓**"),
+    Hi_creciente   = md("**Hi ↑ (%)**"),
+    Hi_decreciente = md("**Hi ↓ (%)**")
+  ) %>%
+  cols_align(align = "center", columns = everything()) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = cell_fill(color = "#EDEAE4"),
+    locations = cells_body(rows = seq(1, nrow(tdf_mostrar), by = 2))
+  ) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#FBEFC8"),
+      cell_text(weight = "bold")
+    ),
+    locations = cells_body(rows = Clase == "TOTAL")
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  tab_options(
+    table.width                = pct(100),
+    heading.title.font.size    = px(16),
+    heading.subtitle.font.size = px(12),
+    table.font.size            = px(12),
+    data_row.padding           = px(6)
+  )
+```
+
+Ni ↑ y Hi ↑ son las frecuencias acumuladas **crecientes** (pozos con valor menor que Ls); Ni ↓ y Hi ↓ son las acumuladas **decrecientes** (pozos con valor mayor o igual que Li).
+
+# Representación Gráfica
+
+Se presentan siete gráficas: cuatro histogramas (frecuencia absoluta y porcentual, cada uno en escala local y global), dos gráficas de ojivas (creciente y decreciente, en frecuencia absoluta y porcentual) y el diagrama de caja. En la escala **local** el eje vertical llega hasta la clase más alta; en la **global**, hasta el total (n pozos o 100 %).
+
+```{r}
+etiquetas_clase <- paste0(f_num(tdf$Li), " – ", f_num(tdf$Ls))
+```
+
+## Gráfica N°1 — Histograma de frecuencias absolutas (local)
+
+```{r, fig.height = 7}
+par(mar = c(12, 6, 5, 2))
+bp1 <- barplot(tdf$ni, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, max(tdf$ni) * 1.15),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
+
+mtext("Frecuencia absoluta (ni)",    side = 2, line = 4.5, cex = 1)
+mtext("Grado API (°API)", side = 1, line = 10.5, cex = 1)
+mtext("Gráfica N°1: Histograma de Frecuencias Absolutas (local) de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+
+text(x = bp1, y = tdf$ni, labels = format(tdf$ni, big.mark = ","),
+     pos = 3, cex = 0.7, col = "#8C6D46")
+```
+
+## Gráfica N°2 — Histograma de frecuencias absolutas (global)
+
+```{r, fig.height = 7}
+par(mar = c(12, 6, 5, 2))
+bp2 <- barplot(tdf$ni, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, n),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
+
+mtext("Frecuencia absoluta (ni)",    side = 2, line = 4.5, cex = 1)
+mtext("Grado API (°API)", side = 1, line = 10.5, cex = 1)
+mtext("Gráfica N°2: Histograma de Frecuencias Absolutas (global) de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+
+text(x = bp2, y = tdf$ni, labels = format(tdf$ni, big.mark = ","),
+     pos = 3, cex = 0.7, col = "#8C6D46")
+```
+
+## Gráfica N°3 — Histograma de frecuencias porcentuales (local)
+
+```{r, fig.height = 7}
+par(mar = c(12, 6, 5, 2))
+bp3 <- barplot(tdf$hi, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, max(tdf$hi) * 1.15),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
+
+mtext("Frecuencia porcentual (hi %)", side = 2, line = 4.5, cex = 1)
+mtext("Grado API (°API)",  side = 1, line = 10.5, cex = 1)
+mtext("Gráfica N°3: Histograma de Frecuencias Porcentuales (local) de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+
+text(x = bp3, y = tdf$hi, labels = paste0(sprintf("%.2f", tdf$hi), "%"),
+     pos = 3, cex = 0.65, col = "#8C6D46")
+```
+
+## Gráfica N°4 — Histograma de frecuencias porcentuales (global)
+
+```{r, fig.height = 7}
+par(mar = c(12, 6, 5, 2))
+bp4 <- barplot(tdf$hi, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, 100),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
+
+mtext("Frecuencia porcentual (hi %)", side = 2, line = 4.5, cex = 1)
+mtext("Grado API (°API)",  side = 1, line = 10.5, cex = 1)
+mtext("Gráfica N°4: Histograma de Frecuencias Porcentuales (global) de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+
+text(x = bp4, y = tdf$hi, labels = paste0(sprintf("%.2f", tdf$hi), "%"),
+     pos = 3, cex = 0.65, col = "#8C6D46")
+```
+
+## Gráfica N°5 — Ojivas creciente y decreciente (frecuencia absoluta)
+
+La ojiva creciente se dibuja en el límite superior de cada clase y la decreciente en el límite inferior; las dos se cruzan a la altura de n / 2, cerca de la mediana.
+
+```{r, fig.height = 7}
+limites  <- c(tdf$Li[1], tdf$Ls)
+posicion <- seq_along(limites)
+ojiva_creciente   <- c(0, tdf$Ni_creciente)
+ojiva_decreciente <- c(tdf$Ni_decreciente, 0)
+
+par(mar = c(10, 6, 5, 2))
+plot(posicion, ojiva_creciente, type = "b", pch = 19, lwd = 2, col = "#0d2b24",
+     xaxt = "n", xlab = "", ylab = "", main = "", ylim = c(0, n * 1.05))
+lines(posicion, ojiva_decreciente, type = "b", pch = 17, lwd = 2, lty = 2, col = "#C9930A")
+grid(col = "#D8D2C5")
+axis(1, at = posicion, labels = f_num(limites), las = 2, cex.axis = 0.7)
+
+mtext("Frecuencia acumulada (Ni)",       side = 2, line = 4.5, cex = 1)
+mtext("Grado API (°API)",     side = 1, line = 8, cex = 1)
+mtext("Gráfica N°5: Ojivas Creciente y Decreciente (Ni) de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+legend("right", legend = c("Ojiva creciente", "Ojiva decreciente"),
+       col = c("#0d2b24", "#C9930A"), lty = c(1, 2), pch = c(19, 17),
+       lwd = 2, bty = "n", cex = 0.85)
+```
+
+## Gráfica N°6 — Ojivas creciente y decreciente (frecuencia porcentual)
+
+```{r, fig.height = 7}
+ojiva_creciente_pct   <- c(0, tdf$Hi_creciente)
+ojiva_decreciente_pct <- c(tdf$Hi_decreciente, 0)
+
+par(mar = c(10, 6, 5, 2))
+plot(posicion, ojiva_creciente_pct, type = "b", pch = 19, lwd = 2, col = "#0d2b24",
+     xaxt = "n", xlab = "", ylab = "", main = "", ylim = c(0, 105))
+lines(posicion, ojiva_decreciente_pct, type = "b", pch = 17, lwd = 2, lty = 2, col = "#C9930A")
+abline(h = 50, lty = 3, col = "#8C6D46")
+grid(col = "#D8D2C5")
+axis(1, at = posicion, labels = f_num(limites), las = 2, cex.axis = 0.7)
+
+mtext("Frecuencia porcentual acumulada (Hi %)", side = 2, line = 4.5, cex = 1)
+mtext("Grado API (°API)",            side = 1, line = 8, cex = 1)
+mtext("Gráfica N°6: Ojivas Creciente y Decreciente (Hi %) de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+legend("right", legend = c("Ojiva creciente", "Ojiva decreciente"),
+       col = c("#0d2b24", "#C9930A"), lty = c(1, 2), pch = c(19, 17),
+       lwd = 2, bty = "n", cex = 0.85)
+```
+
+## Gráfica N°7 — Diagrama de caja
+
+```{r}
+par(mar = c(6, 4, 5, 2))
+boxplot(x_raw, horizontal = TRUE,
+        col = "#FBEFC8", border = "#0d2b24",
+        outcol = "#8C6D46", pch = 19, cex = 0.5)
+
+mtext("Grado API (°API)", side = 1, line = 3.5, cex = 1)
+mtext("Gráfica N°7: Diagrama de Caja de la Variable Grado API",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```
+
+# Tabla de Indicadores
+
+Para la variable cuantitativa continua **Grado API** se calculan las medidas de tendencia central (media, mediana y moda), de dispersión (varianza, desviación estándar y coeficiente de variación) y de forma (asimetría y curtosis), además del número de valores atípicos. El **coeficiente de variación no se calcula** porque la variable está en escala de **intervalo**: su cero es convencional y el cociente desviación / media no tiene sentido.
+
+```{r}
+# Tendencia central
+media   <- mean(x_raw)
+mediana <- median(x_raw)
+# Moda: marca de clase de la clase modal (la de mayor frecuencia)
+fila_modal <- which.max(tdf$ni)
+moda       <- tdf$MC[fila_modal]
+
+# Dispersión
+varianza <- var(x_raw)
+desv     <- sd(x_raw)
+cv       <- desv / media * 100
+
+# Forma: coeficiente de asimetría y curtosis
+m2 <- mean((x_raw - media)^2)
+m3 <- mean((x_raw - media)^3)
+m4 <- mean((x_raw - media)^4)
+asimetria <- (m3 / m2^1.5) * sqrt(n * (n - 1)) / (n - 2)
+curtosis  <- ((n + 1) * (m4 / m2^2 - 3) + 6) * (n - 1) / ((n - 2) * (n - 3))
+
+# Valores atípicos: fuera de [Q1 - 1,5·RIC ; Q3 + 1,5·RIC]
+q1  <- unname(quantile(x_raw, 0.25))
+q3  <- unname(quantile(x_raw, 0.75))
+ric <- q3 - q1
+atipicos <- sum(x_raw < q1 - 1.5 * ric | x_raw > q3 + 1.5 * ric)
+
+# Zona donde se concentran los valores, según el signo de la asimetría
+zona <- if (asimetria > 0.5) {
+  "en la parte inferior (valores bajos)"
+} else if (asimetria < -0.5) {
+  "en la parte superior (valores altos)"
+} else {
+  "en la parte central"
+}
+
+# Tabla de indicadores (horizontal)
+tabla_indicadores <- data.frame(
+  "Variable"         = "Grado API",
+  "n"                = format(n, big.mark = ","),
+  "Mínimo"           = f_num(min(x_raw)),
+  "Máximo"           = f_num(max(x_raw)),
+  "Media"            = f_num(media),
+  "Mediana"          = f_num(mediana),
+  "Moda"             = f_num(moda),
+  "Varianza"         = f_num(varianza),
+  "Desv. estándar"   = f_num(desv),
+  "C.V. (%)"         = "—",
+  "Asimetría"        = sprintf("%.2f", asimetria),
+  "Curtosis"         = sprintf("%.2f", curtosis),
+  "Valores atípicos" = format(atipicos, big.mark = ","),
+  check.names = FALSE
+)
+
+tabla_indicadores %>%
+  gt() %>%
+  tab_header(
+    title    = md("**Tabla N°2: Indicadores Estadísticos**"),
+    subtitle = md("*Variable Cuantitativa Continua: Grado API (°API)*")
+  ) %>%
+  cols_align(align = "center", columns = everything()) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_labels()
+  ) %>%
+  tab_style(
+    style = cell_text(color = "#0d2b24"),
+    locations = cells_title(groups = "title")
+  ) %>%
+  tab_style(
+    style = cell_fill(color = "#EDEAE4"),
+    locations = cells_body(rows = seq(1, nrow(tabla_indicadores), by = 2))
+  ) %>%
+  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
+  tab_style(
+    style = cell_text(color = "#8C6D46"),
+    locations = cells_source_notes()
+  ) %>%
+  tab_options(
+    table.width                = pct(100),
+    heading.title.font.size    = px(16),
+    heading.subtitle.font.size = px(12),
+    table.font.size            = px(12),
+    data_row.padding           = px(6)
+  )
+```
+
+# Conclusión
+
+La variable **Grado API** fluctúa entre `r f_num(min(x_raw))` y `r f_num(max(x_raw))` °API, y sus valores giran en torno a una media de `r f_num(media)` °API (mediana de `r f_num(mediana)` °API), con una desviación estándar de `r f_num(desv)` °API. Los valores se concentran `r zona` de la variable, con `r format(atipicos, big.mark = ",")` valores atípicos. Por lo tanto, el comportamiento de la variable es **beneficioso**: predomina el crudo mediano (de 22,3 a 31,1 °API), de mejor valor comercial que el crudo pesado.
+
+*Autor: `r autor`*

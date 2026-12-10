@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabla de indicadores · Producción terrestre de petróleo en Brasil</title>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../assets/css/estadistica.css">
+  <style>
+    .tabla-indicadores { min-width: 1500px; font-size: 13px; }
+    .tabla-indicadores td, .tabla-indicadores th { padding: 9px 11px; vertical-align: top; }
+    .tabla-indicadores tbody th[scope="row"] { font-weight: 600; white-space: nowrap; }
+    .tabla-indicadores .fila-grupo th { text-align: left; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; background: #F6EBD0; color: #5C4300; }
+    .tabla-indicadores tbody td:nth-child(5) { min-width: 150px; }
+    .notas-indicadores { max-width: 1100px; margin: 18px 16px 32px; font-size: 13px; line-height: 1.6; }
+    .notas-indicadores li + li { margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="table-scroll">
+                  <table class="data-table tabla-indicadores">
+                    <caption>Indicadores de las 27 variables analizadas, pozos terrestres de Brasil, enero de 2023</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" class="numero">N°</th>
+                        <th scope="col">Nombre original</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Rango [mín : máx]</th>
+                        <th scope="col">Media</th>
+                        <th scope="col">Mediana</th>
+                        <th scope="col">Moda</th>
+                        <th scope="col">Varianza</th>
+                        <th scope="col">Desv. est.</th>
+                        <th scope="col">C.V. (%)</th>
+                        <th scope="col">Asimetría</th>
+                        <th scope="col">Curtosis</th>
+                        <th scope="col">Valores atípicos</th>
+                        <th scope="col">Análisis</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cualitativas nominales</th></tr>
+                      <tr>
+                        <td class="numero">1</td>
+                        <td>Estado</td>
+                        <th scope="row">Estado</th>
+                        <td>Cualitativa nominal</td>
+                        <td>9 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Rio Grande do Norte (60,2 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1477747" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">2</td>
+                        <td>Bacia</td>
+                        <th scope="row">Cuenca</th>
+                        <td>Cualitativa nominal</td>
+                        <td>12 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Potiguar (64,0 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478053" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">3</td>
+                        <td>Campo</td>
+                        <th scope="row">Campo principal</th>
+                        <td>Cualitativa nominal</td>
+                        <td>213 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>ESTREITO (17,9 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478058" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">4</td>
+                        <td>Operador</td>
+                        <th scope="row">Operador principal</th>
+                        <td>Cualitativa nominal</td>
+                        <td>39 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Petrobras (58,4 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478059" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">5</td>
+                        <td>Tipo Instalação</td>
+                        <th scope="row">Tipo de instalación</th>
+                        <td>Cualitativa nominal</td>
+                        <td>2 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Instalación de embarque/desembarque (99,6 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478060" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">6</td>
+                        <td>Derivada de Óleo</td>
+                        <th scope="row">Produce óleo</th>
+                        <td>Cualitativa nominal</td>
+                        <td>2 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Sí (92,1 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478061" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">7</td>
+                        <td>Derivada de Gás Total</td>
+                        <th scope="row">Produce gas total</th>
+                        <td>Cualitativa nominal</td>
+                        <td>2 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Sí (95,5 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478062" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">8</td>
+                        <td>CATEGORIA</td>
+                        <th scope="row">Categoría del pozo</th>
+                        <td>Cualitativa nominal</td>
+                        <td>8 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Desarrollo (90,6 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478063" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">9</td>
+                        <td>DIRECAO</td>
+                        <th scope="row">Dirección del pozo</th>
+                        <td>Cualitativa nominal</td>
+                        <td>3 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Vertical (76,0 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478064" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cualitativas ordinales</th></tr>
+                      <tr>
+                        <td class="numero">10</td>
+                        <td>Derivada de Grau API</td>
+                        <th scope="row">Clase de crudo por API</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Pesado &lt; Mediano &lt; Ligero</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Mediano (74,3 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478065" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">11</td>
+                        <td>Derivada de Tempo de Produção</td>
+                        <th scope="row">Nivel de actividad en el mes</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Inactivo &lt; Parcial &lt; Continuo</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Parcial (63,3 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478086" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">12</td>
+                        <td>Derivada de Óleo (cuartiles)</td>
+                        <th scope="row">Nivel de producción de óleo</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Bajo &lt; Medio &lt; Alto</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Medio (50,0 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478066" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">13</td>
+                        <td>Derivada de PROFUNDIDADE_SONDADOR_M</td>
+                        <th scope="row">Clase de profundidad</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Somero &lt; Intermedio &lt; Profundo</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Somero (68,8 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478067" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cuantitativas discretas</th></tr>
+                      <tr>
+                        <td class="numero">14</td>
+                        <td>Derivada de Tempo de Produção</td>
+                        <th scope="row">Días equivalentes completos</th>
+                        <td>Cuantitativa discreta</td>
+                        <td>[0,00 : 31,00] días</td>
+                        <td class="numero">24,00</td>
+                        <td class="numero">30,00</td>
+                        <td class="numero">31</td>
+                        <td class="numero">106,68</td>
+                        <td class="numero">10,33</td>
+                        <td class="numero">43,03 %</td>
+                        <td class="numero">-1,37</td>
+                        <td class="numero">0,32</td>
+                        <td class="numero">508 (9,6 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478068" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">15</td>
+                        <td>Derivada de Campo</td>
+                        <th scope="row">Pozos por campo</th>
+                        <td>Cuantitativa discreta</td>
+                        <td>[1,00 : 950,00] pozos</td>
+                        <td class="numero">24,76</td>
+                        <td class="numero">3,00</td>
+                        <td class="numero">1</td>
+                        <td class="numero">8.214,16</td>
+                        <td class="numero">90,63</td>
+                        <td class="numero">366,11 %</td>
+                        <td class="numero">7,64</td>
+                        <td class="numero">66,19</td>
+                        <td class="numero">24 (10,9 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478069" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cuantitativas continuas</th></tr>
+                      <tr>
+                        <td class="numero">16</td>
+                        <td>Tempo de Produção</td>
+                        <th scope="row">Horas de producción registradas</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,00 : 744,00] h/mes</td>
+                        <td class="numero">585,38</td>
+                        <td class="numero">738,00</td>
+                        <td class="numero">717,43</td>
+                        <td class="numero">61.530,74</td>
+                        <td class="numero">248,05</td>
+                        <td class="numero">42,37 %</td>
+                        <td class="numero">-1,38</td>
+                        <td class="numero">0,36</td>
+                        <td class="numero">615 (11,6 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478070" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">17</td>
+                        <td>Óleo (bbl/dia)</td>
+                        <th scope="row">Óleo por pozo</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 1.102,8289] bbl/día</td>
+                        <td class="numero">11,9485</td>
+                        <td class="numero">4,4195</td>
+                        <td class="numero">7,5094</td>
+                        <td class="numero">1.087,8526</td>
+                        <td class="numero">32,9826</td>
+                        <td class="numero">276,04 %</td>
+                        <td class="numero">12,36</td>
+                        <td class="numero">276,96</td>
+                        <td class="numero">539 (10,2 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478071" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">18</td>
+                        <td>Condensado (bbl/dia)</td>
+                        <th scope="row">Condensado por pozo</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 722,7292] bbl/día</td>
+                        <td class="numero">0,6996</td>
+                        <td class="numero">0,0000</td>
+                        <td class="numero">0 (clase {0})</td>
+                        <td class="numero">203,4969</td>
+                        <td class="numero">14,2652</td>
+                        <td class="numero">2.039,19 %</td>
+                        <td class="numero">34,52</td>
+                        <td class="numero">1.475,38</td>
+                        <td class="numero">99 (1,9 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478072" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">19</td>
+                        <td>Gás Natural · Associado</td>
+                        <th scope="row">Gas natural asociado</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 550,6889] Mm³/día</td>
+                        <td class="numero">2,0100</td>
+                        <td class="numero">0,0043</td>
+                        <td class="numero">0,0016</td>
+                        <td class="numero">441,3909</td>
+                        <td class="numero">21,0093</td>
+                        <td class="numero">1.045,22 %</td>
+                        <td class="numero">15,25</td>
+                        <td class="numero">274,22</td>
+                        <td class="numero">924 (17,4 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478073" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">20</td>
+                        <td>Gás Natural · Não Associado</td>
+                        <th scope="row">Gas natural no asociado</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 499,6123] Mm³/día</td>
+                        <td class="numero">1,7814</td>
+                        <td class="numero">0,0000</td>
+                        <td class="numero">0 (clase {0})</td>
+                        <td class="numero">309,2166</td>
+                        <td class="numero">17,5846</td>
+                        <td class="numero">987,10 %</td>
+                        <td class="numero">15,53</td>
+                        <td class="numero">302,01</td>
+                        <td class="numero">227 (4,3 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478074" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">21</td>
+                        <td>Gás Natural · Gás Total</td>
+                        <th scope="row">Gas natural total</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 550,6889] Mm³/día</td>
+                        <td class="numero">3,7915</td>
+                        <td class="numero">0,0057</td>
+                        <td class="numero">0,0016</td>
+                        <td class="numero">743,4445</td>
+                        <td class="numero">27,2662</td>
+                        <td class="numero">719,14 %</td>
+                        <td class="numero">10,94</td>
+                        <td class="numero">144,45</td>
+                        <td class="numero">993 (18,7 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478075" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">22</td>
+                        <td>Água (bbl/dia)</td>
+                        <th scope="row">Agua por pozo</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 5.074,2289] bbl/día</td>
+                        <td class="numero">244,6466</td>
+                        <td class="numero">99,8821</td>
+                        <td class="numero">241,6387</td>
+                        <td class="numero">161.128,5553</td>
+                        <td class="numero">401,4082</td>
+                        <td class="numero">164,08 %</td>
+                        <td class="numero">4,26</td>
+                        <td class="numero">27,08</td>
+                        <td class="numero">290 (5,5 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478076" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">23</td>
+                        <td>Grau API</td>
+                        <th scope="row">Grado API</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[13,20 : 64,64] °API</td>
+                        <td class="numero">25,20</td>
+                        <td class="numero">23,20</td>
+                        <td class="numero">22,39</td>
+                        <td class="numero">49,52</td>
+                        <td class="numero">7,04</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">1,67</td>
+                        <td class="numero">3,84</td>
+                        <td class="numero">1.211 (27,3 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478077" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">24</td>
+                        <td>LATITUDE_BASE_DD</td>
+                        <th scope="row">Latitud</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[-24,7303 : -2,5817] °</td>
+                        <td class="numero">-7,7615</td>
+                        <td class="numero">-5,3912</td>
+                        <td class="numero">-4,9547</td>
+                        <td class="numero">15,6562</td>
+                        <td class="numero">3,9568</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">-1,43</td>
+                        <td class="numero">1,27</td>
+                        <td class="numero">244 (4,6 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478078" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">25</td>
+                        <td>LONGITUDE_BASE_DD</td>
+                        <th scope="row">Longitud</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[-65,6630 : -35,5797] °</td>
+                        <td class="numero">-37,7583</td>
+                        <td class="numero">-37,1015</td>
+                        <td class="numero">-36,6541</td>
+                        <td class="numero">11,0902</td>
+                        <td class="numero">3,3302</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">-7,26</td>
+                        <td class="numero">56,00</td>
+                        <td class="numero">423 (8,0 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478079" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">26</td>
+                        <td>COTA_ALTIMETRICA_M</td>
+                        <th scope="row">Altitud del terreno</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,00 : 397,50] m</td>
+                        <td class="numero">47,14</td>
+                        <td class="numero">37,70</td>
+                        <td class="numero">15,29</td>
+                        <td class="numero">1.576,58</td>
+                        <td class="numero">39,71</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">1,66</td>
+                        <td class="numero">5,65</td>
+                        <td class="numero">77 (2,4 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478081" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">27</td>
+                        <td>PROFUNDIDADE_SONDADOR_M</td>
+                        <th scope="row">Profundidad perforada</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[181,40 : 4.618,00] m</td>
+                        <td class="numero">921,50</td>
+                        <td class="numero">739,00</td>
+                        <td class="numero">339,85</td>
+                        <td class="numero">533.868,66</td>
+                        <td class="numero">730,66</td>
+                        <td class="numero">79,29 %</td>
+                        <td class="numero">1,65</td>
+                        <td class="numero">2,58</td>
+                        <td class="numero">307 (6,4 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478082" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                    </tbody>
+                  </table>
+  </div>
+  <ul class="notas-indicadores">
+    <li>Unidad de análisis: el pozo (n = 5.308), salvo «Pozos por campo», cuya unidad es el campo (n = 221). Cada indicador usa solo los datos válidos de su variable.</li>
+    <li>Cualitativas (nominales y ordinales): solo aplica la moda (entre paréntesis, su porcentaje). No se calcula la mediana porque exige acumular frecuencias, y las frecuencias de una variable cualitativa no se acumulan.</li>
+    <li>Cuantitativas: varianza y desviación estándar muestrales (n − 1); asimetría y curtosis ajustadas (la curtosis es exceso sobre la normal, que vale 0); atípicos por la regla de 1,5 · RIC.</li>
+    <li>Moda de las continuas: marca de la clase modal de Sturges (en log₁₀ para los volúmenes de óleo, condensado, gas y agua, con una clase 0 aparte); «0 (clase {0})» cuando la clase más frecuente es la de los ceros.</li>
+    <li>El C.V. no se calcula en escala de intervalo (grado API, latitud, longitud y altitud), porque su cero es convencional.</li>
+  </ul>
+</body>
+</html>
