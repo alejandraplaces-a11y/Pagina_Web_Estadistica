@@ -113,6 +113,7 @@
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
         <a href="#planteamiento">Planteamiento</a>
+        <a href="#ubicacion">Ubicación geográfica</a>
         <a href="#objetivos">Objetivos</a>
       </nav>
     </div>
@@ -130,11 +131,26 @@
           <p class="status" id="estado-planteamiento" role="status">Cargando planteamiento…</p>
           <div id="planteamiento-contenido" hidden>
             <div class="prose" id="problema" data-reveal>
-              <p>Brasil es uno de los mayores productores de petróleo de América Latina. La mayor parte de su producción viene del mar, pero en tierra también opera un número grande de pozos: en enero de 2023, la ANP registró 5.308 pozos terrestres en producción, repartidos en 9 estados y 213 campos.</p>
-              <p>La producción de estos pozos es muy desigual. En promedio, cada pozo produjo 11,95 barriles de óleo por día, pero la mitad no superó los 4,42 barriles y unos pocos pasaron de 1.000. Además, los pozos extraen mucha más agua que petróleo (la mitad produjo más de 99,88 barriles de agua por día), una señal de campos maduros.</p>
-              <p>Con solo mirar los registros no es posible saber cómo se distribuye esa producción entre estados, cuencas, campos y operadores, ni qué variables se relacionan con ella. Por eso, este proyecto plantea la siguiente pregunta: ¿cómo se distribuye la producción de petróleo, gas natural y agua de los pozos terrestres de Brasil en enero de 2023, qué modelo de probabilidad la describe y qué variables permiten explicarla?</p>
+              <p>La explotación de petróleo y gas natural es una actividad de gran relevancia para Brasil, por su impacto en la economía, en el abastecimiento energético y en el uso de los recursos naturales. Aunque la mayor parte de la producción del país proviene del mar, en tierra operan miles de pozos que siguen aportando petróleo, gas y agua de formación. La estadística desempeña un papel fundamental, ya que permite organizar, interpretar y descubrir patrones en grandes volúmenes de información, transformando datos brutos en información útil para la toma de decisiones.</p>
+              <p>Como caso de estudio, se empleará la base de datos de producción por pozo terrestre publicada por la Agência Nacional do Petróleo, Gás Natural e Biocombustíveis (ANP), correspondiente a enero de 2023, con 5.471 registros de 5.308 pozos ubicados en 9 estados, complementada con las coordenadas y características de la Tabela de Poços de la ANP.</p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+    <section class="section ubicacion-section" id="ubicacion" aria-labelledby="ubicacion-title">
+      <div class="container">
+        <div class="method-head" data-reveal>
+          <p class="section-kicker">Ubicación geográfica</p>
+          <h2 id="ubicacion-title">Ubicación geográfica del estudio.</h2>
+        </div>
+        <p class="chart-description" data-reveal>Los 5.308 pozos terrestres registrados por la ANP en enero de 2023 están en 9 estados y se concentran cerca de la costa este: Rio Grande do Norte reúne el 60 % de los pozos, seguido de Bahia, Sergipe y Espírito Santo; hay grupos menores en Ceará, Alagoas, Amazonas, Maranhão y Paraná. El mapa se elaboró en QGIS con las coordenadas de la Tabela de Poços de la ANP (SIRGAS 2000).</p>
+        <div class="map-stage" data-reveal>
+          <figure class="map-frame">
+            <div class="map-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Brasil · pozos terrestres de petróleo y gas natural</span></div>
+            <img src="../../assets/img/MAPA_BRAZIL_2.jpg" alt="Mapa de Brasil elaborado en QGIS con la ubicación de los pozos terrestres de petróleo, los límites estatales, los mapas de ubicación continental y nacional, la escala y la simbología" width="3509" height="2480" loading="lazy">
+            <figcaption class="map-caption">Fuente: ANP (2023), producción por pozo terrestre y Tabela de Poços. Elaboración: Grupo Brasil en QGIS.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -148,15 +164,15 @@
         <div class="objectives-grid" data-reveal>
           <div class="objective-block">
             <h3 id="objetivo-general-title">Objetivo general</h3>
-            <p id="objetivo-general">Analizar estadísticamente la producción de petróleo, gas natural y agua de los pozos terrestres de Brasil en enero de 2023, con los datos abiertos de la ANP, para describir su distribución, modelarla y explicar sus relaciones.</p>
+            <p id="objetivo-general">Aplicar la estadística para el análisis de los pozos terrestres de petróleo y gas natural de Brasil registrados por la ANP en enero de 2023, mediante herramientas computacionales como RStudio y Machine Learning, con el fin de identificar su distribución, su comportamiento y sus características principales.</p>
           </div>
 
           <div class="objective-block" id="objetivos-especificos">
             <h3>Objetivos específicos</h3>
             <ol>
-              <li>Describir las variables de los pozos terrestres mediante tablas de distribución de frecuencias, gráficas e indicadores estadísticos.</li>
-              <li>Determinar el modelo de probabilidad que mejor se ajusta a las principales variables de producción y comprobar su bondad de ajuste.</li>
-              <li>Establecer modelos de regresión entre la producción de óleo y el número de pozos de cada campo, y aplicar machine learning para estimar la producción.</li>
+              <li>Conocer la situación de los pozos terrestres de petróleo y gas natural de Brasil en enero de 2023 a través de sus características más importantes y medidas estadísticas.</li>
+              <li>Emplear modelos de probabilidad para establecer conclusiones sobre los pozos terrestres de Brasil a partir de los resultados obtenidos de la muestra de enero de 2023.</li>
+              <li>Deducir relaciones entre las variables de los pozos terrestres de Brasil con el fin de realizar estimaciones sobre su producción de petróleo.</li>
             </ol>
           </div>
         </div>
