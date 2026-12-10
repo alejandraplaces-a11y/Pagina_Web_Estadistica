@@ -224,6 +224,8 @@ async function iniciar() {
     estado.datos = datos;
 
     estado.mapa = L.map('mapa', { scrollWheelZoom: false, minZoom: 3, maxZoom: 9 });
+    // Escala gráfica (km): obligatoria en todo mapa; se ajusta sola al zoom.
+    L.control.scale({ metric: true, imperial: false, position: 'bottomleft', maxWidth: 160 }).addTo(estado.mapa);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 9

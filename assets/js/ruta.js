@@ -360,6 +360,9 @@ function iniciarMapa() {
     maxZoom: 8
   }).setView([-14, -50], 4);
 
+  // Escala gráfica (km), se ajusta sola al zoom.
+  L.control.scale({ metric: true, imperial: false, position: 'bottomleft', maxWidth: 140 }).addTo(ruta.mapa);
+
   ruta.capaEstados = L.geoJSON(ruta.geojson, {
     style: estiloEstado,
     onEachFeature: (feature, capa) => {

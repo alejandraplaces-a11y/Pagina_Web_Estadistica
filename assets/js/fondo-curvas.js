@@ -1,4 +1,4 @@
-/* Fondo fijo de curvas de nivel topográficas y marcadores de pozos.
+/* Fondo fijo de curvas de nivel topográficas (sin marcadores de pozos).
  * No modifica ningún componente de contenido; sólo inyecta un <canvas>
  * detrás de la página y hace transparentes los contenedores generales.
  * Las isolíneas y los pozos fluyen con una animación continua y suave.
@@ -566,7 +566,8 @@
         for (let j = 0; j < paths.length; j++) strokePath(ctx, paths[j].points, paths[j].closed);
       }
 
-      drawWells(ctx, wells, t, cssW, cssH);
+      // Sin marcadores de pozos: el fondo es decorativo y no lleva simbología de mapa.
+      // drawWells(ctx, wells, t, cssW, cssH);
     }
     return { draw: draw };
   }
