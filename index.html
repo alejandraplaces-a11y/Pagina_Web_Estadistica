@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Terra: análisis estadístico de la producción terrestre de hidrocarburos en Brasil (enero de 2023). Proyecto académico con diagrama interactivo por Estado.">
+  <meta name="description" content="Terra: análisis estadístico de la producción terrestre de hidrocarburos en Brasil (enero de 2023). Proyecto académico: misión, visión y motivación.">
   <title>Producción terrestre de petróleo en Brasil</title>
   <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="stylesheet" href="assets/css/ruta.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <script>
     (function () {
       try { if (localStorage.getItem('sidebar-expanded') === '1') document.documentElement.classList.add('sidebar-expanded'); } catch (e) {}
     })();
   </script>
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="assets/js/common.js"></script>
-  <script defer src="assets/js/ruta.js"></script>
   <script defer src="assets/js/sidebar.js"></script>
   <script defer src="assets/js/aviso.js"></script>
 </head>
@@ -114,7 +110,6 @@
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
         <a href="#hero" aria-current="page">Inicio</a>
-        <a href="#diagrama">Diagrama</a>
         <a href="#mision-vision">Misión y Visión</a>
         <a href="#motivacion">Motivación del proyecto</a>
       </nav>
@@ -139,60 +134,7 @@
       </div>
     </section>
 
-    <!-- 2. Recorrido interactivo -->
-    <section id="diagrama" class="ruta-seccion" aria-labelledby="diagrama-titulo">
-      <div class="container">
-        <header>
-          <p class="ruta-eyebrow">Recorrido interactivo · enero de 2023</p>
-          <h2 id="diagrama-titulo">La producción terrestre, de oeste a este.</h2>
-          <p class="ruta-intro">Los Estados con registros se ordenan por la longitud de su centroide. Elige un grupo, mueve el control o reproduce el recorrido para ver cómo se acumula la producción de óleo a lo largo del trazado.</p>
-        </header>
-
-        <div class="ruta-grid">
-          <figure class="ruta-mapa-tarjeta">
-            <figcaption class="ruta-pill">Brasil · vista esquemática por Estado</figcaption>
-            <p id="estado-ruta" class="ruta-estado" role="status">Cargando recorrido…</p>
-            <div id="ruta-mapa" class="ruta-mapa" role="img" aria-label="Mapa oscuro de Brasil con el recorrido de los Estados de oeste a este y un marcador que avanza por la ruta"></div>
-            <ul class="ruta-leyenda" aria-label="Leyenda">
-              <li><span class="ruta-simbolo-linea" aria-hidden="true"></span> Recorrido</li>
-              <li><span class="ruta-simbolo-estacion" aria-hidden="true"></span> Estado</li>
-              <li><span class="ruta-simbolo-crudo" aria-hidden="true"></span> Recorrido en movimiento</li>
-            </ul>
-          </figure>
-
-          <aside class="ruta-panel" aria-labelledby="ruta-titulo">
-            <div class="ruta-grupos" role="group" aria-label="Grupo de Estados del recorrido">
-              <button type="button" class="ruta-grupo is-active" data-grupo="todos" aria-pressed="true">Todos</button>
-              <button type="button" class="ruta-grupo" data-grupo="nordeste" aria-pressed="false">Nordeste</button>
-              <button type="button" class="ruta-grupo" data-grupo="otros" aria-pressed="false">Norte, Sudeste y Sur</button>
-            </div>
-
-            <h3 id="ruta-titulo" class="ruta-titulo">Recorrido completo</h3>
-            <p id="ruta-subtitulo" class="ruta-subtitulo"></p>
-
-            <div class="ruta-control">
-              <label for="ruta-deslizador">Posición en el recorrido</label>
-              <input id="ruta-deslizador" type="range" min="0" max="1000" value="0">
-            </div>
-
-            <div class="ruta-valor-fila">
-              <p class="ruta-valor"><span id="ruta-valor">—</span> <span class="ruta-unidad">bbl/día</span></p>
-              <p id="ruta-estacion" class="ruta-estacion-nombre">—</p>
-            </div>
-            <p id="ruta-detalle" class="ruta-detalle"></p>
-
-            <figure class="ruta-perfil">
-              <svg id="ruta-perfil" viewBox="0 0 320 110" role="img" aria-label="Producción acumulada de óleo a lo largo del recorrido"></svg>
-            </figure>
-
-            <button type="button" id="ruta-reproducir" class="ruta-boton" aria-pressed="false">Reproducir recorrido</button>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Misión y visión -->
-    <!-- 3. Misión y visión -->
+    <!-- 2. Misión y visión -->
     <section id="mision-vision" class="mission-section" aria-label="Misión y visión">
       <div class="container mission-grid">
         <article class="card card-mission">
@@ -206,7 +148,7 @@
       </div>
     </section>
 
-    <!-- 4. Motivación -->
+    <!-- 3. Motivación -->
     <section id="motivacion" class="motivation-section" aria-labelledby="motivacion-titulo">
       <div class="container">
         <div class="section-heading">
