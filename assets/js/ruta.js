@@ -1,3 +1,5 @@
+// Recorrido interactivo de Estados (se envuelve en una función para no chocar con mapa.js en la misma página)
+(() => {
 const GRUPOS = {
   todos: { titulo: 'Recorrido completo', estados: null },
   nordeste: {
@@ -429,3 +431,4 @@ async function iniciarRuta() {
 }
 
 iniciarRuta();
+})();
