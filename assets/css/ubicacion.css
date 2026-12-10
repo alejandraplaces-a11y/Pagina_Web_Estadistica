@@ -6,7 +6,12 @@
 
 /* Introducción: los fondos de sección alternan empezando por el crema. */
 .context-section { background: var(--paper); }
-.method-section { background: var(--paper-2); }
+.ubicacion-section { background: var(--paper-2); }
+.method-section { background: var(--paper); }
+.ubicacion-section .map-frame img { display: block; width: 100%; height: auto; }
+.ubicacion-section .map-stage { padding: 18px 0 0; }
+.ubicacion-section .map-frame { width: 100%; max-width: 1100px; margin: 0; }
+.ubicacion-section .map-caption { color: #c9d1d5; margin: 0; padding: 10px 14px 12px; }
 
 .context-grid {
   align-items: center;
