@@ -1,5 +1,5 @@
 ---
-title: "Campo principal"
+title: "Análisis estadístico de Campo principal"
 subtitle: "Pozos terrestres de Brasil · ANP · enero de 2023"
 author: "Grupo Brasil · Universidad Central del Ecuador"
 date: "`r format(Sys.Date(), '%d-%m-%Y')`"
@@ -7,23 +7,22 @@ output:
   html_document:
     toc: true
     toc_float: true
-    number_sections: true
+    number_sections: false
     code_folding: show
     theme: readable
     highlight: tango
 ---
 
 ```{css, echo=FALSE}
-body { background-color: #F5F0E6; }
-h1.title { color: #0d2b24; font-weight: 700; }
-h3.subtitle, h4.author, h4.date { color: #8C6D46; }
-h1, h2, h3 { color: #0B221E; }
-.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
-.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
-.tocify { border-color: #F2C14E; }
-pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
-pre.r { border-left: 4px solid #0d2b24; }
-.btn-default { color: #0d2b24; border-color: #F2C14E; }
+body { background-color: #FFFBFA; }
+h1.title { color: #B22A12; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #E5533D; }
+h1, h2, h3 { color: #B22A12; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #FF6347; border-color: #FF6347; color: #FFFFFF; }
+.tocify { border-color: #FFC9BD; }
+pre { background-color: #FFFBFA; border: 1px solid #FFC9BD; }
+pre.r { border-left: 4px solid #FF6347; }
+.btn-default { color: #B22A12; border-color: #FFC9BD; }
 ```
 
 ```{r setup, include=FALSE}
@@ -31,17 +30,78 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
                       fig.align = "center", fig.width = 10, fig.height = 6)
 ```
 
-# Configuración y Carga de Datos
+# 1.- Carga de Librerías
+
+Se cargan las librerías del análisis (si alguna falta, se instala), se define la paleta de un solo color (**tomate**) y la función que da el mismo formato a todos los cuadros.
+
+```{r}
+paquetes <- c("readr", "dplyr", "gt", "DT")
+faltan <- paquetes[!paquetes %in% rownames(installed.packages())]
+if (length(faltan) > 0) install.packages(faltan, repos = "https://cloud.r-project.org")
+invisible(lapply(paquetes, library, character.only = TRUE))
+
+autor  <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
+fuente <- "Fuente: ANP — Producción de petróleo y gas natural por pozo en tierra, enero de 2023."
+
+# Paleta de un solo color (tonos de tomate) para cuadros y gráficas
+col_principal <- "#B22A12"   # títulos, ejes y textos (tomate oscuro)
+col_barras    <- "#FF6347"   # barras, cajas, puntos y líneas (tomate)
+col_claro     <- "#FFE1DA"   # resaltado de la moda
+col_total     <- "#FFC2B3"   # fila TOTAL
+col_grid      <- "#FAD4CB"   # cuadrícula
+
+# Formato común de los cuadros (gt)
+estilo_cuadro <- function(tabla_gt, fila_total = NULL, fila_moda = NULL, con_grupos = FALSE) {
+  t <- tabla_gt %>%
+    cols_align(align = "center", columns = everything()) %>%
+    tab_style(
+      style = list(cell_fill(color = col_principal), cell_text(color = "white", weight = "bold")),
+      locations = cells_title()
+    ) %>%
+    tab_style(
+      style = list(cell_fill(color = col_barras), cell_text(color = "white", weight = "bold")),
+      locations = cells_column_labels()
+    )
+  if (con_grupos) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_barras), cell_text(color = "white", weight = "bold")),
+      locations = cells_column_spanners()
+    )
+  }
+  if (!is.null(fila_moda)) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_claro), cell_text(weight = "bold")),
+      locations = cells_body(rows = fila_moda)
+    )
+  }
+  if (!is.null(fila_total)) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_total), cell_text(weight = "bold")),
+      locations = cells_body(rows = fila_total)
+    )
+  }
+  t %>%
+    opt_row_striping() %>%
+    tab_options(
+      table.font.size                   = px(13),
+      heading.align                     = "left",
+      heading.title.font.size           = px(15),
+      data_row.padding                  = px(6),
+      table.border.top.color            = col_principal,
+      table.border.bottom.color         = col_principal,
+      column_labels.border.bottom.color = col_principal
+    ) %>%
+    tab_source_note(source_note = md(paste0("*", fuente, " Elaboración: ", autor, ".*")))
+}
+
+cat(sprintf("library(%s)\n", paquetes), sep = "")
+```
+
+# 2.- Carga de Datos
 
 Se carga el archivo de producción de petróleo y gas natural por pozo **en tierra** de Brasil, publicado por la **ANP** (Agência Nacional do Petróleo, Gás Natural e Biocombustíveis), correspondiente a **enero de 2023**. El archivo debe estar en la misma carpeta que este documento; si no se encuentra, se abre una ventana para elegirlo.
 
 ```{r}
-library(readr)
-library(dplyr)
-library(gt)
-library(DT)
-
-autor <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
 
 ruta_archivo <- "../data/2023_01_producao_Terra.csv"
 if (!file.exists(ruta_archivo)) ruta_archivo <- file.choose()
@@ -54,7 +114,7 @@ datos_brasil <- read_delim(
   locale    = locale(encoding = "UTF-8")
 )
 
-cat("Base de datos cargada correctamente.\n")
+cat("Carga exitosa:", nrow(datos_brasil), "filas leídas y", ncol(datos_brasil), "columnas | Separador: ;\n")
 ```
 
 Las tres primeras filas del archivo son encabezados (el nombre de la columna y dos subencabezados), por eso se leen las columnas por posición y se conservan solo las filas del período **2023/01**. Los números usan coma decimal y punto de miles.
@@ -145,7 +205,8 @@ datatable(
 )
 ```
 
-# Extracción y Limpieza de la Variable
+
+# 3.- Selección de variable
 
 Se realiza el aislamiento y limpieza de la variable **Campo principal** (columna `Campo`; para los pozos que aparecen en varias filas se toma el campo de la fila con más óleo). Se descartan los pozos sin dato (`NA`). Por eso hay 213 campos principales, aunque el archivo menciona 221 campos.
 
@@ -168,9 +229,8 @@ if (n == 0) {
 orden_logico <- names(sort(table(x_raw), decreasing = TRUE))
 x_raw <- factor(x_raw, levels = orden_logico)
 
-cat("Observaciones válidas:", n, "\n")
 cat("Pozos sin dato:", sum(is.na(pozos$campo)), "\n")
-cat("Valores únicos:", length(unique(x_raw)), "\n")
+cat("Registros válidos (N):", n, "| Categorías distintas:", nlevels(x_raw), "\n")
 ```
 
 
@@ -196,254 +256,193 @@ datatable(
 )
 ```
 
-# Identificación de la Variable
-
-Se presenta la ficha técnica de identificación de la variable, especificando su naturaleza estadística y su fuente de origen.
+**Escala:** Los campos son nombres sin orden natural. Por eso, campo principal es una variable **cualitativa nominal**.
 
 ```{r}
-tabla_id <- data.frame(
-  Criterio = c(
-    "Nombre", "Nombre técnico", "Tipo", "Subtipo",
-    "Dominio", "Rango", "Unidad", "Escala", "Fuente"
-  ),
-  Clasificacion = c(
-    "Campo principal",
-    "Campo",
-    "Cualitativa",
-    "Nominal",
-    "{Campos petroleros terrestres}",
-    paste(nlevels(x_raw), "categorías"),
-    "No aplica",
-    "Nominal",
-    "ANP – Producción por pozo en tierra, enero 2023"
-  )
+resumen_variable <- data.frame(
+  "VARIABLE"              = "Campo principal (Campo)",
+  "TIPO"                  = "Cualitativa nominal",
+  "ESCALA DE MEDICIÓN"    = "Nominal",
+  "UNIDAD DE ANÁLISIS"    = "Pozo terrestre",
+  "CATEGORÍAS (k)"        = nlevels(x_raw),
+  "REGISTROS VÁLIDOS (N)" = format(n, big.mark = ","),
+  check.names = FALSE
 )
 
-tabla_id %>%
+resumen_variable %>%
   gt() %>%
-  tab_header(
-    title = md("**Identificación de la Variable**")
-  ) %>%
-  cols_label(
-    Criterio      = md("**Criterio**"),
-    Clasificacion = md("**Clasificación**")
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tabla_id), by = 2))
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(70),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
-    data_row.padding           = px(6)
-  )
+  tab_header(title = md("**Resumen de la variable seleccionada**")) %>%
+  estilo_cuadro()
 ```
 
-**Justificación:** Los campos son nombres sin orden natural. Corresponde a una variable cualitativa nominal con muchas categorías.
+# 4.- Frecuencia
 
-# Tabla de Distribución de Frecuencias
-
-Se calcula la distribución de frecuencias absolutas (ni) y porcentuales (hi%) para las categorías de la variable cualitativa nominal, respetando la estructura de tres columnas estipulada por la cátedra. Como la variable tiene muchas categorías, la tabla muestra las 14 más frecuentes y agrupa las demás en la fila **Otros**; la moda se calcula con todas las categorías.
+Se cuenta la frecuencia absoluta (nᵢ) de cada categoría y su frecuencia relativa (hᵢ). Por tratarse de una variable **cualitativa**, **no se calculan frecuencias acumuladas**: sus categorías son cualidades y no se suman de una a otra. Las categorías se ordenan de mayor a menor frecuencia.
 
 ```{r}
-# 1. Frecuencias absolutas
-frecuencias_base <- data.frame(
-  Categoria     = levels(x_raw),
-  Frecuencia_ni = as.integer(table(x_raw))
+# Frecuencia absoluta y relativa de todas las categorías
+tabla_frecuencias <- data.frame(
+  Categoria = levels(x_raw),
+  ni        = as.integer(table(x_raw)),
+  stringsAsFactors = FALSE
 ) %>%
-  arrange(match(Categoria, orden_logico))
+  mutate(hi = ni / sum(ni), porcentaje = 100 * hi)
 
-# Para que la tabla y las gráficas sean legibles, se muestran las 14 categorías
-# más frecuentes y el resto se agrupa en una fila "Otros"
-max_categorias <- 15
-if (nrow(frecuencias_base) > max_categorias) {
-  resto <- frecuencias_base[max_categorias:nrow(frecuencias_base), ]
-  frecuencias_base <- bind_rows(
-    frecuencias_base[1:(max_categorias - 1), ],
+N <- sum(tabla_frecuencias$ni)
+stopifnot(N == n)
+
+# Moda: categoría con mayor frecuencia
+fila_moda_total <- which.max(tabla_frecuencias$ni)
+categoria_moda  <- tabla_frecuencias$Categoria[fila_moda_total]
+```
+
+La variable presenta `r nlevels(x_raw)` categorías sobre `r format(N, big.mark = ",")` registros válidos. La categoría con mayor frecuencia es **`r categoria_moda`**, con `r format(tabla_frecuencias$ni[fila_moda_total], big.mark = ",")` pozos (`r sprintf("%.2f", tabla_frecuencias$porcentaje[fila_moda_total])` % del total).
+
+# 5.- Tabla de distribución de frecuencia
+
+```{r}
+# Función que arma el cuadro (nᵢ, hᵢ y hᵢ %) con su fila TOTAL
+crear_cuadro <- function(tabla, numero, titulo, desplazamiento = FALSE) {
+  mostrar <- bind_rows(
+    tabla %>% transmute(
+      Categoria,
+      ni         = format(ni, big.mark = ",", trim = TRUE),
+      hi         = sprintf("%.4f", hi),
+      porcentaje = sprintf("%.2f%%", porcentaje)
+    ),
     data.frame(
-      Categoria     = paste0("Otros (", nrow(resto), " categorías)"),
-      Frecuencia_ni = sum(resto$Frecuencia_ni)
+      Categoria  = "TOTAL",
+      ni         = format(sum(tabla$ni), big.mark = ",", trim = TRUE),
+      hi         = sprintf("%.4f", sum(tabla$hi)),
+      porcentaje = sprintf("%.2f%%", sum(tabla$porcentaje))
     )
   )
+  fila_moda <- which(mostrar$Categoria == categoria_moda)
+  cuadro <- mostrar %>%
+    gt() %>%
+    tab_header(title = md(paste0("**Cuadro N° ", numero, ": ", titulo, "**"))) %>%
+    cols_label(
+      Categoria  = "CAMPO PRINCIPAL",
+      ni         = "FRECUENCIA ABSOLUTA (nᵢ)",
+      hi         = "FRECUENCIA RELATIVA (hᵢ)",
+      porcentaje = "FRECUENCIA RELATIVA PORCENTUAL (hᵢ %)"
+    ) %>%
+    estilo_cuadro(fila_total = nrow(mostrar),
+                  fila_moda  = if (length(fila_moda) > 0) fila_moda else NULL)
+  if (desplazamiento) {
+    cuadro <- cuadro %>% tab_options(container.height = px(450), container.overflow.y = TRUE)
+  }
+  cuadro
 }
+```
 
-# 2. Porcentaje
-tabla_final <- frecuencias_base %>%
-  mutate(Porcentaje_hi = (Frecuencia_ni / sum(Frecuencia_ni)) * 100)
+El Cuadro N° 1 presenta la frecuencia absoluta (nᵢ) y la frecuencia relativa porcentual (hᵢ %) de **cada una** de las `r nlevels(x_raw)` categorías, sobre un total de `r format(N, big.mark = ",")` registros válidos. Desplázate dentro de la tabla para consultar todas las categorías.
 
-# 3. Fila TOTAL
-total_fila <- data.frame(
-  Categoria     = "TOTAL",
-  Frecuencia_ni = sum(tabla_final$Frecuencia_ni),
-  Porcentaje_hi = sum(tabla_final$Porcentaje_hi)
+```{r}
+crear_cuadro(tabla_frecuencias, 1,
+  "Distribución de frecuencias de los pozos terrestres según campo principal, Brasil, enero de 2023",
+  desplazamiento = TRUE)
+```
+
+## Top 10 de categorías con mayor frecuencia absoluta
+
+```{r}
+# Las 10 categorías más frecuentes y el resto agrupado en "Otros"
+orden_frec    <- tabla_frecuencias %>% arrange(desc(ni))
+tabla_resumen <- bind_rows(
+  orden_frec[1:10, ],
+  orden_frec[11:nrow(orden_frec), ] %>%
+    summarise(Categoria = "Otros", ni = sum(ni), hi = sum(hi), porcentaje = sum(porcentaje))
 )
-
-# 4. Formateo
-resultado <- bind_rows(
-  tabla_final %>% mutate(Porcentaje_hi = sprintf("%.2f", Porcentaje_hi)),
-  total_fila  %>% mutate(Porcentaje_hi = sprintf("%.2f", Porcentaje_hi))
-)
-
-# 5. Tabla GT
-resultado %>%
-  gt() %>%
-  tab_header(
-    title    = md("**Tabla N°1: Distribución de Frecuencias**"),
-    subtitle = md("*Variable Cualitativa Nominal: Campo principal*")
-  ) %>%
-  cols_label(
-    Categoria     = md("**Campo principal**"),
-    Frecuencia_ni = md("**Frecuencia (ni)**"),
-    Porcentaje_hi = md("**Porcentaje (hi%)**")
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(resultado), by = 2))
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#FBEFC8"),
-      cell_text(weight = "bold")
-    ),
-    locations = cells_body(
-      rows    = Categoria == "TOTAL",
-      columns = everything()
-    )
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(70),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
-    data_row.padding           = px(6)
-  )
+pct_top10 <- sum(orden_frec$porcentaje[1:10])
 ```
 
-# Representación Gráfica
-
-Se presentan tres gráficas en tonos amarillo y verde claro que permiten analizar visualmente la distribución de la variable cualitativa nominal **Campo principal**.
+La tabla resume las 10 categorías más frecuentes y agrupa las restantes (`r nrow(orden_frec) - 10`) en **Otros**. Se conserva el total de `r format(N, big.mark = ",")` registros válidos. Estas 10 categorías concentran el `r sprintf("%.2f", pct_top10)` % de los pozos.
 
 ```{r}
-colores <- colorRampPalette(c("#C9930A", "#FBEFC8", "#EDEAE4", "#0d2b24"))(nrow(tabla_final))
+crear_cuadro(tabla_resumen, 2,
+  "Distribución de frecuencias de los pozos terrestres: campo principal más frecuentes y otros, Brasil, enero de 2023")
 ```
 
-## Gráfica N°1 — Barras de frecuencia absoluta
+# 6.- Gráficos de distribución de frecuencia
+
+Se presentan cinco gráficas, todas en color tomate: barras de cantidad (escala local y global), barras porcentuales (escala local y global) y el diagrama circular. En la escala **local** el eje llega hasta la categoría más alta; en la **global**, hasta el total (N pozos o 100 %). No se grafican ojivas ni diagrama de caja: la variable es cualitativa. Como la variable tiene muchas categorías, las gráficas usan el cuadro de las 10 más frecuentes y **Otros**.
 
 ```{r}
-par(mar = c(11, 6, 5, 2))
-bp1 <- barplot(tabla_final$Frecuencia_ni,
-        main      = "",
-        xlab      = "",
-        ylab      = "",
-        col       = colores,
-        border    = "#8C6D46",
-        ylim      = c(0, max(tabla_final$Frecuencia_ni) * 1.15),
-        names.arg = as.character(tabla_final$Categoria),
-        cex.names = 0.7,
-        las       = 2)
+tabla_graf <- tabla_resumen
+categorias <- tabla_graf$Categoria
 
-mtext("Frecuencia (ni)", side = 2, line = 4.5, cex = 1, font = 1)
-mtext("Campo principal",      side = 1, line = 11 - 1.5, cex = 1)
-mtext("Gráfica N°1: Distribución de Frecuencias Absolutas de la Variable Campo principal",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+# Nombres largos: inclinados si hay muchas categorías; en dos líneas si hay pocas
+muchas_cat <- length(categorias) > 6
+etiquetas_cortas <- sapply(categorias, function(s) paste(strwrap(s, 18), collapse = "\n"))
+margen_inf <- if (muchas_cat) 11 else 7
 
-text(x      = bp1,
-     y      = tabla_final$Frecuencia_ni,
-     labels = format(tabla_final$Frecuencia_ni, big.mark = ","),
-     pos    = 3, cex = 0.85, col = "#C9930A")
+barras <- function(valores, limite, etiquetas, eje_y, titulo) {
+  par(mar = c(margen_inf, 6, 4, 2))
+  bp <- barplot(valores, col = col_barras, border = "white", axes = FALSE,
+                ylim = c(0, limite), axisnames = FALSE,
+                main = titulo, cex.main = 0.95, col.main = col_principal)
+  axis(2, las = 1, col = col_principal, col.axis = col_principal)
+  if (muchas_cat) {
+    text(x = bp, y = par("usr")[3], labels = categorias, srt = 45, adj = c(1.05, 1.2),
+         xpd = TRUE, cex = 0.75, col = col_principal)
+  } else {
+    text(x = bp, y = par("usr")[3], labels = etiquetas_cortas, pos = 1, offset = 1,
+         xpd = TRUE, cex = 0.85, col = col_principal)
+  }
+  text(x = bp, y = valores, labels = etiquetas, pos = 3, cex = 0.75, font = 2, col = col_principal)
+  mtext(eje_y, side = 2, line = 4.5, col = col_principal)
+  mtext("Campo principal", side = 1, line = margen_inf - 1.5, col = col_principal)
+  grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+  box(bty = "l", col = col_principal)
+}
 ```
 
-## Gráfica N°2 — Barras de porcentaje
+## 6.1 Diagramas de Barras de Cantidad
 
-```{r}
-par(mar = c(11, 6, 5, 2))
-bp2 <- barplot(tabla_final$Porcentaje_hi,
-               main      = "",
-               xlab      = "",
-               ylab      = "Porcentaje %",
-               col       = colores,
-               border    = "#8C6D46",
-               ylim      = c(0, max(tabla_final$Porcentaje_hi) * 1.2),
-               names.arg = as.character(tabla_final$Categoria),
-               cex.names = 0.7,
-               las       = 2)
-
-mtext("Campo principal", side = 1, line = 11 - 1.5, cex = 1)
-mtext("Gráfica N°2: Distribución Porcentual de la Variable Campo principal",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-
-text(x      = bp2,
-     y      = tabla_final$Porcentaje_hi,
-     labels = paste0(round(tabla_final$Porcentaje_hi, 2), "%"),
-     pos    = 3, cex = 0.85, col = "#C9930A")
+```{r, fig.height = 6.5}
+barras(tabla_graf$ni, max(tabla_graf$ni) * 1.15, format(tabla_graf$ni, big.mark = ","),
+       "Cantidad", "Gráfica N° 1: Cantidad de pozos terrestres según campo principal (escala local)")
 ```
 
-## Gráfica N°3 — Gráfico circular porcentual
-
-```{r}
-par(mar = c(5, 2, 4, 14), xpd = TRUE)
-
-pie(tabla_final$Porcentaje_hi,
-    main   = "",
-    radius = 1,
-    labels = ifelse(tabla_final$Porcentaje_hi >= 2,
-                    paste0(round(tabla_final$Porcentaje_hi, 2), "%"), ""),
-    col    = colores,
-    border = "#8C6D46",
-    cex    = 0.9)
-
-mtext("Gráfica N°3: Distribución Porcentual de la Variable Campo principal",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-
-legend(x      = 1.2,
-       y      = 1.1,
-       legend = as.character(tabla_final$Categoria),
-       fill   = colores,
-       cex    = 0.75,
-       title  = "Campo principal",
-       bty    = "n")
+```{r, fig.height = 6.5}
+barras(tabla_graf$ni, N, format(tabla_graf$ni, big.mark = ","),
+       "Cantidad", "Gráfica N° 2: Cantidad de pozos terrestres según campo principal (escala global)")
 ```
 
-# Tabla de Indicadores
+## 6.2 Diagramas de Barras Porcentual
 
-Para la variable cualitativa nominal **Campo principal**, el único indicador de tendencia central aplicable es la **moda**. La mediana, la media, la varianza y las demás medidas numéricas no aplican para este tipo de variable.
+```{r, fig.height = 6.5}
+barras(tabla_graf$porcentaje, max(tabla_graf$porcentaje) * 1.15, sprintf("%.2f%%", tabla_graf$porcentaje),
+       "Porcentaje (%)", "Gráfica N° 3: Porcentaje de pozos terrestres según campo principal (escala local)")
+```
+
+```{r, fig.height = 6.5}
+barras(tabla_graf$porcentaje, 100, sprintf("%.2f%%", tabla_graf$porcentaje),
+       "Porcentaje (%)", "Gráfica N° 4: Porcentaje de pozos terrestres según campo principal (escala global)")
+```
+
+## 6.3 Diagrama Circular
+
+```{r, fig.height = 6.5}
+# Tonos de un solo color (del tomate oscuro al tomate claro)
+colores_pie <- colorRampPalette(c(col_principal, col_barras, "#FFE1DA"))(nrow(tabla_graf))
+
+par(mar = c(2, 1, 4, 14), xpd = TRUE)
+pie(tabla_graf$ni, labels = NA, col = colores_pie, border = "white", radius = 1,
+    main = "Gráfica N° 5: Distribución porcentual de los pozos terrestres según campo principal",
+    cex.main = 0.95, col.main = col_principal)
+legend(x = 1.15, y = 1, legend = paste0(categorias, " — ", sprintf("%.2f%%", tabla_graf$porcentaje)),
+       fill = colores_pie, border = "white", cex = 0.8, bty = "n",
+       title = "Campo principal — porcentaje", text.col = col_principal)
+```
+
+# 7.- Indicadores Estadísticos
+
+Para una variable cualitativa nominal, el único indicador aplicable es la **moda**. La media, la mediana, la desviación estándar, el coeficiente de variación, la asimetría, la curtosis y los valores atípicos necesitan valores numéricos, por eso se marcan como N/A.
 
 ```{r}
-# Frecuencias ordenadas de mayor a menor (con todas las categorías)
+# Frecuencias de todas las categorías, de mayor a menor
 frecuencias_orden <- sort(table(x_raw), decreasing = TRUE)
 porcentajes_orden <- as.numeric(frecuencias_orden) / n * 100
 
@@ -451,61 +450,45 @@ porcentajes_orden <- as.numeric(frecuencias_orden) / n * 100
 moda_variable   <- names(frecuencias_orden)[1]
 porcentaje_moda <- porcentajes_orden[1]
 
-# Tabla de indicadores (horizontal)
-tabla_indicadores <- data.frame(
-  "Variable"         = "Campo principal",
-  "Tipo"             = "Cualitativa Nominal",
-  "n"                = format(n, big.mark = ","),
-  "Categorías"       = nlevels(x_raw),
-  "Moda"             = moda_variable,
-  "% de la moda"     = sprintf("%.2f", porcentaje_moda),
-  "Mediana"          = "—",
-  "Media"            = "—",
-  "Varianza"         = "—",
-  "Desv. estándar"   = "—",
-  "C.V. (%)"         = "—",
-  "Asimetría"        = "—",
-  "Curtosis"         = "—",
-  check.names = FALSE
+indicadores <- data.frame(
+  Variable  = "Campo principal",
+  Media     = "N/A",
+  Mediana   = "N/A",
+  Moda      = moda_variable,
+  Desv      = "N/A",
+  CV        = "N/A",
+  Asimetria = "N/A",
+  Curtosis  = "N/A",
+  Atipicos  = "N/A"
 )
 
-tabla_indicadores %>%
+indicadores %>%
   gt() %>%
-  tab_header(
-    title    = md("**Tabla N°2: Indicadores Estadísticos**"),
-    subtitle = md("*Variable Cualitativa Nominal: Campo principal*")
+  tab_header(title = md("**Cuadro N° 3: Indicadores estadísticos de Campo principal, Brasil, enero de 2023**")) %>%
+  tab_spanner(label = "Tendencia central", columns = c(Media, Mediana, Moda)) %>%
+  tab_spanner(label = "Dispersión", columns = c(Desv, CV)) %>%
+  tab_spanner(label = "Forma", columns = c(Asimetria, Curtosis)) %>%
+  tab_spanner(label = "Valores atípicos", columns = Atipicos) %>%
+  cols_label(
+    Variable = "VARIABLE ANALIZADA", Media = "Media (X̄)", Mediana = "Mediana (Me)",
+    Moda = "Moda (Mo)", Desv = "Desviación estándar (Sd)", CV = "Coeficiente de variación (CV %)",
+    Asimetria = "Asimetría (As)", Curtosis = "Curtosis (K)", Atipicos = "Valores atípicos (Outliers)"
   ) %>%
-  cols_align(align = "center", columns = everything()) %>%
+  tab_footnote(footnote = "N/A: No aplicable a una variable cualitativa nominal.") %>%
+  tab_footnote(footnote = paste0(
+    "Registros válidos (N): ", format(n, big.mark = ","),
+    "  |  Categorías: ", nlevels(x_raw),
+    "  |  Frecuencia modal: ", format(as.integer(frecuencias_orden[1]), big.mark = ","),
+    "  |  Porcentaje modal: ", sprintf("%.2f", porcentaje_moda), " %."
+  )) %>%
+  estilo_cuadro(con_grupos = TRUE) %>%
   tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tabla_indicadores), by = 2))
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(100),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(12),
-    data_row.padding           = px(6)
+    style = list(cell_fill(color = col_claro), cell_text(weight = "bold")),
+    locations = cells_body(columns = Moda)
   )
 ```
 
-# Conclusión
+# 8.- Conclusión
 
 La variable **Campo principal** es una variable cualitativa nominal con `r nlevels(x_raw)` categorías, observada en `r format(n, big.mark = ",")` pozos con dato. Su valor más frecuente (moda) es **`r moda_variable`**, con el `r sprintf("%.2f", porcentaje_moda)` % de los pozos, seguida de **`r names(frecuencias_orden)[2]`** con el `r sprintf("%.2f", porcentajes_orden[2])` %. Esto muestra que la producción terrestre se concentra en pocos campos grandes mientras la mayoría de campos reúne pocos pozos.
 

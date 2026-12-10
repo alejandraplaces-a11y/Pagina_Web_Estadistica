@@ -1,5 +1,5 @@
 ---
-title: "Gas natural no asociado"
+title: "Análisis estadístico de Gas natural no asociado"
 subtitle: "Pozos terrestres de Brasil · ANP · enero de 2023"
 author: "Grupo Brasil · Universidad Central del Ecuador"
 date: "`r format(Sys.Date(), '%d-%m-%Y')`"
@@ -7,23 +7,22 @@ output:
   html_document:
     toc: true
     toc_float: true
-    number_sections: true
+    number_sections: false
     code_folding: show
     theme: readable
     highlight: tango
 ---
 
 ```{css, echo=FALSE}
-body { background-color: #F5F0E6; }
-h1.title { color: #0d2b24; font-weight: 700; }
-h3.subtitle, h4.author, h4.date { color: #8C6D46; }
-h1, h2, h3 { color: #0B221E; }
-.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
-.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
-.tocify { border-color: #F2C14E; }
-pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
-pre.r { border-left: 4px solid #0d2b24; }
-.btn-default { color: #0d2b24; border-color: #F2C14E; }
+body { background-color: #FFFBFA; }
+h1.title { color: #B22A12; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #E5533D; }
+h1, h2, h3 { color: #B22A12; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #FF6347; border-color: #FF6347; color: #FFFFFF; }
+.tocify { border-color: #FFC9BD; }
+pre { background-color: #FFFBFA; border: 1px solid #FFC9BD; }
+pre.r { border-left: 4px solid #FF6347; }
+.btn-default { color: #B22A12; border-color: #FFC9BD; }
 ```
 
 ```{r setup, include=FALSE}
@@ -31,17 +30,78 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
                       fig.align = "center", fig.width = 10, fig.height = 6)
 ```
 
-# Configuración y Carga de Datos
+# 1.- Carga de Librerías
+
+Se cargan las librerías del análisis (si alguna falta, se instala), se define la paleta de un solo color (**tomate**) y la función que da el mismo formato a todos los cuadros.
+
+```{r}
+paquetes <- c("readr", "dplyr", "gt", "DT")
+faltan <- paquetes[!paquetes %in% rownames(installed.packages())]
+if (length(faltan) > 0) install.packages(faltan, repos = "https://cloud.r-project.org")
+invisible(lapply(paquetes, library, character.only = TRUE))
+
+autor  <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
+fuente <- "Fuente: ANP — Producción de petróleo y gas natural por pozo en tierra, enero de 2023."
+
+# Paleta de un solo color (tonos de tomate) para cuadros y gráficas
+col_principal <- "#B22A12"   # títulos, ejes y textos (tomate oscuro)
+col_barras    <- "#FF6347"   # barras, cajas, puntos y líneas (tomate)
+col_claro     <- "#FFE1DA"   # resaltado de la moda
+col_total     <- "#FFC2B3"   # fila TOTAL
+col_grid      <- "#FAD4CB"   # cuadrícula
+
+# Formato común de los cuadros (gt)
+estilo_cuadro <- function(tabla_gt, fila_total = NULL, fila_moda = NULL, con_grupos = FALSE) {
+  t <- tabla_gt %>%
+    cols_align(align = "center", columns = everything()) %>%
+    tab_style(
+      style = list(cell_fill(color = col_principal), cell_text(color = "white", weight = "bold")),
+      locations = cells_title()
+    ) %>%
+    tab_style(
+      style = list(cell_fill(color = col_barras), cell_text(color = "white", weight = "bold")),
+      locations = cells_column_labels()
+    )
+  if (con_grupos) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_barras), cell_text(color = "white", weight = "bold")),
+      locations = cells_column_spanners()
+    )
+  }
+  if (!is.null(fila_moda)) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_claro), cell_text(weight = "bold")),
+      locations = cells_body(rows = fila_moda)
+    )
+  }
+  if (!is.null(fila_total)) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_total), cell_text(weight = "bold")),
+      locations = cells_body(rows = fila_total)
+    )
+  }
+  t %>%
+    opt_row_striping() %>%
+    tab_options(
+      table.font.size                   = px(13),
+      heading.align                     = "left",
+      heading.title.font.size           = px(15),
+      data_row.padding                  = px(6),
+      table.border.top.color            = col_principal,
+      table.border.bottom.color         = col_principal,
+      column_labels.border.bottom.color = col_principal
+    ) %>%
+    tab_source_note(source_note = md(paste0("*", fuente, " Elaboración: ", autor, ".*")))
+}
+
+cat(sprintf("library(%s)\n", paquetes), sep = "")
+```
+
+# 2.- Carga de Datos
 
 Se carga el archivo de producción de petróleo y gas natural por pozo **en tierra** de Brasil, publicado por la **ANP** (Agência Nacional do Petróleo, Gás Natural e Biocombustíveis), correspondiente a **enero de 2023**. El archivo debe estar en la misma carpeta que este documento; si no se encuentra, se abre una ventana para elegirlo.
 
 ```{r}
-library(readr)
-library(dplyr)
-library(gt)
-library(DT)
-
-autor <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
 
 ruta_archivo <- "../data/2023_01_producao_Terra.csv"
 if (!file.exists(ruta_archivo)) ruta_archivo <- file.choose()
@@ -54,7 +114,7 @@ datos_brasil <- read_delim(
   locale    = locale(encoding = "UTF-8")
 )
 
-cat("Base de datos cargada correctamente.\n")
+cat("Carga exitosa:", nrow(datos_brasil), "filas leídas y", ncol(datos_brasil), "columnas | Separador: ;\n")
 ```
 
 Las tres primeras filas del archivo son encabezados (el nombre de la columna y dos subencabezados), por eso se leen las columnas por posición y se conservan solo las filas del período **2023/01**. Los números usan coma decimal y punto de miles.
@@ -145,7 +205,8 @@ datatable(
 )
 ```
 
-# Extracción y Limpieza de la Variable
+
+# 3.- Selección de variable
 
 Se realiza el aislamiento y limpieza de la variable **Gas natural no asociado** (subcolumna `Não Associado` del gas natural: el gas de yacimientos de gas, sin petróleo). Se descartan los pozos sin dato (`NA`).
 
@@ -167,10 +228,10 @@ if (n == 0) {
 
 f_num <- function(x, d = 4) formatC(x, format = "f", digits = d, big.mark = ",")
 
-cat("Observaciones válidas:", n, "\n")
 cat("Sin dato:", sum(is.na(pozos$gas_no_asociado)), "\n")
-cat("Valores únicos:", length(unique(x_raw)), "\n")
 cat("Ceros:", sum(x_raw == 0), "\n")
+cat("Registros válidos (N):", n, "pozos | Valores en 0:", sum(x_raw == 0), "\n")
+cat("Mínimo:", min(x_raw), "| Máximo:", max(x_raw), "\n")
 ```
 
 
@@ -196,72 +257,30 @@ datatable(
 )
 ```
 
-# Identificación de la Variable
-
-Se presenta la ficha técnica de identificación de la variable, especificando su naturaleza estadística y su fuente de origen.
+**Escala:** El gas no asociado es un caudal medido que puede tomar cualquier valor real no negativo. Por eso, gas natural no asociado es una variable **cuantitativa continua en escala de razón**.
 
 ```{r}
-tabla_id <- data.frame(
-  Criterio = c(
-    "Nombre", "Nombre técnico", "Tipo", "Subtipo",
-    "Dominio", "Rango", "Unidad", "Escala", "Fuente"
-  ),
-  Clasificacion = c(
-    "Gas natural no asociado",
-    "Gás Natural (Mm³/dia) – Não Associado",
-    "Cuantitativa",
-    "Continua",
-    "[0; +∞)",
-    paste0("[", f_num(min(x_raw)), " ; ", f_num(max(x_raw)), "] Mm³/día"),
-    "Mm³/día",
-    "Razón",
-    "ANP – Producción por pozo en tierra, enero 2023"
-  )
+resumen_variable <- data.frame(
+  "VARIABLE"              = "Gas natural no asociado (Gás Natural (Mm³/dia) – Não Associado)",
+  "TIPO"                  = "Cuantitativa continua",
+  "ESCALA DE MEDICIÓN"    = "Razón",
+  "UNIDAD DE MEDIDA"      = "Mm³/día",
+  "UNIDAD DE ANÁLISIS"    = "Pozo terrestre",
+  "REGISTROS VÁLIDOS (N)" = format(n, big.mark = ","),
+  check.names = FALSE
 )
 
-tabla_id %>%
+resumen_variable %>%
   gt() %>%
-  tab_header(
-    title = md("**Identificación de la Variable**")
-  ) %>%
-  cols_label(
-    Criterio      = md("**Criterio**"),
-    Clasificacion = md("**Clasificación**")
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tabla_id), by = 2))
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(70),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
-    data_row.padding           = px(6)
-  )
+  tab_header(title = md("**Resumen de la variable seleccionada**")) %>%
+  estilo_cuadro()
 ```
 
-**Justificación:** El gas no asociado es un caudal medido que puede tomar cualquier valor real no negativo. Corresponde a una variable cuantitativa continua en escala de razón.
+# 4.- Frecuencia
 
-# Tabla de Distribución de Frecuencias
+## 4.1 Tabla de Sturges (límites exactos)
 
-Los pozos sin producción (valor 0) son muchos y los demás valores van de cantidades muy pequeñas a muy grandes. Por eso la **clase 0** reúne los pozos con valor cero y los pozos con valor positivo se agrupan en clases de **igual amplitud en escala logarítmica** (log₁₀), con el número de clases de **Sturges**: k = 1 + log₂(n). Cada clase incluye su límite inferior (Li) y excluye el superior (Ls), salvo la última, que es cerrada. La marca de clase es la media geométrica de sus límites, √(Li · Ls).
+Los pozos sin producción (valor 0) son muchos y los demás valores van de cantidades muy pequeñas a muy grandes. Por eso la **clase 0** reúne los pozos con valor cero y los pozos con valor positivo se agrupan en clases de **igual amplitud en escala logarítmica** (log₁₀), con el número de clases de **Sturges**: k = 1 + 3,322·log₁₀(n). La marca de clase es la media geométrica de sus límites, √(Li · Ls).
 
 ```{r}
 # 1. Clase 0: pozos con valor igual a cero
@@ -269,7 +288,7 @@ ceros     <- sum(x_raw == 0)
 positivos <- x_raw[x_raw > 0]
 
 # 2. Regla de Sturges sobre log10 de los valores positivos
-k      <- ceiling(1 + log2(length(positivos)))
+k      <- ceiling(1 + 3.322 * log10(length(positivos)))
 cortes <- seq(log10(min(positivos)), log10(max(positivos)), length.out = k + 1)
 clase  <- cut(log10(positivos), breaks = cortes, right = FALSE,
               include.lowest = TRUE, labels = FALSE)
@@ -281,275 +300,287 @@ MC <- c(0, sqrt(10^cortes[1:k] * 10^cortes[2:(k + 1)]))
 ni <- c(ceros, tabulate(clase, nbins = k))
 numero_clase <- 0:k
 
-cat("Número de clases de Sturges (k):", k, "\n")
-
-# 4. Frecuencias relativas y acumuladas (crecientes y decrecientes)
-tdf <- data.frame(
-  Clase = numero_clase,
-  Li    = Li,
-  Ls    = Ls,
-  MC    = MC,
-  ni    = ni
-) %>%
-  mutate(
-    hi          = ni / sum(ni) * 100,
-    Ni_creciente    = cumsum(ni),
-    Ni_decreciente  = rev(cumsum(rev(ni))),
-    Hi_creciente    = cumsum(hi),
-    Hi_decreciente  = rev(cumsum(rev(hi)))
-  )
-
-# 5. Formateo y fila TOTAL
-tdf_mostrar <- bind_rows(
-  tdf %>% transmute(
-    Clase          = as.character(Clase),
-    Li             = f_num(Li),
-    Ls             = f_num(Ls),
-    MC             = f_num(MC),
-    ni,
-    hi             = sprintf("%.2f", hi),
-    Ni_creciente   = as.character(Ni_creciente),
-    Ni_decreciente = as.character(Ni_decreciente),
-    Hi_creciente   = sprintf("%.2f", Hi_creciente),
-    Hi_decreciente = sprintf("%.2f", Hi_decreciente)
-  ),
-  data.frame(
-    Clase = "TOTAL", Li = "", Ls = "", MC = "",
-    ni = sum(tdf$ni), hi = sprintf("%.2f", sum(tdf$hi)),
-    Ni_creciente = "", Ni_decreciente = "", Hi_creciente = "", Hi_decreciente = ""
-  )
-)
-
-# 6. Tabla GT
-tdf_mostrar %>%
-  gt() %>%
-  tab_header(
-    title    = md("**Tabla N°1: Distribución de Frecuencias**"),
-    subtitle = md("*Variable Cuantitativa Continua: Gas natural no asociado (Mm³/día)*")
-  ) %>%
-  tab_spanner(label = md("**Clase**"), columns = c(Li, Ls)) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_spanners()
-  ) %>%
-  cols_label(
-    Clase          = md("**N°**"),
-    Li             = md("**Li**"),
-    Ls             = md("**Ls**"),
-    MC             = md("**MC**"),
-    ni             = md("**ni**"),
-    hi             = md("**hi (%)**"),
-    Ni_creciente   = md("**Ni ↑**"),
-    Ni_decreciente = md("**Ni ↓**"),
-    Hi_creciente   = md("**Hi ↑ (%)**"),
-    Hi_decreciente = md("**Hi ↓ (%)**")
-  ) %>%
-  cols_align(align = "center", columns = everything()) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tdf_mostrar), by = 2))
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#FBEFC8"),
-      cell_text(weight = "bold")
-    ),
-    locations = cells_body(rows = Clase == "TOTAL")
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(100),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(12),
-    data_row.padding           = px(6)
-  )
+cat("Número de intervalos (k):", k, "\n")
 ```
-
-Ni ↑ y Hi ↑ son las frecuencias acumuladas **crecientes** (pozos con valor menor que Ls); Ni ↓ y Hi ↓ son las acumuladas **decrecientes** (pozos con valor mayor o igual que Li).
-
-# Representación Gráfica
-
-Se presentan siete gráficas: cuatro histogramas (frecuencia absoluta y porcentual, cada uno en escala local y global), dos gráficas de ojivas (creciente y decreciente, en frecuencia absoluta y porcentual) y el diagrama de caja. En la escala **local** el eje vertical llega hasta la clase más alta; en la **global**, hasta el total (n pozos o 100 %). Las clases son de igual amplitud en escala logarítmica, por eso todas las barras tienen el mismo ancho.
 
 ```{r}
-etiquetas_clase <- paste0(f_num(tdf$Li), " – ", f_num(tdf$Ls))
+# Función que arma la tabla con todas las frecuencias (simples y acumuladas)
+armar_tdf <- function(Li, Ls, MC, ni, numero_clase) {
+  data.frame(Clase = numero_clase, Li = Li, Ls = Ls, MC = MC, ni = ni) %>%
+    mutate(
+      hi      = ni / sum(ni),
+      hi_pct  = hi * 100,
+      Ni_asc  = cumsum(ni),
+      Hi_asc  = cumsum(hi),
+      Ni_desc = rev(cumsum(rev(ni))),
+      Hi_desc = rev(cumsum(rev(hi)))
+    )
+}
+
+# Función que muestra la tabla como cuadro gt, con la fila TOTAL
+crear_cuadro <- function(tdf, numero, titulo, formato_lim) {
+  mostrar <- bind_rows(
+    tdf %>% transmute(
+      Li      = formato_lim(Li),
+      Ls      = formato_lim(Ls),
+      MC      = formato_lim(MC),
+      ni      = format(ni, big.mark = ",", trim = TRUE),
+      hi      = sprintf("%.4f", hi),
+      hi_pct  = sprintf("%.2f", hi_pct),
+      Ni_asc  = format(Ni_asc, big.mark = ",", trim = TRUE),
+      Hi_asc  = sprintf("%.4f", Hi_asc),
+      Ni_desc = format(Ni_desc, big.mark = ",", trim = TRUE),
+      Hi_desc = sprintf("%.4f", Hi_desc)
+    ),
+    data.frame(
+      Li = "TOTAL", Ls = "", MC = "",
+      ni = format(sum(tdf$ni), big.mark = ",", trim = TRUE),
+      hi = sprintf("%.4f", sum(tdf$hi)), hi_pct = sprintf("%.2f", sum(tdf$hi_pct)),
+      Ni_asc = "", Hi_asc = "", Ni_desc = "", Hi_desc = ""
+    )
+  )
+  mostrar %>%
+    gt() %>%
+    tab_header(title = md(paste0("**Cuadro N° ", numero, ": ", titulo, "**"))) %>%
+    tab_spanner(label = "Frecuencias acumuladas", columns = c(Ni_asc, Hi_asc, Ni_desc, Hi_desc)) %>%
+    cols_label(
+      Li      = "LÍM. INF (Mm³/día)",
+      Ls      = "LÍM. SUP (Mm³/día)",
+      MC      = "xᵢ (MC)",
+      ni      = "nᵢ (FA)",
+      hi      = "hᵢ (FR)",
+      hi_pct  = "hᵢ (%)",
+      Ni_asc  = "Nᵢ (FAAa)",
+      Hi_asc  = "Hᵢ (FRAa)",
+      Ni_desc = "Nᵢ (FAAd)",
+      Hi_desc = "Hᵢ (FRAd)"
+    ) %>%
+    estilo_cuadro(fila_total = nrow(mostrar), fila_moda = which.max(tdf$ni), con_grupos = TRUE)
+}
+
+formato_exacto <- function(x) sapply(x, function(v) format(signif(v, 6), scientific = FALSE, drop0trailing = TRUE, big.mark = ","))
+
+TDF_Sturges <- armar_tdf(Li, Ls, MC, ni, numero_clase)
+stopifnot(sum(TDF_Sturges$ni) == n)
+
+crear_cuadro(TDF_Sturges, 1,
+  paste0("Distribución de frecuencias de gas natural no asociado (Mm³/día) — Regla de Sturges, límites exactos, Brasil, enero de 2023 (k = ", k, ")"),
+  formato_exacto)
 ```
 
-## Gráfica N°1 — Histograma de frecuencias absolutas (local)
+## 4.2 Justificación del ajuste
 
-```{r, fig.height = 7}
-par(mar = c(12, 6, 5, 2))
-bp1 <- barplot(tdf$ni, space = 0,
-               main = "", ylab = "",
-               col = "#F2C14E", border = "#8C6D46",
-               ylim = c(0, max(tdf$ni) * 1.15),
-               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
+Los límites exactos de Sturges (Cuadro N° 1) tienen muchos decimales poco prácticos, por lo que se redondean a **dos cifras significativas**, manteniendo el número de clases (k). El primer límite se redondea hacia abajo y el último hacia arriba, para que ningún pozo quede fuera de la tabla.
 
-mtext("Frecuencia absoluta (ni)",    side = 2, line = 4.5, cex = 1)
-mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 10.5, cex = 1)
-mtext("Gráfica N°1: Histograma de Frecuencias Absolutas (local) de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+## 4.3 Tabla simplificada (a partir de R)
 
-text(x = bp1, y = tdf$ni, labels = format(tdf$ni, big.mark = ","),
-     pos = 3, cex = 0.7, col = "#8C6D46")
+```{r}
+# Límites redondeados a dos cifras significativas (se mantiene k)
+redondear_abajo  <- function(x) { e <- 10^(floor(log10(x)) - 1); floor(round(x / e, 6)) * e }
+redondear_arriba <- function(x) { e <- 10^(floor(log10(x)) - 1); ceiling(round(x / e, 6)) * e }
+
+cortes_simp <- signif(10^cortes, 2)
+cortes_simp[1]     <- redondear_abajo(min(positivos))
+cortes_simp[k + 1] <- redondear_arriba(max(positivos))
+stopifnot(!any(duplicated(cortes_simp)))
+
+clase_simp <- cut(positivos, breaks = cortes_simp, right = FALSE,
+                  include.lowest = TRUE, labels = FALSE)
+
+# Clase 0 + clases positivas con los límites redondeados
+Li <- c(0, cortes_simp[1:k])
+Ls <- c(0, cortes_simp[2:(k + 1)])
+MC <- c(0, sqrt(cortes_simp[1:k] * cortes_simp[2:(k + 1)]))
+ni <- c(ceros, tabulate(clase_simp, nbins = k))
+numero_clase <- 0:k
+
+cat("Clases ajustadas (k):", k, "más la clase 0\n")
+
+formato_lim <- function(x) sapply(x, function(v) format(signif(v, 3), scientific = FALSE, drop0trailing = TRUE, big.mark = ","))
+
+tdf <- armar_tdf(Li, Ls, MC, ni, numero_clase)
+stopifnot(sum(tdf$ni) == n)
+N <- sum(tdf$ni)
+
+# Clase modal y clase donde se alcanza el 50 % acumulado
+fila_modal <- which.max(tdf$ni)
+fila_50    <- which(tdf$Hi_asc >= 0.5)[1]
+texto_modal <- if (tdf$Ls[fila_modal] == 0) {
+  "la clase de valor 0 (pozos sin producción)"
+} else {
+  paste0("[", formato_lim(tdf$Li[fila_modal]), " – ", formato_lim(tdf$Ls[fila_modal]), ") Mm³/día")
+}
+texto_50 <- if (tdf$Ls[fila_50] == 0) {
+  "Solo los pozos con valor 0 ya representan al menos el 50 % del total"
+} else {
+  paste0("Hasta los ", formato_lim(tdf$Ls[fila_50]), " Mm³/día se acumula al menos el 50 % de los pozos")
+}
 ```
 
-## Gráfica N°2 — Histograma de frecuencias absolutas (global)
+# 5.- Tabla de distribución de frecuencia
 
-```{r, fig.height = 7}
-par(mar = c(12, 6, 5, 2))
-bp2 <- barplot(tdf$ni, space = 0,
-               main = "", ylab = "",
-               col = "#F2C14E", border = "#8C6D46",
-               ylim = c(0, n),
-               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
-
-mtext("Frecuencia absoluta (ni)",    side = 2, line = 4.5, cex = 1)
-mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 10.5, cex = 1)
-mtext("Gráfica N°2: Histograma de Frecuencias Absolutas (global) de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-
-text(x = bp2, y = tdf$ni, labels = format(tdf$ni, big.mark = ","),
-     pos = 3, cex = 0.7, col = "#8C6D46")
+```{r}
+crear_cuadro(tdf, 2,
+  "Distribución de frecuencias de los pozos terrestres según gas natural no asociado (Mm³/día), límites simplificados, Brasil, enero de 2023",
+  formato_lim)
 ```
 
-## Gráfica N°3 — Histograma de frecuencias porcentuales (local)
+FA: frecuencia absoluta; FR: frecuencia relativa; FAAa y FRAa: frecuencias acumuladas **ascendentes** (pozos con valor menor que Ls); FAAd y FRAd: frecuencias acumuladas **descendentes** (pozos con valor mayor o igual que Li).
 
-```{r, fig.height = 7}
-par(mar = c(12, 6, 5, 2))
-bp3 <- barplot(tdf$hi, space = 0,
-               main = "", ylab = "",
-               col = "#F2C14E", border = "#8C6D46",
-               ylim = c(0, max(tdf$hi) * 1.15),
-               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
+**Interpretación:** el intervalo con mayor concentración de pozos es `r texto_modal`, con `r format(tdf$ni[fila_modal], big.mark = ",")` pozos (`r sprintf("%.2f", tdf$hi_pct[fila_modal])` % de los `r format(N, big.mark = ",")` registros válidos). `r texto_50`.
 
-mtext("Frecuencia porcentual (hi %)", side = 2, line = 4.5, cex = 1)
-mtext("Gas natural no asociado (Mm³/día)",  side = 1, line = 10.5, cex = 1)
-mtext("Gráfica N°3: Histograma de Frecuencias Porcentuales (local) de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+# 6.- Gráficos de distribución de frecuencia
 
-text(x = bp3, y = tdf$hi, labels = paste0(sprintf("%.2f", tdf$hi), "%"),
-     pos = 3, cex = 0.65, col = "#8C6D46")
-```
+Se presentan siete gráficas, todas en color tomate: cuatro histogramas (cantidad y porcentaje, en escala local y global), el diagrama de caja y dos ojivas. En la escala **local** el eje vertical llega hasta la clase más alta; en la **global**, hasta el total (N pozos o 100 %). Por ser una variable **continua**, las ojivas se dibujan con **líneas** que unen los puntos. Las clases son de igual amplitud en escala logarítmica, por eso las barras tienen el mismo ancho.
 
-## Gráfica N°4 — Histograma de frecuencias porcentuales (global)
-
-```{r, fig.height = 7}
-par(mar = c(12, 6, 5, 2))
-bp4 <- barplot(tdf$hi, space = 0,
-               main = "", ylab = "",
-               col = "#F2C14E", border = "#8C6D46",
-               ylim = c(0, 100),
-               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
-
-mtext("Frecuencia porcentual (hi %)", side = 2, line = 4.5, cex = 1)
-mtext("Gas natural no asociado (Mm³/día)",  side = 1, line = 10.5, cex = 1)
-mtext("Gráfica N°4: Histograma de Frecuencias Porcentuales (global) de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-
-text(x = bp4, y = tdf$hi, labels = paste0(sprintf("%.2f", tdf$hi), "%"),
-     pos = 3, cex = 0.65, col = "#8C6D46")
-```
-
-## Gráfica N°5 — Ojivas creciente y decreciente (frecuencia absoluta)
-
-La ojiva creciente se dibuja en el límite superior de cada clase y la decreciente en el límite inferior; las dos se cruzan a la altura de n / 2, cerca de la mediana.
-
-```{r, fig.height = 7}
+```{r}
+etiquetas_clase <- paste0(formato_lim(tdf$Li), " – ", formato_lim(tdf$Ls))
 limites  <- c(tdf$Li[1], tdf$Ls)
 posicion <- seq_along(limites)
-ojiva_creciente   <- c(0, tdf$Ni_creciente)
-ojiva_decreciente <- c(tdf$Ni_decreciente, 0)
-
-par(mar = c(10, 6, 5, 2))
-plot(posicion, ojiva_creciente, type = "b", pch = 19, lwd = 2, col = "#0d2b24",
-     xaxt = "n", xlab = "", ylab = "", main = "", ylim = c(0, n * 1.05))
-lines(posicion, ojiva_decreciente, type = "b", pch = 17, lwd = 2, lty = 2, col = "#C9930A")
-grid(col = "#D8D2C5")
-axis(1, at = posicion, labels = f_num(limites), las = 2, cex.axis = 0.7)
-
-mtext("Frecuencia acumulada (Ni)",       side = 2, line = 4.5, cex = 1)
-mtext("Gas natural no asociado (Mm³/día)",     side = 1, line = 8, cex = 1)
-mtext("Gráfica N°5: Ojivas Creciente y Decreciente (Ni) de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-legend("right", legend = c("Ojiva creciente", "Ojiva decreciente"),
-       col = c("#0d2b24", "#C9930A"), lty = c(1, 2), pch = c(19, 17),
-       lwd = 2, bty = "n", cex = 0.85)
+# Ascendente en el límite superior y descendente en el inferior de cada clase
+x_asc  <- posicion[-1]
+x_desc <- posicion[-length(posicion)]
 ```
 
-## Gráfica N°6 — Ojivas creciente y decreciente (frecuencia porcentual)
+## 6.1 Histogramas de Cantidad
 
 ```{r, fig.height = 7}
-ojiva_creciente_pct   <- c(0, tdf$Hi_creciente)
-ojiva_decreciente_pct <- c(tdf$Hi_decreciente, 0)
-
-par(mar = c(10, 6, 5, 2))
-plot(posicion, ojiva_creciente_pct, type = "b", pch = 19, lwd = 2, col = "#0d2b24",
-     xaxt = "n", xlab = "", ylab = "", main = "", ylim = c(0, 105))
-lines(posicion, ojiva_decreciente_pct, type = "b", pch = 17, lwd = 2, lty = 2, col = "#C9930A")
-abline(h = 50, lty = 3, col = "#8C6D46")
-grid(col = "#D8D2C5")
-axis(1, at = posicion, labels = f_num(limites), las = 2, cex.axis = 0.7)
-
-mtext("Frecuencia porcentual acumulada (Hi %)", side = 2, line = 4.5, cex = 1)
-mtext("Gas natural no asociado (Mm³/día)",            side = 1, line = 8, cex = 1)
-mtext("Gráfica N°6: Ojivas Creciente y Decreciente (Hi %) de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
-legend("right", legend = c("Ojiva creciente", "Ojiva decreciente"),
-       col = c("#0d2b24", "#C9930A"), lty = c(1, 2), pch = c(19, 17),
-       lwd = 2, bty = "n", cex = 0.85)
+par(mar = c(11, 6, 4, 2))
+bp1 <- barplot(tdf$ni, space = 0, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, max(tdf$ni) * 1.15), axisnames = FALSE,
+        main = "Gráfica N° 1: Distribución de la cantidad de los pozos por gas natural no asociado (escala local)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp1, labels = etiquetas_clase, las = 2, cex.axis = 0.7,
+     tick = FALSE, col.axis = col_principal)
+text(x = bp1, y = tdf$ni, labels = format(tdf$ni, big.mark = ","), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Cantidad", side = 2, line = 4.5, col = col_principal)
+mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 9.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
 ```
 
-## Gráfica N°7 — Diagrama de caja
-
-```{r}
-par(mar = c(6, 4, 5, 2))
-boxplot(x_raw[x_raw > 0], horizontal = TRUE, log = "x",
-        col = "#FBEFC8", border = "#0d2b24",
-        outcol = "#8C6D46", pch = 19, cex = 0.5)
-
-mtext("Gas natural no asociado (Mm³/día, escala logarítmica; pozos con valor mayor que 0)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°7: Diagrama de Caja de la Variable Gas natural no asociado",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```{r, fig.height = 7}
+par(mar = c(11, 6, 4, 2))
+bp2 <- barplot(tdf$ni, space = 0, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, N), axisnames = FALSE,
+        main = "Gráfica N° 2: Distribución de la cantidad de los pozos por gas natural no asociado (escala global)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp2, labels = etiquetas_clase, las = 2, cex.axis = 0.7,
+     tick = FALSE, col.axis = col_principal)
+text(x = bp2, y = tdf$ni, labels = format(tdf$ni, big.mark = ","), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Cantidad", side = 2, line = 4.5, col = col_principal)
+mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 9.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
 ```
 
-# Tabla de Indicadores
+## 6.2 Histogramas Porcentuales
 
-Para la variable cuantitativa continua **Gas natural no asociado** se calculan las medidas de tendencia central (media, mediana y moda), de dispersión (varianza, desviación estándar y coeficiente de variación) y de forma (asimetría y curtosis), además del número de valores atípicos.
+```{r, fig.height = 7}
+par(mar = c(11, 6, 4, 2))
+bp3 <- barplot(tdf$hi_pct, space = 0, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, max(tdf$hi_pct) * 1.15), axisnames = FALSE,
+        main = "Gráfica N° 3: Distribución porcentual de los pozos por gas natural no asociado (escala local)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp3, labels = etiquetas_clase, las = 2, cex.axis = 0.7,
+     tick = FALSE, col.axis = col_principal)
+text(x = bp3, y = tdf$hi_pct, labels = sprintf("%.2f%%", tdf$hi_pct), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Porcentaje (%)", side = 2, line = 4.5, col = col_principal)
+mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 9.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
+```
+
+```{r, fig.height = 7}
+par(mar = c(11, 6, 4, 2))
+bp4 <- barplot(tdf$hi_pct, space = 0, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, 100), axisnames = FALSE,
+        main = "Gráfica N° 4: Distribución porcentual de los pozos por gas natural no asociado (escala global)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp4, labels = etiquetas_clase, las = 2, cex.axis = 0.7,
+     tick = FALSE, col.axis = col_principal)
+text(x = bp4, y = tdf$hi_pct, labels = sprintf("%.2f%%", tdf$hi_pct), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Porcentaje (%)", side = 2, line = 4.5, col = col_principal)
+mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 9.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
+```
+
+## 6.3 Diagrama de Cajas (Boxplot)
+
+```{r, fig.height = 4.5}
+par(mar = c(5, 3, 4, 2))
+boxplot(x_raw[x_raw > 0], horizontal = TRUE, log = "x", col = col_claro, border = col_barras,
+        outcol = col_principal, pch = 19, cex = 0.5, boxwex = 0.5, axes = FALSE,
+        main = "Gráfica N° 5: Distribución de gas natural no asociado en los pozos terrestres",
+        cex.main = 0.95, col.main = col_principal)
+axis(1, col = col_principal, col.axis = col_principal)
+mtext("Gas natural no asociado (Mm³/día, escala logarítmica; pozos con valor mayor que 0)", side = 1, line = 3, col = col_principal)
+grid(nx = NULL, ny = NA, col = col_grid, lty = "dotted")
+```
+
+## 6.4 Ojivas
+
+La ojiva ascendente se dibuja en el límite superior de cada clase y la descendente en el límite inferior; las dos se cruzan a la altura del 50 %, cerca de la mediana.
+
+```{r, fig.height = 7}
+par(mar = c(10, 6, 4, 2))
+# Variable continua: la ojiva se dibuja con LÍNEAS que unen los puntos
+plot(x_asc, tdf$Ni_asc, type = "o", pch = 19, lwd = 2, col = col_barras,
+     xlim = range(c(x_asc, x_desc)), ylim = c(0, N * 1.05),
+     xlab = "", ylab = "", axes = FALSE,
+     main = "Gráfica N° 6: Distribución acumulada de la cantidad de los pozos por gas natural no asociado",
+     cex.main = 0.95, col.main = col_principal)
+lines(x_desc, tdf$Ni_desc, type = "o", pch = 17, lwd = 2, lty = 2, col = col_principal)
+axis(1, at = posicion, labels = formato_lim(limites), las = 2, cex.axis = 0.7, col = col_principal, col.axis = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+mtext("Cantidad acumulada", side = 2, line = 4.5, col = col_principal)
+mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 8, col = col_principal)
+legend("right", legend = c("Ascendente", "Descendente"), pch = c(19, 17), lty = c(1, 2),
+       lwd = 2, col = c(col_barras, col_principal), cex = 0.85, bty = "n")
+grid(nx = NULL, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
+```
+
+```{r, fig.height = 7}
+par(mar = c(10, 6, 4, 2))
+# Variable continua: la ojiva se dibuja con LÍNEAS que unen los puntos
+plot(x_asc, tdf$Hi_asc, type = "o", pch = 19, lwd = 2, col = col_barras,
+     xlim = range(c(x_asc, x_desc)), ylim = c(0, 1.05),
+     xlab = "", ylab = "", axes = FALSE,
+     main = "Gráfica N° 7: Distribución acumulada porcentual de los pozos por gas natural no asociado",
+     cex.main = 0.95, col.main = col_principal)
+lines(x_desc, tdf$Hi_desc, type = "o", pch = 17, lwd = 2, lty = 2, col = col_principal)
+axis(1, at = posicion, labels = formato_lim(limites), las = 2, cex.axis = 0.7, col = col_principal, col.axis = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal, at = seq(0, 1, 0.2), labels = paste0(seq(0, 100, 20), "%"))
+mtext("Porcentaje acumulado", side = 2, line = 4.5, col = col_principal)
+mtext("Gas natural no asociado (Mm³/día)", side = 1, line = 8, col = col_principal)
+legend("right", legend = c("Ascendente", "Descendente"), pch = c(19, 17), lty = c(1, 2),
+       lwd = 2, col = c(col_barras, col_principal), cex = 0.85, bty = "n")
+grid(nx = NULL, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
+```
+
+# 7.- Indicadores Estadísticos
+
+Gas natural no asociado es cuantitativa continua de escala de razón (sección 3): se calculan tendencia central, dispersión, forma y valores atípicos.
 
 ```{r}
 # Tendencia central
 media   <- mean(x_raw)
 mediana <- median(x_raw)
-# Moda: marca de clase de la clase modal (la de mayor frecuencia)
-fila_modal <- which.max(tdf$ni)
-moda       <- tdf$MC[fila_modal]
+moda    <- tdf$MC[fila_modal]   # marca de clase de la clase modal
 
 # Dispersión
 varianza <- var(x_raw)
 desv     <- sd(x_raw)
-cv       <- desv / media * 100
+cv       <- (desv / abs(media)) * 100
 
-# Forma: coeficiente de asimetría y curtosis
+# Forma: asimetría y curtosis en exceso (normal = 0), equivalentes a e1071 con type = 2
 m2 <- mean((x_raw - media)^2)
 m3 <- mean((x_raw - media)^3)
 m4 <- mean((x_raw - media)^4)
@@ -560,7 +591,11 @@ curtosis  <- ((n + 1) * (m4 / m2^2 - 3) + 6) * (n - 1) / ((n - 2) * (n - 3))
 q1  <- unname(quantile(x_raw, 0.25))
 q3  <- unname(quantile(x_raw, 0.75))
 ric <- q3 - q1
-atipicos <- sum(x_raw < q1 - 1.5 * ric | x_raw > q3 + 1.5 * ric)
+datos_atipicos <- x_raw[x_raw < q1 - 1.5 * ric | x_raw > q3 + 1.5 * ric]
+atipicos <- length(datos_atipicos)
+texto_atipicos <- if (atipicos > 0) {
+  paste0(format(atipicos, big.mark = ","), " [", f_num(min(datos_atipicos)), "; ", f_num(max(datos_atipicos)), "]")
+} else "0 [Sin outliers]"
 
 # Homogeneidad: conjunto homogéneo si C.V. <= 30 %
 tipo_conjunto <- if (cv <= 30) "homogéneo" else "heterogéneo"
@@ -574,61 +609,45 @@ zona <- if (asimetria > 0.5) {
   "en la parte central"
 }
 
-# Tabla de indicadores (horizontal)
-tabla_indicadores <- data.frame(
-  "Variable"         = "Gas natural no asociado",
-  "n"                = format(n, big.mark = ","),
-  "Mínimo"           = f_num(min(x_raw)),
-  "Máximo"           = f_num(max(x_raw)),
-  "Media"            = f_num(media),
-  "Mediana"          = f_num(mediana),
-  "Moda"             = f_num(moda),
-  "Varianza"         = f_num(varianza),
-  "Desv. estándar"   = f_num(desv),
-  "C.V. (%)"         = sprintf("%.2f", cv),
-  "Asimetría"        = sprintf("%.2f", asimetria),
-  "Curtosis"         = sprintf("%.2f", curtosis),
-  "Valores atípicos" = format(atipicos, big.mark = ","),
-  check.names = FALSE
+indicadores <- data.frame(
+  Variable  = "Gas natural no asociado (Mm³/día)",
+  Rango     = paste0("[", f_num(min(x_raw)), "; ", f_num(max(x_raw)), "]"),
+  Media     = f_num(media),
+  Mediana   = f_num(mediana),
+  Moda      = f_num(moda),
+  Varianza  = f_num(varianza),
+  Desv      = f_num(desv),
+  CV        = sprintf("%.2f", cv),
+  Asimetria = sprintf("%.4f", asimetria),
+  Curtosis  = sprintf("%.4f", curtosis),
+  Atipicos  = texto_atipicos
 )
 
-tabla_indicadores %>%
+indicadores %>%
   gt() %>%
-  tab_header(
-    title    = md("**Tabla N°2: Indicadores Estadísticos**"),
-    subtitle = md("*Variable Cuantitativa Continua: Gas natural no asociado (Mm³/día)*")
+  tab_header(title = md("**Cuadro N° 3: Indicadores estadísticos de Gas natural no asociado (Mm³/día), Brasil, enero de 2023**")) %>%
+  tab_spanner(label = "Variable", columns = c(Variable, Rango)) %>%
+  tab_spanner(label = "Tendencia central", columns = c(Media, Mediana, Moda)) %>%
+  tab_spanner(label = "Dispersión", columns = c(Varianza, Desv, CV)) %>%
+  tab_spanner(label = "Forma", columns = c(Asimetria, Curtosis)) %>%
+  tab_spanner(label = "Valores atípicos", columns = Atipicos) %>%
+  cols_label(
+    Variable = "Variable", Rango = "Rango",
+    Media = "Media (X̄)", Mediana = "Mediana (Me)", Moda = "Moda (Mo)",
+    Varianza = "Varianza (S²)", Desv = "Desv. Est. (S)", CV = "C.V. (%)",
+    Asimetria = "Asimetría (As)", Curtosis = "Curtosis (K)", Atipicos = "Outliers [Intervalo]"
   ) %>%
-  cols_align(align = "center", columns = everything()) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tabla_indicadores), by = 2))
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(100),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(12),
-    data_row.padding           = px(6)
-  )
+  tab_footnote(footnote = paste0(
+    "Registros válidos (N): ", format(n, big.mark = ","),
+    "  |  Clases (k): ", nrow(tdf),
+    "  |  Amplitud: ", "log₁₀ igual en todas las clases",
+    "  |  Q1: ", f_num(q1), "  |  Q3: ", f_num(q3), "."
+  )) %>%
+  tab_footnote(footnote = "La moda se calcula como la marca de clase del intervalo de mayor frecuencia. La curtosis se expresa en exceso respecto a la normal (K = 0).") %>%
+  estilo_cuadro(con_grupos = TRUE)
 ```
 
-# Conclusión
+# 8.- Conclusión
 
 La variable **Gas natural no asociado** fluctúa entre `r f_num(min(x_raw))` y `r f_num(max(x_raw))` Mm³/día, y sus valores giran en torno a una media de `r f_num(media)` Mm³/día (mediana de `r f_num(mediana)` Mm³/día), con una desviación estándar de `r f_num(desv)` Mm³/día, siendo un conjunto de valores **`r tipo_conjunto`** (C.V. = `r sprintf("%.2f", cv)` %). Los valores se concentran `r zona` de la variable, con `r format(atipicos, big.mark = ",")` valores atípicos. Por lo tanto, el comportamiento de la variable es **perjudicial** para la producción de gas: la gran mayoría de los pozos no produce gas no asociado; solo lo aportan unos pocos pozos de gas.
 

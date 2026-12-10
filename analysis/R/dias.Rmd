@@ -1,5 +1,5 @@
 ---
-title: "Días equivalentes completos"
+title: "Análisis estadístico de Días equivalentes completos"
 subtitle: "Pozos terrestres de Brasil · ANP · enero de 2023"
 author: "Grupo Brasil · Universidad Central del Ecuador"
 date: "`r format(Sys.Date(), '%d-%m-%Y')`"
@@ -7,23 +7,22 @@ output:
   html_document:
     toc: true
     toc_float: true
-    number_sections: true
+    number_sections: false
     code_folding: show
     theme: readable
     highlight: tango
 ---
 
 ```{css, echo=FALSE}
-body { background-color: #F5F0E6; }
-h1.title { color: #0d2b24; font-weight: 700; }
-h3.subtitle, h4.author, h4.date { color: #8C6D46; }
-h1, h2, h3 { color: #0B221E; }
-.section.level1 { background-color: #EDEAE4; padding: 4px 16px 12px; border-radius: 8px; margin-bottom: 22px; }
-.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #8C6D46; border-color: #8C6D46; color: #F5F0E6; }
-.tocify { border-color: #F2C14E; }
-pre { background-color: #F5F0E6; border: 1px solid #F2C14E; }
-pre.r { border-left: 4px solid #0d2b24; }
-.btn-default { color: #0d2b24; border-color: #F2C14E; }
+body { background-color: #FFFBFA; }
+h1.title { color: #B22A12; font-weight: 700; }
+h3.subtitle, h4.author, h4.date { color: #E5533D; }
+h1, h2, h3 { color: #B22A12; }
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus { background-color: #FF6347; border-color: #FF6347; color: #FFFFFF; }
+.tocify { border-color: #FFC9BD; }
+pre { background-color: #FFFBFA; border: 1px solid #FFC9BD; }
+pre.r { border-left: 4px solid #FF6347; }
+.btn-default { color: #B22A12; border-color: #FFC9BD; }
 ```
 
 ```{r setup, include=FALSE}
@@ -31,17 +30,78 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
                       fig.align = "center", fig.width = 10, fig.height = 6)
 ```
 
-# Configuración y Carga de Datos
+# 1.- Carga de Librerías
+
+Se cargan las librerías del análisis (si alguna falta, se instala), se define la paleta de un solo color (**tomate**) y la función que da el mismo formato a todos los cuadros.
+
+```{r}
+paquetes <- c("readr", "dplyr", "gt", "DT")
+faltan <- paquetes[!paquetes %in% rownames(installed.packages())]
+if (length(faltan) > 0) install.packages(faltan, repos = "https://cloud.r-project.org")
+invisible(lapply(paquetes, library, character.only = TRUE))
+
+autor  <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
+fuente <- "Fuente: ANP — Producción de petróleo y gas natural por pozo en tierra, enero de 2023."
+
+# Paleta de un solo color (tonos de tomate) para cuadros y gráficas
+col_principal <- "#B22A12"   # títulos, ejes y textos (tomate oscuro)
+col_barras    <- "#FF6347"   # barras, cajas, puntos y líneas (tomate)
+col_claro     <- "#FFE1DA"   # resaltado de la moda
+col_total     <- "#FFC2B3"   # fila TOTAL
+col_grid      <- "#FAD4CB"   # cuadrícula
+
+# Formato común de los cuadros (gt)
+estilo_cuadro <- function(tabla_gt, fila_total = NULL, fila_moda = NULL, con_grupos = FALSE) {
+  t <- tabla_gt %>%
+    cols_align(align = "center", columns = everything()) %>%
+    tab_style(
+      style = list(cell_fill(color = col_principal), cell_text(color = "white", weight = "bold")),
+      locations = cells_title()
+    ) %>%
+    tab_style(
+      style = list(cell_fill(color = col_barras), cell_text(color = "white", weight = "bold")),
+      locations = cells_column_labels()
+    )
+  if (con_grupos) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_barras), cell_text(color = "white", weight = "bold")),
+      locations = cells_column_spanners()
+    )
+  }
+  if (!is.null(fila_moda)) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_claro), cell_text(weight = "bold")),
+      locations = cells_body(rows = fila_moda)
+    )
+  }
+  if (!is.null(fila_total)) {
+    t <- t %>% tab_style(
+      style = list(cell_fill(color = col_total), cell_text(weight = "bold")),
+      locations = cells_body(rows = fila_total)
+    )
+  }
+  t %>%
+    opt_row_striping() %>%
+    tab_options(
+      table.font.size                   = px(13),
+      heading.align                     = "left",
+      heading.title.font.size           = px(15),
+      data_row.padding                  = px(6),
+      table.border.top.color            = col_principal,
+      table.border.bottom.color         = col_principal,
+      column_labels.border.bottom.color = col_principal
+    ) %>%
+    tab_source_note(source_note = md(paste0("*", fuente, " Elaboración: ", autor, ".*")))
+}
+
+cat(sprintf("library(%s)\n", paquetes), sep = "")
+```
+
+# 2.- Carga de Datos
 
 Se carga el archivo de producción de petróleo y gas natural por pozo **en tierra** de Brasil, publicado por la **ANP** (Agência Nacional do Petróleo, Gás Natural e Biocombustíveis), correspondiente a **enero de 2023**. El archivo debe estar en la misma carpeta que este documento; si no se encuentra, se abre una ventana para elegirlo.
 
 ```{r}
-library(readr)
-library(dplyr)
-library(gt)
-library(DT)
-
-autor <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
 
 ruta_archivo <- "../data/2023_01_producao_Terra.csv"
 if (!file.exists(ruta_archivo)) ruta_archivo <- file.choose()
@@ -54,7 +114,7 @@ datos_brasil <- read_delim(
   locale    = locale(encoding = "UTF-8")
 )
 
-cat("Base de datos cargada correctamente.\n")
+cat("Carga exitosa:", nrow(datos_brasil), "filas leídas y", ncol(datos_brasil), "columnas | Separador: ;\n")
 ```
 
 Las tres primeras filas del archivo son encabezados (el nombre de la columna y dos subencabezados), por eso se leen las columnas por posición y se conservan solo las filas del período **2023/01**. Los números usan coma decimal y punto de miles.
@@ -145,7 +205,8 @@ datatable(
 )
 ```
 
-# Extracción y Limpieza de la Variable
+
+# 3.- Selección de variable
 
 Se realiza el aislamiento y limpieza de la variable **Días equivalentes completos** (derivada de las horas de producción: la parte entera de las horas del pozo divididas entre 24). Se descartan los pozos sin dato (`NA`). No son días calendario efectivamente trabajados, sino el equivalente en días completos de las horas reportadas.
 
@@ -171,10 +232,10 @@ if (n == 0) {
 
 f_num <- function(x, d = 2) formatC(x, format = "f", digits = d, big.mark = ",")
 
-cat("Observaciones válidas:", n, "\n")
 cat("Sin dato:", sum(is.na(pozos$dias)), "\n")
-cat("Valores únicos:", length(unique(x_raw)), "\n")
 cat("Ceros:", sum(x_raw == 0), "\n")
+cat("Registros válidos (N):", n, "pozos | Valores en 0:", sum(x_raw == 0), "\n")
+cat("Mínimo:", min(x_raw), "| Máximo:", max(x_raw), "\n")
 ```
 
 
@@ -200,249 +261,235 @@ datatable(
 )
 ```
 
-# Identificación de la Variable
-
-Se presenta la ficha técnica de identificación de la variable, especificando su naturaleza estadística y su fuente de origen.
+**Escala:** La variable cuenta días completos: toma valores enteros de 0 a 31 y el cero significa ausencia de producción. Por eso, días equivalentes completos es una variable **cuantitativa discreta en escala de razón**.
 
 ```{r}
-tabla_id <- data.frame(
-  Criterio = c(
-    "Nombre", "Nombre técnico", "Tipo", "Subtipo",
-    "Dominio", "Rango", "Unidad", "Escala", "Fuente"
-  ),
-  Clasificacion = c(
-    "Días equivalentes completos",
-    "Derivada de Tempo de Produção (hs por mês)",
-    "Cuantitativa",
-    "Discreta",
-    "{0, 1, 2, …, 31}",
-    paste0("[", f_num(min(x_raw)), " ; ", f_num(max(x_raw)), "] días"),
-    "días",
-    "Razón",
-    "Cálculo propio a partir de las horas de producción (ANP)"
-  )
+resumen_variable <- data.frame(
+  "VARIABLE"              = "Días equivalentes completos (Derivada de Tempo de Produção (hs por mês))",
+  "TIPO"                  = "Cuantitativa discreta",
+  "ESCALA DE MEDICIÓN"    = "Razón",
+  "UNIDAD DE MEDIDA"      = "días",
+  "UNIDAD DE ANÁLISIS"    = "Pozo terrestre",
+  "REGISTROS VÁLIDOS (N)" = format(n, big.mark = ","),
+  check.names = FALSE
 )
 
-tabla_id %>%
+resumen_variable %>%
   gt() %>%
-  tab_header(
-    title = md("**Identificación de la Variable**")
-  ) %>%
-  cols_label(
-    Criterio      = md("**Criterio**"),
-    Clasificacion = md("**Clasificación**")
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tabla_id), by = 2))
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(70),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
-    data_row.padding           = px(6)
-  )
+  tab_header(title = md("**Resumen de la variable seleccionada**")) %>%
+  estilo_cuadro()
 ```
 
-**Justificación:** La variable cuenta días completos: toma valores enteros de 0 a 31 y el cero significa ausencia de producción. Corresponde a una variable cuantitativa discreta en escala de razón.
+# 4.- Frecuencia
 
-# Tabla de Distribución de Frecuencias
-
-Como la variable es discreta y toma pocos valores distintos (de 0 a 31 días), la tabla se construye **valor por valor**, con frecuencias absolutas (ni), porcentuales (hi%) y acumuladas (Ni, Hi%).
+La variable es discreta y toma pocos valores enteros (de 0 a 31 días), por eso **no se agrupa en clases**: se cuenta cuántos pozos tienen cada valor.
 
 ```{r}
-# 1. Frecuencias absolutas por valor
-frecuencias_base <- as.data.frame(table(x_raw), stringsAsFactors = FALSE)
-names(frecuencias_base) <- c("Valor", "Frecuencia_ni")
-frecuencias_base$Valor <- as.numeric(frecuencias_base$Valor)
+# Frecuencia absoluta de cada valor de la variable (de 0 a 31 días)
+tdf_base <- as.data.frame(table(x_raw), stringsAsFactors = FALSE)
+names(tdf_base) <- c("Valor", "ni")
+tdf_base$Valor <- as.numeric(tdf_base$Valor)
+tdf_base <- tdf_base %>% arrange(Valor)
 
-# 2. Porcentaje y frecuencias acumuladas
-tabla_final <- frecuencias_base %>%
-  arrange(Valor) %>%
+# Frecuencias relativas y acumuladas (ascendentes y descendentes)
+tdf <- tdf_base %>%
   mutate(
-    Porcentaje_hi = (Frecuencia_ni / sum(Frecuencia_ni)) * 100,
-    Frecuencia_Ni = cumsum(Frecuencia_ni),
-    Porcentaje_Hi = cumsum(Porcentaje_hi)
+    hi      = ni / sum(ni),
+    hi_pct  = hi * 100,
+    Ni_asc  = cumsum(ni),
+    Hi_asc  = cumsum(hi),
+    Ni_desc = rev(cumsum(rev(ni))),
+    Hi_desc = rev(cumsum(rev(hi)))
   )
 
-# 3. Fila TOTAL y formateo
-resultado <- bind_rows(
-  tabla_final %>% mutate(
-    Valor         = as.character(Valor),
-    Porcentaje_hi = sprintf("%.2f", Porcentaje_hi),
-    Frecuencia_Ni = as.character(Frecuencia_Ni),
-    Porcentaje_Hi = sprintf("%.2f", Porcentaje_Hi)
+N <- sum(tdf$ni)
+stopifnot(N == n)
+
+fila_modal  <- which.max(tdf$ni)
+fila_50     <- which(tdf$Hi_asc >= 0.5)[1]
+cat("Valores o clases de la tabla:", nrow(tdf), "| Total (N):", N, "\n")
+```
+
+# 5.- Tabla de distribución de frecuencia
+
+```{r}
+tabla_final <- bind_rows(
+  tdf %>% transmute(
+    Valor   = as.character(Valor),
+    ni      = format(ni, big.mark = ",", trim = TRUE),
+    hi      = sprintf("%.4f", hi),
+    hi_pct  = sprintf("%.2f", hi_pct),
+    Ni_asc  = format(Ni_asc, big.mark = ",", trim = TRUE),
+    Hi_asc  = sprintf("%.4f", Hi_asc),
+    Ni_desc = format(Ni_desc, big.mark = ",", trim = TRUE),
+    Hi_desc = sprintf("%.4f", Hi_desc)
   ),
   data.frame(
-    Valor         = "TOTAL",
-    Frecuencia_ni = sum(tabla_final$Frecuencia_ni),
-    Porcentaje_hi = sprintf("%.2f", sum(tabla_final$Porcentaje_hi)),
-    Frecuencia_Ni = "—",
-    Porcentaje_Hi = "—"
+    Valor = "TOTAL", ni = format(N, big.mark = ",", trim = TRUE),
+    hi = sprintf("%.4f", sum(tdf$hi)), hi_pct = sprintf("%.2f", sum(tdf$hi_pct)),
+    Ni_asc = "", Hi_asc = "", Ni_desc = "", Hi_desc = ""
   )
 )
 
-# 4. Tabla GT
-resultado %>%
+tabla_final %>%
   gt() %>%
-  tab_header(
-    title    = md("**Tabla N°1: Distribución de Frecuencias**"),
-    subtitle = md("*Variable Cuantitativa Discreta: Días equivalentes completos*")
-  ) %>%
+  tab_header(title = md("**Cuadro N° 1: Distribución de frecuencias de los pozos según días equivalentes completos, Brasil, enero de 2023**")) %>%
+  tab_spanner(label = "Frecuencias acumuladas", columns = c(Ni_asc, Hi_asc, Ni_desc, Hi_desc)) %>%
   cols_label(
-    Valor         = md("**Días equivalentes completos**"),
-    Frecuencia_ni = md("**Frecuencia (ni)**"),
-    Porcentaje_hi = md("**Porcentaje (hi%)**"),
-    Frecuencia_Ni = md("**Frec. acumulada (Ni)**"),
-    Porcentaje_Hi = md("**Porc. acumulado (Hi%)**")
+    Valor   = "DÍAS (xᵢ)",
+    ni      = "nᵢ (FA)",
+    hi      = "hᵢ (FR)",
+    hi_pct  = "hᵢ (%)",
+    Ni_asc  = "Nᵢ (FAAa)",
+    Hi_asc  = "Hᵢ (FRAa)",
+    Ni_desc = "Nᵢ (FAAd)",
+    Hi_desc = "Hᵢ (FRAd)"
   ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(resultado), by = 2))
-  ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#FBEFC8"),
-      cell_text(weight = "bold")
-    ),
-    locations = cells_body(
-      rows    = Valor == "TOTAL",
-      columns = everything()
-    )
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(75),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
-    data_row.padding           = px(6)
-  )
+  estilo_cuadro(fila_total = nrow(tabla_final), fila_moda = fila_modal, con_grupos = TRUE)
 ```
 
-# Representación Gráfica
+FA: frecuencia absoluta; FR: frecuencia relativa; FAAa y FRAa: frecuencias acumuladas **ascendentes** (desde el valor más bajo); FAAd y FRAd: frecuencias acumuladas **descendentes** (desde el valor más alto).
 
-Se presentan cuatro gráficas en tonos amarillo y verde claro para la variable discreta **Días equivalentes completos**.
+**Interpretación:** el valor con mayor concentración es **`r tdf$Valor[fila_modal]`**, con `r format(tdf$ni[fila_modal], big.mark = ",")` pozos (`r sprintf("%.2f", tdf$hi_pct[fila_modal])` % de los `r format(N, big.mark = ",")` registros válidos). Hasta el valor **`r tdf$Valor[fila_50]`** se acumula al menos el 50 % de los pozos.
 
-## Gráfica N°1 — Diagrama de bastones (frecuencia absoluta)
+# 6.- Gráficos de distribución de frecuencia
 
-```{r}
-par(mar = c(6, 6, 5, 2))
-plot(tabla_final$Valor, tabla_final$Frecuencia_ni,
-     type = "h", lwd = 8, lend = 1, col = "#F2C14E",
-     xlab = "", ylab = "",
-     ylim = c(0, max(tabla_final$Frecuencia_ni) * 1.15),
-     xaxt = "n")
-points(tabla_final$Valor, tabla_final$Frecuencia_ni, pch = 19, col = "#0d2b24")
-axis(1, at = tabla_final$Valor, labels = tabla_final$Valor, cex.axis = 0.8)
+Se presentan siete gráficas, todas en color tomate: barras de cantidad y porcentuales (escala local y global), diagrama de caja y ojivas. Por ser una variable **discreta**, se usan barras separadas (no histograma) y las ojivas se dibujan **solo con puntos**, sin líneas que los unan, porque entre un valor y el siguiente no existen valores intermedios.
 
-mtext("Frecuencia (ni)",          side = 2, line = 4.5, cex = 1)
-mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°1: Diagrama de Bastones de la Variable Días equivalentes completos",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+## 6.1 Diagramas de Barras de Cantidad
 
-text(x = tabla_final$Valor, y = tabla_final$Frecuencia_ni,
-     labels = format(tabla_final$Frecuencia_ni, big.mark = ","),
-     pos = 3, cex = 0.7, col = "#C9930A")
+```{r, fig.height = 6.5}
+par(mar = c(6, 6, 4, 2))
+bp1 <- barplot(tdf$ni, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, max(tdf$ni) * 1.15), axisnames = FALSE,
+        main = "Gráfica N° 1: Cantidad de pozos según días equivalentes completos (escala local)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp1, labels = tdf$Valor, tick = FALSE, cex.axis = 0.75, col.axis = col_principal)
+text(x = bp1, y = tdf$ni, labels = format(tdf$ni, big.mark = ","), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Cantidad de pozos", side = 2, line = 4.5, col = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
 ```
 
-## Gráfica N°2 — Barras de porcentaje
-
-```{r}
-par(mar = c(6, 6, 5, 2))
-bp2 <- barplot(tabla_final$Porcentaje_hi,
-               main      = "",
-               ylab      = "Porcentaje %",
-               col       = c("#F2C14E", "#FBEFC8"),
-               border    = "#8C6D46",
-               ylim      = c(0, max(tabla_final$Porcentaje_hi) * 1.2),
-               names.arg = tabla_final$Valor,
-               cex.names = 0.8,
-               las       = 1)
-
-mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°2: Distribución Porcentual de la Variable Días equivalentes completos",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```{r, fig.height = 6.5}
+par(mar = c(6, 6, 4, 2))
+bp2 <- barplot(tdf$ni, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, N), axisnames = FALSE,
+        main = "Gráfica N° 2: Cantidad de pozos según días equivalentes completos (escala global)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp2, labels = tdf$Valor, tick = FALSE, cex.axis = 0.75, col.axis = col_principal)
+text(x = bp2, y = tdf$ni, labels = format(tdf$ni, big.mark = ","), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Cantidad de pozos", side = 2, line = 4.5, col = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
 ```
 
-## Gráfica N°3 — Ojiva escalonada (Hi%)
+## 6.2 Diagramas de Barras Porcentual
 
-```{r}
-par(mar = c(6, 6, 5, 2))
-plot(stepfun(tabla_final$Valor, c(0, tabla_final$Porcentaje_Hi)),
-     main = "", xlab = "", ylab = "Porcentaje acumulado (Hi%)",
-     col = "#8C6D46", lwd = 2, verticals = FALSE, pch = 19,
-     ylim = c(0, 105))
-abline(h = 50, lty = 2, col = "#0d2b24")
-grid(col = "#D8D2C5")
-
-mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°3: Ojiva Escalonada de la Variable Días equivalentes completos",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```{r, fig.height = 6.5}
+par(mar = c(6, 6, 4, 2))
+bp3 <- barplot(tdf$hi_pct, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, max(tdf$hi_pct) * 1.15), axisnames = FALSE,
+        main = "Gráfica N° 3: Porcentaje de pozos según días equivalentes completos (escala local)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp3, labels = tdf$Valor, tick = FALSE, cex.axis = 0.75, col.axis = col_principal)
+text(x = bp3, y = tdf$hi_pct, labels = sprintf("%.2f%%", tdf$hi_pct), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Porcentaje (%)", side = 2, line = 4.5, col = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
 ```
 
-## Gráfica N°4 — Diagrama de caja
-
-```{r}
-par(mar = c(6, 4, 5, 2))
-boxplot(x_raw, horizontal = TRUE,
-        col = "#FBEFC8", border = "#0d2b24",
-        outcol = "#8C6D46", pch = 19, cex = 0.6)
-
-mtext("Días equivalentes completos (días)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°4: Diagrama de Caja de la Variable Días equivalentes completos",
-      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+```{r, fig.height = 6.5}
+par(mar = c(6, 6, 4, 2))
+bp4 <- barplot(tdf$hi_pct, col = col_barras, border = "white", axes = FALSE,
+        ylim = c(0, 100), axisnames = FALSE,
+        main = "Gráfica N° 4: Porcentaje de pozos según días equivalentes completos (escala global)",
+        cex.main = 0.95, col.main = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+axis(1, at = bp4, labels = tdf$Valor, tick = FALSE, cex.axis = 0.75, col.axis = col_principal)
+text(x = bp4, y = tdf$hi_pct, labels = sprintf("%.2f%%", tdf$hi_pct), pos = 3, cex = 0.6, font = 2, col = col_principal)
+mtext("Porcentaje (%)", side = 2, line = 4.5, col = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, col = col_principal)
+grid(nx = NA, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
 ```
 
-# Tabla de Indicadores
+## 6.3 Diagrama de Cajas (Boxplot)
 
-Para la variable cuantitativa discreta **Días equivalentes completos** se calculan las medidas de tendencia central (media, mediana y moda), de dispersión (varianza, desviación estándar y coeficiente de variación) y de forma (asimetría y curtosis), además del número de valores atípicos.
+```{r, fig.height = 4.5}
+par(mar = c(5, 3, 4, 2))
+boxplot(x_raw, horizontal = TRUE, col = col_claro, border = col_barras,
+        outcol = col_principal, pch = 19, cex = 0.6, boxwex = 0.5, axes = FALSE,
+        main = "Gráfica N° 5: Diagrama de caja de los días equivalentes completos",
+        cex.main = 0.95, col.main = col_principal)
+axis(1, col = col_principal, col.axis = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3, col = col_principal)
+grid(nx = NULL, ny = NA, col = col_grid, lty = "dotted")
+```
+
+## 6.4 Ojivas
+
+```{r, fig.height = 6.5}
+par(mar = c(6, 6, 4, 2))
+x_pos <- seq_along(tdf$Valor)
+# Variable discreta: la ojiva se dibuja SOLO CON PUNTOS (sin líneas que los unan)
+plot(x_pos, tdf$Ni_asc, type = "p", pch = 19, cex = 1.3, col = col_barras,
+     xlab = "", ylab = "", ylim = c(0, N * 1.05), axes = FALSE,
+     main = "Gráfica N° 6: Distribución acumulada de la cantidad de pozos según días equivalentes completos",
+     cex.main = 0.95, col.main = col_principal)
+points(x_pos, tdf$Ni_desc, pch = 17, cex = 1.3, col = col_principal)
+axis(1, at = x_pos, labels = tdf$Valor, cex.axis = 0.75, col = col_principal, col.axis = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal)
+mtext("Cantidad de pozos acumulada", side = 2, line = 4.5, col = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, col = col_principal)
+legend("right", legend = c("Ascendente", "Descendente"), pch = c(19, 17),
+       col = c(col_barras, col_principal), pt.cex = 1.3, cex = 0.85, bty = "n")
+grid(nx = NULL, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
+```
+
+```{r, fig.height = 6.5}
+par(mar = c(6, 6, 4, 2))
+x_pos <- seq_along(tdf$Valor)
+# Variable discreta: la ojiva se dibuja SOLO CON PUNTOS (sin líneas que los unan)
+plot(x_pos, tdf$Hi_asc, type = "p", pch = 19, cex = 1.3, col = col_barras,
+     xlab = "", ylab = "", ylim = c(0, 1.05), axes = FALSE,
+     main = "Gráfica N° 7: Distribución acumulada porcentual de pozos según días equivalentes completos",
+     cex.main = 0.95, col.main = col_principal)
+points(x_pos, tdf$Hi_desc, pch = 17, cex = 1.3, col = col_principal)
+axis(1, at = x_pos, labels = tdf$Valor, cex.axis = 0.75, col = col_principal, col.axis = col_principal)
+axis(2, las = 1, col = col_principal, col.axis = col_principal, at = seq(0, 1, 0.2), labels = paste0(seq(0, 100, 20), "%"))
+mtext("Porcentaje acumulado", side = 2, line = 4.5, col = col_principal)
+mtext("Días equivalentes completos (días)", side = 1, line = 3.5, col = col_principal)
+legend("right", legend = c("Ascendente", "Descendente"), pch = c(19, 17),
+       col = c(col_barras, col_principal), pt.cex = 1.3, cex = 0.85, bty = "n")
+grid(nx = NULL, ny = NULL, col = col_grid, lty = "dotted")
+box(bty = "l", col = col_principal)
+```
+
+# 7.- Indicadores Estadísticos
+
+Días equivalentes completos es cuantitativa discreta de escala de razón (sección 3): se calculan tendencia central, dispersión, forma y valores atípicos.
 
 ```{r}
 # Tendencia central
 media   <- mean(x_raw)
 mediana <- median(x_raw)
-# Moda: valor con mayor frecuencia
-moda    <- as.numeric(names(which.max(table(x_raw))))
+t_moda  <- table(x_raw)
+moda    <- as.numeric(names(t_moda)[which.max(t_moda)])
 
 # Dispersión
 varianza <- var(x_raw)
 desv     <- sd(x_raw)
-cv       <- desv / media * 100
+cv       <- (desv / abs(media)) * 100
 
-# Forma: coeficiente de asimetría y curtosis
+# Forma: asimetría y curtosis en exceso (normal = 0), equivalentes a e1071 con type = 2
 m2 <- mean((x_raw - media)^2)
 m3 <- mean((x_raw - media)^3)
 m4 <- mean((x_raw - media)^4)
@@ -453,7 +500,11 @@ curtosis  <- ((n + 1) * (m4 / m2^2 - 3) + 6) * (n - 1) / ((n - 2) * (n - 3))
 q1  <- unname(quantile(x_raw, 0.25))
 q3  <- unname(quantile(x_raw, 0.75))
 ric <- q3 - q1
-atipicos <- sum(x_raw < q1 - 1.5 * ric | x_raw > q3 + 1.5 * ric)
+datos_atipicos <- x_raw[x_raw < q1 - 1.5 * ric | x_raw > q3 + 1.5 * ric]
+atipicos <- length(datos_atipicos)
+texto_atipicos <- if (atipicos > 0) {
+  paste0(format(atipicos, big.mark = ","), " [", min(datos_atipicos), "; ", max(datos_atipicos), "]")
+} else "0 [Sin outliers]"
 
 # Homogeneidad: conjunto homogéneo si C.V. <= 30 %
 tipo_conjunto <- if (cv <= 30) "homogéneo" else "heterogéneo"
@@ -467,61 +518,46 @@ zona <- if (asimetria > 0.5) {
   "en la parte central"
 }
 
-# Tabla de indicadores (horizontal)
-tabla_indicadores <- data.frame(
-  "Variable"         = "Días equivalentes completos",
-  "n"                = format(n, big.mark = ","),
-  "Mínimo"           = f_num(min(x_raw)),
-  "Máximo"           = f_num(max(x_raw)),
-  "Media"            = f_num(media),
-  "Mediana"          = f_num(mediana),
-  "Moda"             = f_num(moda),
-  "Varianza"         = f_num(varianza),
-  "Desv. estándar"   = f_num(desv),
-  "C.V. (%)"         = sprintf("%.2f", cv),
-  "Asimetría"        = sprintf("%.2f", asimetria),
-  "Curtosis"         = sprintf("%.2f", curtosis),
-  "Valores atípicos" = format(atipicos, big.mark = ","),
-  check.names = FALSE
+f2 <- function(x) formatC(x, format = "f", digits = 2, big.mark = ",")
+
+indicadores <- data.frame(
+  Variable  = "Días equivalentes completos (días)",
+  Rango     = paste0("[", min(x_raw), "; ", max(x_raw), "]"),
+  Media     = f2(media),
+  Mediana   = f2(mediana),
+  Moda      = f2(moda),
+  Varianza  = f2(varianza),
+  Desv      = f2(desv),
+  CV        = sprintf("%.2f", cv),
+  Asimetria = sprintf("%.4f", asimetria),
+  Curtosis  = sprintf("%.4f", curtosis),
+  Atipicos  = texto_atipicos
 )
 
-tabla_indicadores %>%
+indicadores %>%
   gt() %>%
-  tab_header(
-    title    = md("**Tabla N°2: Indicadores Estadísticos**"),
-    subtitle = md("*Variable Cuantitativa Discreta: Días equivalentes completos (días)*")
+  tab_header(title = md("**Cuadro N° 2: Indicadores estadísticos de Días equivalentes completos (días), Brasil, enero de 2023**")) %>%
+  tab_spanner(label = "Variable", columns = c(Variable, Rango)) %>%
+  tab_spanner(label = "Tendencia central", columns = c(Media, Mediana, Moda)) %>%
+  tab_spanner(label = "Dispersión", columns = c(Varianza, Desv, CV)) %>%
+  tab_spanner(label = "Forma", columns = c(Asimetria, Curtosis)) %>%
+  tab_spanner(label = "Valores atípicos", columns = Atipicos) %>%
+  cols_label(
+    Variable = "Variable", Rango = "Rango",
+    Media = "Media (X̄)", Mediana = "Mediana (Me)", Moda = "Moda (Mo)",
+    Varianza = "Varianza (S²)", Desv = "Desv. Est. (S)", CV = "C.V. (%)",
+    Asimetria = "Asimetría (As)", Curtosis = "Curtosis (K)", Atipicos = "Outliers [Intervalo]"
   ) %>%
-  cols_align(align = "center", columns = everything()) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#F2C14E"),
-      cell_text(color = "#0B221E", weight = "bold")
-    ),
-    locations = cells_column_labels()
-  ) %>%
-  tab_style(
-    style = cell_text(color = "#0d2b24"),
-    locations = cells_title(groups = "title")
-  ) %>%
-  tab_style(
-    style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(tabla_indicadores), by = 2))
-  ) %>%
-  tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
-  tab_style(
-    style = cell_text(color = "#8C6D46"),
-    locations = cells_source_notes()
-  ) %>%
-  tab_options(
-    table.width                = pct(100),
-    heading.title.font.size    = px(16),
-    heading.subtitle.font.size = px(12),
-    table.font.size            = px(12),
-    data_row.padding           = px(6)
-  )
+  tab_footnote(footnote = paste0(
+    "Registros válidos (N): ", format(n, big.mark = ","),
+    "  |  Q1: ", q1, "  |  Q3: ", q3,
+    "  |  Concentración en la moda: ", sprintf("%.2f", sum(x_raw == moda) / n * 100), " %."
+  )) %>%
+  tab_footnote(footnote = "La moda es el valor que más se repite. La curtosis se expresa en exceso respecto a la normal (K = 0).") %>%
+  estilo_cuadro(con_grupos = TRUE)
 ```
 
-# Conclusión
+# 8.- Conclusión
 
 La variable **Días equivalentes completos** fluctúa entre `r f_num(min(x_raw))` y `r f_num(max(x_raw))` días, y sus valores giran en torno a una media de `r f_num(media)` días (mediana de `r f_num(mediana)` días), con una desviación estándar de `r f_num(desv)` días, siendo un conjunto de valores **`r tipo_conjunto`** (C.V. = `r sprintf("%.2f", cv)` %). Los valores se concentran `r zona` de la variable, con `r format(atipicos, big.mark = ",")` valores atípicos. Por lo tanto, el comportamiento de la variable es **beneficioso**: la mayoría de los pozos produjo el equivalente a casi todo el mes.
 
