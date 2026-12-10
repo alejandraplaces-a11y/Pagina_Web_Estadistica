@@ -131,24 +131,6 @@
           </div>
         </section>
 
-        <section class="section resumen-clave" id="resumen-inicial" aria-labelledby="resumen-inicial-titulo">
-          <div class="container">
-            <p class="section-kicker">En cifras · enero de 2023</p>
-            <h2 id="resumen-inicial-titulo" class="subsection-title">Resumen de la descriptiva</h2>
-            <dl class="stat-metrics">
-              <div><dt>Registros del archivo</dt><dd><span class="metric-value" data-target="5471" data-decimals="0">5.471</span> <span class="metric-unit">filas</span></dd></div>
-              <div><dt>Pozos únicos</dt><dd><span class="metric-value" data-target="5308" data-decimals="0">5.308</span> <span class="metric-unit">pozos</span></dd></div>
-              <div><dt>Pozos con varias filas</dt><dd><span class="metric-value" data-target="143" data-decimals="0">143</span> <span class="metric-unit">pozos</span></dd></div>
-              <div><dt>Estados representados</dt><dd><span class="metric-value" data-target="9" data-decimals="0">9</span> <span class="metric-unit">estados</span></dd></div>
-              <div><dt>Media del óleo</dt><dd><span class="metric-value" data-target="11.95" data-decimals="2">11,95</span> <span class="metric-unit">bbl/día</span></dd></div>
-              <div><dt>Mediana del óleo</dt><dd><span class="metric-value" data-target="4.42" data-decimals="2">4,42</span> <span class="metric-unit">bbl/día</span></dd></div>
-              <div><dt>Pozos sin óleo</dt><dd><span class="metric-value" data-target="420" data-decimals="0">420</span> <span class="metric-unit">(7,9 %)</span></dd></div>
-              <div><dt>Pozos con grado API</dt><dd><span class="metric-value" data-target="4435" data-decimals="0">4.435</span> <span class="metric-unit">(83,6 %)</span></dd></div>
-            </dl>
-            <noscript><p class="status status-error">Algunas animaciones de esta página usan JavaScript. Las cifras clave están en este resumen, las tablas de variables e indicadores se abren en páginas aparte y el análisis de cada variable está en RPubs.</p></noscript>
-          </div>
-        </section>
-
         <div class="descriptiva-cuerpo con-indice">
           <aside class="indice-lateral" id="indice-lateral" aria-label="Índice de la estadística descriptiva">
             <details>
@@ -157,20 +139,18 @@
                 <div class="indice-grupo">
                   <p class="indice-grupo-titulo" id="indice-grupo-1">Encuadre</p>
                   <ul class="indice-lista" aria-labelledby="indice-grupo-1">
-                    <li><a href="#resumen-inicial"><span class="indice-numero">—</span><span>Resumen en cifras<span class="indice-estado"></span></span></a></li>
                     <li><a href="#poblacion-individuo"><span class="indice-numero">4.1.1</span><span>Población, individuo y muestra<span class="indice-estado"></span></span></a></li>
                   </ul>
                 </div>
                 <div class="indice-grupo">
                   <p class="indice-grupo-titulo" id="indice-grupo-2">Variables</p>
                   <ul class="indice-lista" aria-labelledby="indice-grupo-2">
-                    <li><a href="#variables"><span class="indice-numero">4.1.3</span><span>Tabla de variables<span class="indice-estado"></span></span></a></li>
+                    <li><a href="#documentacion"><span class="indice-numero">4.1.3</span><span>Tablas de variables e indicadores<span class="indice-estado"></span></span></a></li>
                     <li><a href="#analisis-variables"><span class="indice-numero">4.1.4</span><span>TDF y GDF por variable<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-nominal"><span class="indice-numero">A</span><span>Cualitativas nominales<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-ordinal"><span class="indice-numero">B</span><span>Cualitativas ordinales<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-discreta"><span class="indice-numero">C</span><span>Cuantitativas discretas<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-continua"><span class="indice-numero">D</span><span>Cuantitativas continuas<span class="indice-estado"></span></span></a></li>
-                    <li><a href="#indicadores"><span class="indice-numero">4.1.6</span><span>Tabla de indicadores<span class="indice-estado"></span></span></a></li>
                   </ul>
                 </div>
               </nav>
@@ -181,70 +161,1252 @@
 
         <section class="section" id="poblacion-individuo" aria-labelledby="poblacion-titulo">
           <div class="container">
-            <p class="section-kicker">4.1.1</p>
-            <h2 id="poblacion-titulo">Población e individuo</h2>
-            <p id="estado-estadistica" class="status" role="status" hidden>Calculando la delimitación del estudio…</p>
+            <p class="section-kicker">4.1.1 – 4.1.2 · Metodología estadística</p>
+            <h2 id="poblacion-titulo">Población, individuo y muestra</h2>
+            <p class="section-intro">Elementos del estudio en forma textual y simbólica.</p>
 
             <div id="contenido-estadistica">
-              <dl class="stat-metrics">
-                <div><dt>Pozos de la muestra · n</dt><dd id="total-pozos">5.308</dd></div>
-                <div><dt>Registros del archivo · R</dt><dd id="total-registros">5.471</dd></div>
-                <div><dt>Estados representados</dt><dd id="total-estados">9</dd></div>
-                <div><dt>Período observado</dt><dd id="periodo-estadistica">Enero 2023</dd></div>
-              </dl>
-
-              <div class="method-grid">
+              <div class="method-grid elementos-estudio">
                 <article class="method-card">
-                  <p class="method-card-tag">Población</p>
-                  <h4>Población de estudio</h4>
-                  <p>Pozos terrestres de petróleo y gas natural de Brasil. Su tamaño N no es fijo: cambia cada mes con los pozos que entran o salen de producción, por eso no se usa como marco finito.</p>
-                  <p class="method-symbolic" aria-label="Población P igual al conjunto de pozos terrestres de Brasil">𝒫 = {pozos terrestres de Brasil}</p>
-                  <p class="stat-notation">N = |𝒫| no se fija; el archivo no garantiza cobertura nacional.</p>
+                  <p class="method-card-tag">Textual</p>
+                  <h4>Población</h4>
+                  <p>Todos los pozos terrestres de petróleo y gas natural de Brasil registrados por la ANP.</p>
+                  <p class="method-card-tag">Simbólica</p>
+                  <p class="method-symbolic" aria-label="U es el conjunto de los x tales que x es un pozo y la ubicación de x es tierra en Brasil">U = {x | x ∈ Pozos ∧ Ubicación(x) ∈ Tierra (Brasil)}</p>
                 </article>
                 <article class="method-card teal">
-                  <p class="method-card-tag">Individuo</p>
-                  <h4>Unidad estadística</h4>
-                  <p>Cada pozo terrestre identificado mediante <code>Nome Poço</code>.</p>
-                  <p class="method-symbolic" aria-label="Pozo p sub i pertenece a la población P">p<sub>i</sub> ∈ 𝒫</p>
-                  <p class="stat-notation">Un identificador de pozo define una unidad, aunque aparezca en varias filas.</p>
+                  <p class="method-card-tag">Textual</p>
+                  <h4>Individuo</h4>
+                  <p>Cada pozo terrestre de petróleo y gas natural de Brasil, identificado por su nombre en la ANP (<code>Nome Poço</code>).</p>
+                  <p class="method-card-tag">Simbólica</p>
+                  <p class="method-symbolic" aria-label="X sub i, con i igual a 1, 2, 3, hasta infinito">X<sub>i</sub>, i = 1, 2, 3, …, +∞</p>
                 </article>
-              </div>
-
-              
-              <p class="section-kicker section-kicker-spaced">4.1.2</p>
-              <h2 class="subsection-title">Muestra: método y tamaño</h2>
-              
-              <dl class="stat-metrics sample-metrics">
-                <div><dt>Tamaño de la muestra · n</dt><dd><span id="muestra-n">5.308</span> <span class="metric-unit">pozos</span></dd></div>
-                <div><dt>Pozos productores de óleo · n<sub>Y</sub></dt><dd><span id="muestra-productores">4.888</span> <span class="metric-unit">pozos</span></dd></div>
-              </dl>
-
-              <div class="method-grid">
                 <article class="method-card">
-                  <p class="method-card-tag">Método</p>
-                  <h4>Muestreo por corte temporal</h4>
-                  <p>Muestreo no probabilístico: se toman todos los pozos de un mes cerrado, sin excluir los que tienen producción igual a cero. Enero de 2023 se eligió porque es un corte publicado y cerrado (actualizado el 13/03/2023), con un valor por pozo y mes. La independencia entre pozos no se comprueba: se asume para modelar, aunque los pozos de un mismo campo se parecen.</p>
+                  <p class="method-card-tag">Textual</p>
+                  <h4>Muestra</h4>
+                  <p>Subconjunto de pozos terrestres que reportaron producción a la ANP en enero de 2023, incluidos los que reportaron producción igual a cero. Es un muestreo no probabilístico por corte temporal.</p>
+                  <p class="method-card-tag">Simbólica</p>
+                  <p class="method-symbolic" aria-label="M es el conjunto de los x tales que x es un pozo terrestre y el período de x es enero de 2023">M = {x | x ∈ Pozos terrestres ∧ Período(x) = enero 2023}</p>
                 </article>
                 <article class="method-card teal">
-                  <p class="method-card-tag">Notación</p>
-                  <h4>Representación simbólica</h4>
-                  <p class="method-symbolic" aria-label="La muestra S es un subconjunto de la población P">𝒮 ⊂ 𝒫; n = |𝒮| = <span id="muestra-notacion-n">5.308</span></p>
-                  <p class="stat-notation">𝒮: pozos con reporte en enero de 2023; 𝒫: pozos terrestres de Brasil.</p>
-                  <p class="stat-notation">Como N no se fija, en 4.2 no se aplica corrección por población finita.</p>
+                  <p class="method-card-tag">Textual</p>
+                  <h4>Caso de estudio</h4>
+                  <p>Cada pozo de la muestra, con un solo registro por pozo: los 143 pozos que aparecen en varias filas del archivo se consolidan en uno.</p>
+                  <p class="method-card-tag">Simbólica</p>
+                  <p class="method-symbolic" aria-label="X sub i, con i igual a 1, 2, 3, hasta 5.308">X<sub>i</sub>, i = 1, 2, 3, …, 5.308</p>
                 </article>
               </div>
-
             </div>
           </div>
         </section>
 
-        <section class="section" id="variables" aria-labelledby="variables-titulo">
+        <section class="section" id="documentacion" aria-labelledby="documentacion-titulo">
           <div class="container">
-            <p class="section-kicker">4.1.3</p>
-            <h2 id="variables-titulo">Variables</h2>
-            <p class="section-intro">Variables documentadas del archivo por pozo (n = 5.308), con la Tabela de Poços para las de categoría, dirección y coordenadas: tipo, subtipo, dominio, rango observado, escala, fuente del dato y unidad.</p>
+            <p class="section-kicker">Documentación</p>
+            <h2 id="documentacion-titulo">Tablas de variables e indicadores</h2>
+            <p class="section-intro">Fuente: elaboración propia a partir de los datos de producción por pozo de la ANP (enero de 2023) y de la Tabela de Poços de la ANP (2026).</p>
 
-            <p class="variables-tabla-enlace"><button type="button" onclick="window.open('variables-tabla.html', '_blank')">Tabla de variables</button></p>
+            <h3 class="subsection-title" id="variables">4.1.3 · Tabla de variables</h3>
+            <div class="table-scroll caja-tabla">
+                  <table class="data-table tabla-variables tabla-documento">
+                    <caption>Variables del estudio por pozo y por campo, enero de 2023</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" class="numero">N°</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Nombre específico</th>
+                        <th scope="col">Nombre en código</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Subtipo</th>
+                        <th scope="col">Dominio</th>
+                        <th scope="col">Rango</th>
+                        <th scope="col">Instrumento de medida</th>
+                        <th scope="col">Sistema de medidas</th>
+                        <th scope="col">Escala de medición</th>
+                        <th scope="col">Variable de interés</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="numero">1</td>
+                        <td>Estado</td>
+                        <td>Estado</td>
+                        <td>estado</td>
+                        <td>Unidad federativa (estado) donde se ubica el pozo</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ unidades federativas de Brasil}</td>
+                        <td>R = {Alagoas, Amazonas, Bahia, Ceará, Espírito Santo, Maranhão, Paraná, Rio Grande do Norte, Sergipe}</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Topónimo (nombre geográfico)</td>
+                        <td>Nominal</td>
+                        <td>Sí, compara la producción entre estados.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">2</td>
+                        <td>Bacia</td>
+                        <td>Cuenca</td>
+                        <td>cuenca</td>
+                        <td>Cuenca sedimentaria donde está el pozo</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ cuencas sedimentarias de Brasil}</td>
+                        <td>R = {Alagoas, Amazonas, Barreirinhas, Camamu, Espírito Santo, Paraná, Parnaíba, Potiguar, Recôncavo, Sergipe, Solimões, Tucano Sul}</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Topónimo (nombre geológico)</td>
+                        <td>Nominal</td>
+                        <td>Sí, compara la producción entre cuencas.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">3</td>
+                        <td>Nome Poço · ANP</td>
+                        <td>Nombre_pozo</td>
+                        <td>pozo</td>
+                        <td>Código único del pozo asignado por la ANP</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ códigos de pozo de la ANP}</td>
+                        <td>R = {y | y ∈ códigos de pozo ∧ y ∈ al conjunto de datos} (5.308)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Adimensional (código único)</td>
+                        <td>Nominal</td>
+                        <td>No, es el identificador del pozo: define la unidad estadística.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">4</td>
+                        <td>Nome Poço · Operador</td>
+                        <td>Código_pozo_operador</td>
+                        <td>pozo_operador</td>
+                        <td>Código interno con que el operador identifica el pozo</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ códigos alfanuméricos de operador}</td>
+                        <td>R = {y | y ∈ códigos de operador ∧ y ∈ al conjunto de datos} (5.308)</td>
+                        <td>Registro interno del operador</td>
+                        <td>Adimensional (código único)</td>
+                        <td>Nominal</td>
+                        <td>No, repite el identificador del pozo con el código del operador.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">5</td>
+                        <td>Campo</td>
+                        <td>Campo</td>
+                        <td>campo</td>
+                        <td>Campo de producción; si el pozo aporta a varios, el de mayor óleo</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ campos con contrato de concesión de la ANP}</td>
+                        <td>R = {y | y ∈ campos ∧ y ∈ al conjunto de datos} (213 por pozo; 221 contando todas las filas)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Topónimo (nombre del campo)</td>
+                        <td>Nominal</td>
+                        <td>Sí, agrupa los pozos para la regresión por campo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">6</td>
+                        <td>Operador</td>
+                        <td>Operador</td>
+                        <td>operador</td>
+                        <td>Empresa que opera el pozo</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ empresas autorizadas por la ANP}</td>
+                        <td>R = {y | y ∈ empresas ∧ y ∈ al conjunto de datos} (39)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Razón social (texto)</td>
+                        <td>Nominal</td>
+                        <td>Sí, compara la producción entre empresas.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">7</td>
+                        <td>Número do Contrato</td>
+                        <td>Número_contrato</td>
+                        <td>numero_contrato</td>
+                        <td>Código del contrato de concesión</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ códigos de contrato de la ANP}</td>
+                        <td>R = {y | y ∈ contratos ∧ y ∈ al conjunto de datos} (201)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Adimensional (código único)</td>
+                        <td>Nominal</td>
+                        <td>No, es un código administrativo del contrato.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">8</td>
+                        <td>Período</td>
+                        <td>Período</td>
+                        <td>periodo</td>
+                        <td>Mes al que corresponde la producción</td>
+                        <td>Cuantitativa</td>
+                        <td>Discreta</td>
+                        <td>D = {x | x ∈ meses (aaaa/mm)}</td>
+                        <td>R = {2023/01}</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Calendario gregoriano (aaaa/mm)</td>
+                        <td>Intervalo</td>
+                        <td>No, es constante: solo delimita la muestra.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">9</td>
+                        <td>Óleo (bbl/dia)</td>
+                        <td>Óleo</td>
+                        <td>oleo</td>
+                        <td>Volumen medio diario de petróleo sin condensado</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 1.102,8289}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                        <td>Razón</td>
+                        <td>Sí, es la variable principal: descriptiva, modelo lognormal y regresión.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">10</td>
+                        <td>Condensado (bbl/dia)</td>
+                        <td>Condensado</td>
+                        <td>condensado</td>
+                        <td>Volumen medio diario de condensado</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 722,7292}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                        <td>Razón</td>
+                        <td>Sí, completa la producción de líquidos del pozo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">11</td>
+                        <td>Petróleo (bbl/dia)</td>
+                        <td>Petróleo</td>
+                        <td>petroleo</td>
+                        <td>Óleo + condensado</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 1.102,8289}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                        <td>Razón</td>
+                        <td>No, es redundante: óleo + condensado.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">12</td>
+                        <td>Gás Natural · Associado</td>
+                        <td>Gas_asociado</td>
+                        <td>gas_asociado</td>
+                        <td>Gas producido junto con el petróleo</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 550,6889}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                        <td>Razón</td>
+                        <td>Sí, mide el gas que sale junto con el petróleo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">13</td>
+                        <td>Gás Natural · Não Associado</td>
+                        <td>Gas_no_asociado</td>
+                        <td>gas_no_asociado</td>
+                        <td>Gas de yacimientos de gas</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 499,6123}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                        <td>Razón</td>
+                        <td>Sí, separa los pozos de gas de los de petróleo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">14</td>
+                        <td>Gás Natural · Gás Total</td>
+                        <td>Gas_total</td>
+                        <td>gas_total</td>
+                        <td>Gas asociado + gas no asociado</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 550,6889}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                        <td>Razón</td>
+                        <td>Sí, es la variable x₂ de la regresión múltiple.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">15</td>
+                        <td>Volume Gás Royalties (Mm³/dia)</td>
+                        <td>Gas_regalías</td>
+                        <td>gas_regalias</td>
+                        <td>Base de cálculo de las regalías del gas</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 15.487,982}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                        <td>Razón</td>
+                        <td>No, es una base de cálculo de regalías, no una medida de producción.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">16</td>
+                        <td>Água (bbl/dia)</td>
+                        <td>Agua</td>
+                        <td>agua</td>
+                        <td>Volumen medio diario de agua producida</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x ≥ 0}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 5.074,2289}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                        <td>Razón</td>
+                        <td>Sí, es la segunda variable continua de la inferencial (modelo gamma).</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">17</td>
+                        <td>Instalação Destino</td>
+                        <td>Instalación_destino</td>
+                        <td>instalacion_destino</td>
+                        <td>Nombre de la instalación que recibe la producción</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ instalaciones registradas en la ANP}</td>
+                        <td>R = {y | y ∈ instalaciones ∧ y ∈ al conjunto de datos} (319)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Nombre propio (texto)</td>
+                        <td>Nominal</td>
+                        <td>No, es un nombre propio casi único por pozo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">18</td>
+                        <td>Tipo Instalação</td>
+                        <td>Tipo_instalación</td>
+                        <td>tipo_instalacion</td>
+                        <td>Tipo de instalación que recibe la producción</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ tipos de instalación de la ANP}</td>
+                        <td>R = {INSTALACAO EMB/DESEMB, UEP}</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Clasificación de instalaciones</td>
+                        <td>Nominal</td>
+                        <td>Sí, describe a dónde va la producción.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">19</td>
+                        <td>Tempo de Produção (hs por mês)</td>
+                        <td>Tiempo_producción</td>
+                        <td>horas</td>
+                        <td>Horas en que el pozo produjo durante el mes</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | 0 ≤ x ≤ 744}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 744}</td>
+                        <td>Medición fiscal del operador declarada a la ANP</td>
+                        <td>Horas por mes (h/mes)</td>
+                        <td>Razón</td>
+                        <td>Sí, de ella sale la variable discreta días de producción.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">20</td>
+                        <td>Período da Carga</td>
+                        <td>Período_carga</td>
+                        <td>periodo_carga</td>
+                        <td>Mes en que el operador cargó el registro en el sistema de la ANP</td>
+                        <td>Cuantitativa</td>
+                        <td>Discreta</td>
+                        <td>D = {x | x ∈ meses (aaaa/mm)}</td>
+                        <td>R = {y | 2015/07 ≤ y ≤ 2022/02} (11 valores)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Calendario gregoriano (aaaa/mm)</td>
+                        <td>Intervalo</td>
+                        <td>No, es una fecha administrativa de carga.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">21</td>
+                        <td>Corrente</td>
+                        <td>Corriente</td>
+                        <td>corriente</td>
+                        <td>Corriente de crudo a la que se entrega la producción</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ corrientes de crudo de la ANP}</td>
+                        <td>R = {y | y ∈ corrientes ∧ y ∈ al conjunto de datos} (39)</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Nombre de corriente (texto)</td>
+                        <td>Nominal</td>
+                        <td>No, se resume en el grado API y la clase de crudo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">22</td>
+                        <td>Grau API</td>
+                        <td>Grado_API</td>
+                        <td>api</td>
+                        <td>Densidad del crudo: 141,5 / densidad relativa − 131,5</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ}</td>
+                        <td>R = {y ∈ ℝ | 13,20 ≤ y ≤ 64,64}</td>
+                        <td>Análisis de laboratorio de la corriente</td>
+                        <td>Grados API (°API)</td>
+                        <td>Intervalo</td>
+                        <td>Sí, define la calidad del crudo y la clase de crudo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">23</td>
+                        <td>Fração de Destilados (Leves, Médios, Pesados)</td>
+                        <td>Fracción_destilados</td>
+                        <td>fraccion_destilados</td>
+                        <td>Porcentaje del crudo que destila en cada rango de temperatura</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | 0 ≤ x ≤ 100}</td>
+                        <td>Livianos: 7,28 ≤ y ≤ 100 · Medios: 0 ≤ y ≤ 75,1 · Pesados: 0 ≤ y ≤ 81,51</td>
+                        <td>Análisis de laboratorio de la corriente (destilación)</td>
+                        <td>Porcentaje (%)</td>
+                        <td>Razón</td>
+                        <td>No, es un análisis por corriente, no por pozo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">24</td>
+                        <td>% em Volumes (Metano … Gás Carbônico)</td>
+                        <td>Composición_gas</td>
+                        <td>composicion_gas</td>
+                        <td>Porcentaje en volumen de 16 componentes del gas, de metano a gas carbónico</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | 0 ≤ x ≤ 100}</td>
+                        <td>Metano: 56,17 ≤ y ≤ 98,62 · resto de componentes: 0 ≤ y ≤ 23,76</td>
+                        <td>Análisis de laboratorio del gas (cromatografía)</td>
+                        <td>Porcentaje en volumen (%)</td>
+                        <td>Razón</td>
+                        <td>No, es un análisis por corriente, con muchos nulos.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">25</td>
+                        <td>Densidade GLP Gás</td>
+                        <td>Densidad_GLP_gas</td>
+                        <td>densidad_glp_gas</td>
+                        <td>Densidad del gas licuado de petróleo en estado gaseoso</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x &gt; 0}</td>
+                        <td>R = {y ∈ ℝ | 1,9406 ≤ y ≤ 2,4486}</td>
+                        <td>Análisis de laboratorio del gas</td>
+                        <td>kg/m³ (el archivo no la indica)</td>
+                        <td>Razón</td>
+                        <td>No, es una propiedad del gas por corriente.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">26</td>
+                        <td>Densidade GLP Líquido</td>
+                        <td>Densidad_GLP_líquido</td>
+                        <td>densidad_glp_liquido</td>
+                        <td>Densidad del gas licuado de petróleo en estado líquido</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x &gt; 0}</td>
+                        <td>R = {y ∈ ℝ | 520,9388 ≤ y ≤ 580,8302}</td>
+                        <td>Análisis de laboratorio del gas</td>
+                        <td>kg/m³ (el archivo no la indica)</td>
+                        <td>Razón</td>
+                        <td>No, es una propiedad del gas por corriente.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">27</td>
+                        <td>PCS GP (kJ/m³)</td>
+                        <td>Poder_calorífico_gas</td>
+                        <td>pcs_gas</td>
+                        <td>Energía que libera el gas al quemarse por completo</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x &gt; 0}</td>
+                        <td>R = {y ∈ ℝ | 26.309,0136 ≤ y ≤ 42.742,2362}</td>
+                        <td>Análisis de laboratorio del gas</td>
+                        <td>Sistema Internacional (kJ/m³)</td>
+                        <td>Razón</td>
+                        <td>No, es una propiedad del gas por corriente.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">28</td>
+                        <td>Data de atualização</td>
+                        <td>Fecha_actualización</td>
+                        <td>fecha_actualizacion</td>
+                        <td>Fecha de publicación del archivo</td>
+                        <td>Cuantitativa</td>
+                        <td>Discreta</td>
+                        <td>D = {x | x ∈ fechas (dd/mm/aaaa)}</td>
+                        <td>R = {13/03/2023}</td>
+                        <td>Registro administrativo de la ANP</td>
+                        <td>Calendario gregoriano (dd/mm/aaaa)</td>
+                        <td>Intervalo</td>
+                        <td>No, es constante: fecha de publicación del archivo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">29</td>
+                        <td>— (derivada de Grau API)</td>
+                        <td>Clase_crudo</td>
+                        <td>clase_api</td>
+                        <td>Pesado: API &lt; 22,3°; mediano: 22,3° a 31,1°; ligero: API &gt; 31,1°</td>
+                        <td>Cualitativa</td>
+                        <td>Ordinal</td>
+                        <td>D = {Pesado, Mediano, Ligero}</td>
+                        <td>R = {Pesado &lt; Mediano &lt; Ligero}</td>
+                        <td>Clasificación a partir del grado API</td>
+                        <td>Clasificación por grado API</td>
+                        <td>Ordinal</td>
+                        <td>Sí, es la variable ordinal del estudio.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">30</td>
+                        <td>— (derivada de Tempo de Produção)</td>
+                        <td>Días_producción</td>
+                        <td>dias</td>
+                        <td>⌊horas / 24⌋</td>
+                        <td>Cuantitativa</td>
+                        <td>Discreta</td>
+                        <td>D = {x ∈ ℕ | 0 ≤ x ≤ 31}</td>
+                        <td>R = {0, 1, 2, …, 31}</td>
+                        <td>Cálculo a partir de las horas</td>
+                        <td>Días (conteo)</td>
+                        <td>Razón</td>
+                        <td>Sí, es la variable discreta de la inferencial (binomial y beta-binomial).</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">31</td>
+                        <td>CATEGORIA (Tabela de Poços)</td>
+                        <td>Categoría_pozo</td>
+                        <td>categoria</td>
+                        <td>Propósito con que se perforó el pozo</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ categorías de pozo de la ANP}</td>
+                        <td>R = {Desenvolvimento, Extensão, Pioneiro, Especial, Injeção, Pioneiro Adjacente, Jazida Mais Profunda, Jazida Mais Rasa}</td>
+                        <td>Registro administrativo de la ANP (Tabela de Poços)</td>
+                        <td>Clasificación de pozos de la ANP</td>
+                        <td>Nominal</td>
+                        <td>Sí, distingue pozos de desarrollo, exploración e inyección.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">32</td>
+                        <td>DIRECAO (Tabela de Poços)</td>
+                        <td>Dirección_pozo</td>
+                        <td>direccion</td>
+                        <td>Trayectoria de la perforación</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {Vertical, Direcional, Horizontal}</td>
+                        <td>R = {y | y ∈ {Vertical, Direcional, Horizontal} ∧ y ∈ al conjunto de datos}</td>
+                        <td>Registro administrativo de la ANP (Tabela de Poços)</td>
+                        <td>Clasificación de trayectoria</td>
+                        <td>Nominal</td>
+                        <td>Sí, compara pozos verticales, direccionales y horizontales.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">33</td>
+                        <td>SITUACAO (Tabela de Poços)</td>
+                        <td>Situación_pozo</td>
+                        <td>situacion</td>
+                        <td>Estado operativo del pozo al 15/11/2026</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal</td>
+                        <td>D = {x | x ∈ situaciones de pozo de la ANP}</td>
+                        <td>R = {y | y ∈ situaciones ∧ y ∈ al conjunto de datos} (12)</td>
+                        <td>Registro administrativo de la ANP (Tabela de Poços)</td>
+                        <td>Clasificación operativa de la ANP</td>
+                        <td>Nominal</td>
+                        <td>No, es la situación al 15/11/2026, no la de enero de 2023.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">34</td>
+                        <td>LATITUDE_BASE_DD (Tabela de Poços)</td>
+                        <td>Latitud</td>
+                        <td>latitud</td>
+                        <td>Latitud de la base del pozo, en grados decimales</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | −90 ≤ x ≤ 90}</td>
+                        <td>R = {y ∈ ℝ | −24,7303 ≤ y ≤ −2,5817}</td>
+                        <td>Receptor GNSS/GPS y topografía (datum SIRGAS2000)</td>
+                        <td>Grados decimales (°)</td>
+                        <td>Intervalo</td>
+                        <td>Sí, ubica cada pozo en el mapa.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">35</td>
+                        <td>LONGITUDE_BASE_DD (Tabela de Poços)</td>
+                        <td>Longitud</td>
+                        <td>longitud</td>
+                        <td>Longitud de la base del pozo, en grados decimales</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | −180 ≤ x ≤ 180}</td>
+                        <td>R = {y ∈ ℝ | −65,6630 ≤ y ≤ −35,5797}</td>
+                        <td>Receptor GNSS/GPS y topografía (datum SIRGAS2000)</td>
+                        <td>Grados decimales (°)</td>
+                        <td>Intervalo</td>
+                        <td>Sí, ubica cada pozo en el mapa.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">36</td>
+                        <td>COTA_ALTIMETRICA_M (Tabela de Poços)</td>
+                        <td>Altitud</td>
+                        <td>altitud_m</td>
+                        <td>Elevación del terreno en la boca del pozo sobre el nivel del mar</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 397,5}</td>
+                        <td>Topografía</td>
+                        <td>Sistema métrico (metros sobre el nivel del mar)</td>
+                        <td>Intervalo</td>
+                        <td>Sí, describe el terreno donde está cada pozo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">37</td>
+                        <td>PROFUNDIDADE_SONDADOR_M (Tabela de Poços)</td>
+                        <td>Profundidad_perforada</td>
+                        <td>profundidad_m</td>
+                        <td>Profundidad final del pozo medida por el perforador</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ | x &gt; 0}</td>
+                        <td>R = {y ∈ ℝ | 181,4 ≤ y ≤ 4.618}</td>
+                        <td>Registro de perforación (sonda)</td>
+                        <td>Sistema métrico (metros)</td>
+                        <td>Razón</td>
+                        <td>Sí, permite relacionar la profundidad con la producción.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">38</td>
+                        <td>PROFUNDIDADE_VERTICAL_M (Tabela de Poços)</td>
+                        <td>Profundidad_vertical</td>
+                        <td>profundidad_vertical_m</td>
+                        <td>Profundidad vertical referida al nivel del mar</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ}</td>
+                        <td>R = {y ∈ ℝ | −4.110,38 ≤ y ≤ 7.363,6}</td>
+                        <td>Registro de perforación (sonda)</td>
+                        <td>Sistema métrico (metros)</td>
+                        <td>Intervalo</td>
+                        <td>No, está referida al nivel del mar y tiene valores negativos.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">39</td>
+                        <td>MESA_ROTATIVA (Tabela de Poços)</td>
+                        <td>Elevación_mesa_rotatoria</td>
+                        <td>mesa_rotativa_m</td>
+                        <td>Altura de la mesa de perforación sobre el nivel del mar</td>
+                        <td>Cuantitativa</td>
+                        <td>Continua</td>
+                        <td>D = {x ∈ ℝ}</td>
+                        <td>R = {y ∈ ℝ | 0 ≤ y ≤ 1.009}</td>
+                        <td>Topografía</td>
+                        <td>Sistema métrico (metros sobre el nivel del mar)</td>
+                        <td>Intervalo</td>
+                        <td>No, solo sirve para revisar la altitud.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">40</td>
+                        <td>— (derivada de los días de producción)</td>
+                        <td>Nivel_actividad</td>
+                        <td>actividad</td>
+                        <td>Actividad del pozo en enero: inactivo (0 días), parcial (1 a 30 días), continuo (31 días)</td>
+                        <td>Cualitativa</td>
+                        <td>Ordinal</td>
+                        <td>D = {Inactivo, Parcial, Continuo}</td>
+                        <td>R = {Inactivo &lt; Parcial &lt; Continuo}</td>
+                        <td>Cálculo a partir de los días de producción</td>
+                        <td>Clasificación por días</td>
+                        <td>Ordinal</td>
+                        <td>Sí, resume la actividad del pozo en el mes.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">41</td>
+                        <td>— (derivada del óleo)</td>
+                        <td>Nivel_producción</td>
+                        <td>nivel_oleo</td>
+                        <td>Producción por cuartiles: bajo ≤ 1,45 bbl/día (Q₁), medio, alto &gt; 10,64 bbl/día (Q₃)</td>
+                        <td>Cualitativa</td>
+                        <td>Ordinal</td>
+                        <td>D = {Bajo, Medio, Alto}</td>
+                        <td>R = {Bajo &lt; Medio &lt; Alto}</td>
+                        <td>Cálculo a partir del óleo</td>
+                        <td>Clasificación por cuartiles</td>
+                        <td>Ordinal</td>
+                        <td>Sí, agrupa los pozos por cuartiles de producción.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">42</td>
+                        <td>— (derivada de la profundidad perforada)</td>
+                        <td>Clase_profundidad</td>
+                        <td>clase_profundidad</td>
+                        <td>Profundidad del pozo: somero ≤ 1.000 m, intermedio &gt; 1.000 y ≤ 3.000 m, profundo &gt; 3.000 m (criterio del grupo)</td>
+                        <td>Cualitativa</td>
+                        <td>Ordinal</td>
+                        <td>D = {Somero, Intermedio, Profundo}</td>
+                        <td>R = {Somero &lt; Intermedio &lt; Profundo}</td>
+                        <td>Cálculo a partir de la profundidad perforada</td>
+                        <td>Clasificación por profundidad</td>
+                        <td>Ordinal</td>
+                        <td>Sí, permite comparar la producción según la profundidad.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">43</td>
+                        <td>— (derivada del óleo)</td>
+                        <td>Produce_óleo</td>
+                        <td>produce_oleo</td>
+                        <td>Indica si el pozo reportó óleo en enero: Sí cuando el óleo es mayor que 0, No cuando es 0</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal (dicotómica)</td>
+                        <td>D = {Sí, No}</td>
+                        <td>R = {Sí, No}</td>
+                        <td>Cálculo a partir del óleo</td>
+                        <td>Clasificación binaria</td>
+                        <td>Nominal</td>
+                        <td>Sí, separa los pozos productores de óleo (n<sub>Y</sub> = 4.888).</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">44</td>
+                        <td>— (derivada de Gás Total)</td>
+                        <td>Produce_gas</td>
+                        <td>produce_gas</td>
+                        <td>Indica si el pozo reportó gas natural en enero: Sí cuando el gas total es mayor que 0, No cuando es 0</td>
+                        <td>Cualitativa</td>
+                        <td>Nominal (dicotómica)</td>
+                        <td>D = {Sí, No}</td>
+                        <td>R = {Sí, No}</td>
+                        <td>Cálculo a partir del gas total</td>
+                        <td>Clasificación binaria</td>
+                        <td>Nominal</td>
+                        <td>Sí, muestra qué pozos producen gas además de petróleo.</td>
+                      </tr>
+                      <tr>
+                        <td class="numero">45</td>
+                        <td>— (derivada de Campo y Nome Poço)</td>
+                        <td>Pozos_por_campo</td>
+                        <td>pozos_por_campo</td>
+                        <td>Número de pozos distintos que producen en cada campo (unidad: el campo, n = 221)</td>
+                        <td>Cuantitativa</td>
+                        <td>Discreta</td>
+                        <td>D = {x ∈ ℕ | x ≥ 1}</td>
+                        <td>R = {y ∈ ℕ | 1 ≤ y ≤ 950}</td>
+                        <td>Conteo a partir del archivo de producción</td>
+                        <td>Conteo (pozos)</td>
+                        <td>Razón</td>
+                        <td>Sí, es la variable x de la regresión por campo.</td>
+                      </tr>
+                    </tbody>
+
+                  </table>
+            </div>
+            <p class="variables-tabla-enlace"><a class="boton-tabla" href="../../analysis/data/Tabla_Variables_Brasil.xlsx" target="_blank" rel="noopener">Abrir tabla de variables</a></p>
+
+            <h3 class="subsection-title" id="indicadores">4.1.6 · Tabla de indicadores</h3>
+            <div class="table-scroll caja-tabla">
+                  <table class="data-table tabla-indicadores tabla-documento">
+                    <caption>Indicadores de las 27 variables analizadas, pozos terrestres de Brasil, enero de 2023</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" class="numero">N°</th>
+                        <th scope="col">Nombre original</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col">Rango [mín : máx]</th>
+                        <th scope="col">Media</th>
+                        <th scope="col">Mediana</th>
+                        <th scope="col">Moda</th>
+                        <th scope="col">Varianza</th>
+                        <th scope="col">Desv. est.</th>
+                        <th scope="col">C.V. (%)</th>
+                        <th scope="col">Asimetría</th>
+                        <th scope="col">Curtosis</th>
+                        <th scope="col">Valores atípicos</th>
+                        <th scope="col">Análisis</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cualitativas nominales</th></tr>
+                      <tr>
+                        <td class="numero">1</td>
+                        <td>Estado</td>
+                        <th scope="row">Estado</th>
+                        <td>Cualitativa nominal</td>
+                        <td>9 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Rio Grande do Norte (60,2 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1477747" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">2</td>
+                        <td>Bacia</td>
+                        <th scope="row">Cuenca</th>
+                        <td>Cualitativa nominal</td>
+                        <td>12 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Potiguar (64,0 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478053" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">3</td>
+                        <td>Campo</td>
+                        <th scope="row">Campo principal</th>
+                        <td>Cualitativa nominal</td>
+                        <td>213 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>ESTREITO (17,9 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478058" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">4</td>
+                        <td>Operador</td>
+                        <th scope="row">Operador principal</th>
+                        <td>Cualitativa nominal</td>
+                        <td>39 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Petrobras (58,4 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478059" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">5</td>
+                        <td>Tipo Instalação</td>
+                        <th scope="row">Tipo de instalación</th>
+                        <td>Cualitativa nominal</td>
+                        <td>2 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Instalación de embarque/desembarque (99,6 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478060" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">6</td>
+                        <td>Derivada de Óleo</td>
+                        <th scope="row">Produce óleo</th>
+                        <td>Cualitativa nominal</td>
+                        <td>2 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Sí (92,1 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478061" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">7</td>
+                        <td>Derivada de Gás Total</td>
+                        <th scope="row">Produce gas total</th>
+                        <td>Cualitativa nominal</td>
+                        <td>2 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Sí (95,5 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478062" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">8</td>
+                        <td>CATEGORIA</td>
+                        <th scope="row">Categoría del pozo</th>
+                        <td>Cualitativa nominal</td>
+                        <td>8 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Desarrollo (90,6 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478063" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">9</td>
+                        <td>DIRECAO</td>
+                        <th scope="row">Dirección del pozo</th>
+                        <td>Cualitativa nominal</td>
+                        <td>3 categorías</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Vertical (76,0 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478064" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cualitativas ordinales</th></tr>
+                      <tr>
+                        <td class="numero">10</td>
+                        <td>Derivada de Grau API</td>
+                        <th scope="row">Clase de crudo por API</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Pesado &lt; Mediano &lt; Ligero</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Mediano (74,3 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478065" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">11</td>
+                        <td>Derivada de Tempo de Produção</td>
+                        <th scope="row">Nivel de actividad en el mes</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Inactivo &lt; Parcial &lt; Continuo</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Parcial (63,3 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478086" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">12</td>
+                        <td>Derivada de Óleo (cuartiles)</td>
+                        <th scope="row">Nivel de producción de óleo</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Bajo &lt; Medio &lt; Alto</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Medio (50,0 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478066" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">13</td>
+                        <td>Derivada de PROFUNDIDADE_SONDADOR_M</td>
+                        <th scope="row">Clase de profundidad</th>
+                        <td>Cualitativa ordinal</td>
+                        <td>Somero &lt; Intermedio &lt; Profundo</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>Somero (68,8 %)</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478067" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cuantitativas discretas</th></tr>
+                      <tr>
+                        <td class="numero">14</td>
+                        <td>Derivada de Tempo de Produção</td>
+                        <th scope="row">Días equivalentes completos</th>
+                        <td>Cuantitativa discreta</td>
+                        <td>[0,00 : 31,00] días</td>
+                        <td class="numero">24,00</td>
+                        <td class="numero">30,00</td>
+                        <td class="numero">31</td>
+                        <td class="numero">106,68</td>
+                        <td class="numero">10,33</td>
+                        <td class="numero">43,03 %</td>
+                        <td class="numero">-1,37</td>
+                        <td class="numero">0,32</td>
+                        <td class="numero">508 (9,6 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478068" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">15</td>
+                        <td>Derivada de Campo</td>
+                        <th scope="row">Pozos por campo</th>
+                        <td>Cuantitativa discreta</td>
+                        <td>[1,00 : 950,00] pozos</td>
+                        <td class="numero">24,76</td>
+                        <td class="numero">3,00</td>
+                        <td class="numero">1</td>
+                        <td class="numero">8.214,16</td>
+                        <td class="numero">90,63</td>
+                        <td class="numero">366,11 %</td>
+                        <td class="numero">7,64</td>
+                        <td class="numero">66,19</td>
+                        <td class="numero">24 (10,9 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478069" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr class="fila-grupo"><th scope="rowgroup" colspan="15">Cuantitativas continuas</th></tr>
+                      <tr>
+                        <td class="numero">16</td>
+                        <td>Tempo de Produção</td>
+                        <th scope="row">Horas de producción registradas</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,00 : 744,00] h/mes</td>
+                        <td class="numero">585,38</td>
+                        <td class="numero">738,00</td>
+                        <td class="numero">717,43</td>
+                        <td class="numero">61.530,74</td>
+                        <td class="numero">248,05</td>
+                        <td class="numero">42,37 %</td>
+                        <td class="numero">-1,38</td>
+                        <td class="numero">0,36</td>
+                        <td class="numero">615 (11,6 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478070" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">17</td>
+                        <td>Óleo (bbl/dia)</td>
+                        <th scope="row">Óleo por pozo</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 1.102,8289] bbl/día</td>
+                        <td class="numero">11,9485</td>
+                        <td class="numero">4,4195</td>
+                        <td class="numero">7,5094</td>
+                        <td class="numero">1.087,8526</td>
+                        <td class="numero">32,9826</td>
+                        <td class="numero">276,04 %</td>
+                        <td class="numero">12,36</td>
+                        <td class="numero">276,96</td>
+                        <td class="numero">539 (10,2 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478071" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">18</td>
+                        <td>Condensado (bbl/dia)</td>
+                        <th scope="row">Condensado por pozo</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 722,7292] bbl/día</td>
+                        <td class="numero">0,6996</td>
+                        <td class="numero">0,0000</td>
+                        <td class="numero">0 (clase {0})</td>
+                        <td class="numero">203,4969</td>
+                        <td class="numero">14,2652</td>
+                        <td class="numero">2.039,19 %</td>
+                        <td class="numero">34,52</td>
+                        <td class="numero">1.475,38</td>
+                        <td class="numero">99 (1,9 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478072" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">19</td>
+                        <td>Gás Natural · Associado</td>
+                        <th scope="row">Gas natural asociado</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 550,6889] Mm³/día</td>
+                        <td class="numero">2,0100</td>
+                        <td class="numero">0,0043</td>
+                        <td class="numero">0,0016</td>
+                        <td class="numero">441,3909</td>
+                        <td class="numero">21,0093</td>
+                        <td class="numero">1.045,22 %</td>
+                        <td class="numero">15,25</td>
+                        <td class="numero">274,22</td>
+                        <td class="numero">924 (17,4 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478073" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">20</td>
+                        <td>Gás Natural · Não Associado</td>
+                        <th scope="row">Gas natural no asociado</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 499,6123] Mm³/día</td>
+                        <td class="numero">1,7814</td>
+                        <td class="numero">0,0000</td>
+                        <td class="numero">0 (clase {0})</td>
+                        <td class="numero">309,2166</td>
+                        <td class="numero">17,5846</td>
+                        <td class="numero">987,10 %</td>
+                        <td class="numero">15,53</td>
+                        <td class="numero">302,01</td>
+                        <td class="numero">227 (4,3 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478074" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">21</td>
+                        <td>Gás Natural · Gás Total</td>
+                        <th scope="row">Gas natural total</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 550,6889] Mm³/día</td>
+                        <td class="numero">3,7915</td>
+                        <td class="numero">0,0057</td>
+                        <td class="numero">0,0016</td>
+                        <td class="numero">743,4445</td>
+                        <td class="numero">27,2662</td>
+                        <td class="numero">719,14 %</td>
+                        <td class="numero">10,94</td>
+                        <td class="numero">144,45</td>
+                        <td class="numero">993 (18,7 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478075" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">22</td>
+                        <td>Água (bbl/dia)</td>
+                        <th scope="row">Agua por pozo</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,0000 : 5.074,2289] bbl/día</td>
+                        <td class="numero">244,6466</td>
+                        <td class="numero">99,8821</td>
+                        <td class="numero">241,6387</td>
+                        <td class="numero">161.128,5553</td>
+                        <td class="numero">401,4082</td>
+                        <td class="numero">164,08 %</td>
+                        <td class="numero">4,26</td>
+                        <td class="numero">27,08</td>
+                        <td class="numero">290 (5,5 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478076" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">23</td>
+                        <td>Grau API</td>
+                        <th scope="row">Grado API</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[13,20 : 64,64] °API</td>
+                        <td class="numero">25,20</td>
+                        <td class="numero">23,20</td>
+                        <td class="numero">22,39</td>
+                        <td class="numero">49,52</td>
+                        <td class="numero">7,04</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">1,67</td>
+                        <td class="numero">3,84</td>
+                        <td class="numero">1.211 (27,3 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478077" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">24</td>
+                        <td>LATITUDE_BASE_DD</td>
+                        <th scope="row">Latitud</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[-24,7303 : -2,5817] °</td>
+                        <td class="numero">-7,7615</td>
+                        <td class="numero">-5,3912</td>
+                        <td class="numero">-4,9547</td>
+                        <td class="numero">15,6562</td>
+                        <td class="numero">3,9568</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">-1,43</td>
+                        <td class="numero">1,27</td>
+                        <td class="numero">244 (4,6 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478078" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">25</td>
+                        <td>LONGITUDE_BASE_DD</td>
+                        <th scope="row">Longitud</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[-65,6630 : -35,5797] °</td>
+                        <td class="numero">-37,7583</td>
+                        <td class="numero">-37,1015</td>
+                        <td class="numero">-36,6541</td>
+                        <td class="numero">11,0902</td>
+                        <td class="numero">3,3302</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">-7,26</td>
+                        <td class="numero">56,00</td>
+                        <td class="numero">423 (8,0 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478079" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">26</td>
+                        <td>COTA_ALTIMETRICA_M</td>
+                        <th scope="row">Altitud del terreno</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[0,00 : 397,50] m</td>
+                        <td class="numero">47,14</td>
+                        <td class="numero">37,70</td>
+                        <td class="numero">15,29</td>
+                        <td class="numero">1.576,58</td>
+                        <td class="numero">39,71</td>
+                        <td>— (intervalo)</td>
+                        <td class="numero">1,66</td>
+                        <td class="numero">5,65</td>
+                        <td class="numero">77 (2,4 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478081" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                      <tr>
+                        <td class="numero">27</td>
+                        <td>PROFUNDIDADE_SONDADOR_M</td>
+                        <th scope="row">Profundidad perforada</th>
+                        <td>Cuantitativa continua</td>
+                        <td>[181,40 : 4.618,00] m</td>
+                        <td class="numero">921,50</td>
+                        <td class="numero">739,00</td>
+                        <td class="numero">339,85</td>
+                        <td class="numero">533.868,66</td>
+                        <td class="numero">730,66</td>
+                        <td class="numero">79,29 %</td>
+                        <td class="numero">1,65</td>
+                        <td class="numero">2,58</td>
+                        <td class="numero">307 (6,4 %)</td>
+                        <td><a href="https://rpubs.com/Alejandra_/1478082" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                      </tr>
+                    </tbody>
+                  </table>
+            </div>
+            <ul class="notas-indicadores">
+    <li>Unidad de análisis: el pozo (n = 5.308), salvo «Pozos por campo», cuya unidad es el campo (n = 221). Cada indicador usa solo los datos válidos de su variable.</li>
+    <li>Cualitativas (nominales y ordinales): solo aplica la moda (entre paréntesis, su porcentaje). No se calcula la mediana porque exige acumular frecuencias, y las frecuencias de una variable cualitativa no se acumulan.</li>
+    <li>Cuantitativas: varianza y desviación estándar muestrales (n − 1); asimetría y curtosis ajustadas (la curtosis es exceso sobre la normal, que vale 0); atípicos por la regla de 1,5 · RIC.</li>
+    <li>Moda de las continuas: marca de la clase modal de Sturges (en log₁₀ para los volúmenes de óleo, condensado, gas y agua, con una clase 0 aparte); «0 (clase {0})» cuando la clase más frecuente es la de los ceros.</li>
+    <li>El C.V. no se calcula en escala de intervalo (grado API, latitud, longitud y altitud), porque su cero es convencional.</li>
+  </ul>
+            <p class="variables-tabla-enlace"><a class="boton-tabla" href="../../analysis/data/Tabla_Indicadores_Brasil.xlsx" target="_blank" rel="noopener">Abrir tabla de indicadores</a></p>
           </div>
         </section>
 
@@ -612,15 +1774,6 @@
             <!-- TARJETAS-VARIABLES:FIN -->
           </div>
         </section>       
-        <section class="section" id="indicadores" aria-labelledby="indicadores-titulo">
-          <div class="container">
-            <p class="section-kicker">4.1.6</p>
-            <h2 id="indicadores-titulo">Indicadores</h2>
-            <p class="section-intro">Indicadores de las 27 variables analizadas, cada uno calculado con los datos válidos de su variable (la unidad es el pozo, n = 5.308; en «Pozos por campo» es el campo, n = 221). En las cualitativas solo aplica la moda (sus frecuencias no se acumulan); en las cuantitativas se informan tendencia central, dispersión, forma y atípicos por rango intercuartílico. El coeficiente de variación no se calcula en escala de intervalo.</p>
-
-            <p class="variables-tabla-enlace"><button type="button" onclick="window.open('indicadores-tabla.html', '_blank')">Tabla de indicadores</button></p>
-          </div>
-        </section>
           </div>
         </div>
       </main>
