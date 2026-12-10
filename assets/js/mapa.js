@@ -51,13 +51,14 @@ function estiloEstado(feature) {
   const nombre = feature.properties.name;
   const fila = filaDe(nombre);
   const seleccionado = nombre === estado.seleccion;
-  if (!fila) return { fillColor: '#EDEAE4', fillOpacity: 1, color: '#ffffff', weight: 0.8 };
+  if (!fila) return { fillColor: '#EDEAE4', fillOpacity: 0.35, color: '#ffffff', weight: 0.8 };
 
   const valor = valorDe(fila, estado.metrica);
   const oculto = valor < (estado.umbral / 100) * maximo();
   return {
     fillColor: oculto ? '#EDEAE4' : mezclar(METRICAS[estado.metrica].colores, Math.sqrt(valor / maximo())),
-    fillOpacity: oculto ? 0.6 : 0.9,
+    // Relleno semitransparente para que se vean las calles y el relieve al acercarse
+    fillOpacity: oculto ? 0.3 : 0.55,
     color: seleccionado ? '#0B221E' : '#ffffff',
     weight: seleccionado ? 2.5 : 0.8
   };
@@ -176,7 +177,7 @@ function seleccionar(nombre) {
   actualizarPanel();
   marcarRanking();
   if (nombre && estado.limites[nombre]) {
-    estado.mapa.flyToBounds(estado.limites[nombre], { maxZoom: 6, padding: [40, 40], duration: 0.8 });
+    estado.mapa.flyToBounds(estado.limites[nombre], { maxZoom: 8, padding: [40, 40], duration: 0.8 });
   }
 }
 
@@ -212,7 +213,7 @@ function enlazarControles() {
 
 async function iniciar() {
   try {
-    if (!window.L) throw new Error('No se cargó Leaflet desde unpkg.com. Comprueba la conexión a Internet.');
+    if (!window.L) throw new Error('No se cargó la librería Leaflet (assets/vendor/leaflet).');
 
     const [datos, geojson] = await Promise.all([
       leerJSON('analysis/data/map_data.json'),
@@ -223,13 +224,27 @@ async function iniciar() {
     }
     estado.datos = datos;
 
-    estado.mapa = L.map('mapa', { scrollWheelZoom: false, minZoom: 3, maxZoom: 9 });
+    // Zoom con la rueda del mouse (o con dos dedos en el celular) y mucho más acercamiento
+    estado.mapa = L.map('mapa', {
+      scrollWheelZoom: true,
+      wheelPxPerZoomLevel: 90,
+      zoomSnap: 0.5,
+      minZoom: 3,
+      maxZoom: 16,
+      preferCanvas: true
+    });
     // Escala gráfica (km): obligatoria en todo mapa; se ajusta sola al zoom.
     L.control.scale({ metric: true, imperial: false, position: 'bottomleft', maxWidth: 160 }).addTo(estado.mapa);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+    // Mapas base: calles (OpenStreetMap) y satélite (Esri)
+    const baseCalles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 9
+      maxZoom: 19
     }).addTo(estado.mapa);
+    const baseSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Imágenes &copy; Esri',
+      maxZoom: 19
+    });
 
     estado.capaEstados = L.geoJSON(geojson, {
       onEachFeature: (feature, capa) => {
@@ -243,6 +258,48 @@ async function iniciar() {
     }).addTo(estado.mapa);
 
     estado.capaBurbujas = L.layerGroup().addTo(estado.mapa);
+    // Al acercarse, las burbujas se ocultan para dejar ver cada pozo
+    const contenedorMapa = estado.mapa.getContainer();
+    const revisarZoom = () => contenedorMapa.classList.toggle('mapa-cerca', estado.mapa.getZoom() >= 7);
+    estado.mapa.on('zoomend', revisarZoom);
+
+    // Capa de pozos: cada punto es un pozo terrestre con su producción de enero de 2023
+    const capaPozos = L.layerGroup();
+    try {
+      const pozos = await leerJSON('analysis/data/pozos_mapa.json');
+      const renderer = L.canvas({ padding: 0.5 });
+      pozos.pozos.forEach(([pozo, lat, lon, estadoPozo, campo, operador, oleo, gas]) => {
+        const radio = 2.5 + Math.min(6, Math.sqrt(oleo || 0) / 3);
+        L.circleMarker([lat, lon], {
+          renderer,
+          radius: radio,
+          color: '#0B221E',
+          weight: 0.6,
+          fillColor: oleo > 0 ? '#C9930A' : '#9AA5AB',
+          fillOpacity: 0.85
+        })
+          .bindTooltip(
+            `<strong>${pozo}</strong><br>${campo} · ${estadoPozo}<br>Operador: ${operador}` +
+            `<br>Óleo: ${oleo === null ? 'sin dato' : formatoNumero.format(oleo) + ' bbl/día'}` +
+            `<br>Gas total: ${gas === null ? 'sin dato' : formatoNumero.format(gas) + ' Mm³/día'}`,
+            { sticky: true }
+          )
+          .addTo(capaPozos);
+      });
+      capaPozos.addTo(estado.mapa);
+    } catch (errorPozos) {
+      console.warn('No se pudo cargar la capa de pozos:', errorPozos);
+    }
+
+    L.control.layers(
+      { 'Mapa de calles': baseCalles, 'Satélite': baseSatelite },
+      {
+        'Estados (color por métrica)': estado.capaEstados,
+        'Burbujas por Estado': estado.capaBurbujas,
+        'Pozos terrestres (5.308)': capaPozos
+      },
+      { position: 'topright', collapsed: false }
+    ).addTo(estado.mapa);
     estado.mapa.fitBounds(estado.capaEstados.getBounds(), { padding: [24, 24] });
     estado.mapa.invalidateSize({ animate: false });
     let anchoPrevio = estado.mapa.getSize().x;

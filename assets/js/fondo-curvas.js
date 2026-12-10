@@ -566,8 +566,8 @@
         for (let j = 0; j < paths.length; j++) strokePath(ctx, paths[j].points, paths[j].closed);
       }
 
-      // Sin marcadores de pozos: el fondo es decorativo y no lleva simbología de mapa.
-      // drawWells(ctx, wells, t, cssW, cssH);
+      // Torres, balancines y gotas de petróleo animados sobre las curvas de nivel.
+      drawWells(ctx, wells, t, cssW, cssH);
     }
     return { draw: draw };
   }
@@ -672,7 +672,7 @@
     let resizeTimer;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { draw(t); }, DEBOUNCE_MS);
+      resizeTimer = setTimeout(function () { engine.draw(t); }, DEBOUNCE_MS);
     }, { passive: true });
   }
 

@@ -393,7 +393,7 @@ function iniciarMapa() {
 
 async function iniciarRuta() {
   try {
-    if (!window.L) throw new Error('No se cargó Leaflet desde unpkg.com. Comprueba la conexión a Internet.');
+    if (!window.L) throw new Error('No se cargó la librería Leaflet (assets/vendor/leaflet).');
 
     const [datos, geojson] = await Promise.all([
       leerJSON('analysis/data/map_data.json'),
