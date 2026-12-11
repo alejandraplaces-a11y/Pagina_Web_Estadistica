@@ -1,0 +1,111 @@
+/* Página "En proceso": balancín animado extrayendo petróleo */
+.proceso {
+  min-height: calc(100vh - 160px);
+  display: grid;
+  place-items: center;
+  padding: 48px 20px 64px;
+}
+.proceso-tarjeta {
+  width: min(100%, 760px);
+  text-align: center;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid #E4DCCB;
+  border-radius: 18px;
+  padding: 36px 28px 40px;
+  box-shadow: 0 18px 40px rgba(11, 34, 30, 0.08);
+}
+.proceso-kicker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8C6D46;
+}
+.proceso h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 46px);
+  color: #0B221E;
+}
+.proceso-titulo-seccion {
+  margin: 6px 0 0;
+  font-size: 18px;
+  color: #8C6D46;
+}
+.proceso svg {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  margin: 18px auto 6px;
+}
+.proceso-texto {
+  max-width: 520px;
+  margin: 8px auto 0;
+  line-height: 1.6;
+  color: #2C3531;
+}
+.proceso-barra {
+  position: relative;
+  width: min(100%, 360px);
+  height: 10px;
+  margin: 22px auto 6px;
+  border-radius: 999px;
+  background: #EDEAE4;
+  overflow: hidden;
+}
+.proceso-barra span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0B221E, #C9930A);
+  animation: proceso-carga 2.8s ease-in-out infinite;
+}
+.proceso-barra-texto { margin: 0; font-size: 13px; color: #8C6D46; }
+.proceso-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.proceso-enlaces a {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #C9B88F;
+  color: #0B221E;
+  text-decoration: none;
+  font-size: 14px;
+}
+.proceso-enlaces a:hover { background: #0B221E; color: #F5F0E6; }
+
+/* Animaciones del balancín (un ciclo = 4 s) */
+.balancin-viga { transform-origin: 210px 92px; animation: balancin-viga 4s ease-in-out infinite; }
+.balancin-varilla { animation: balancin-varilla 4s ease-in-out infinite; }
+.balancin-manivela { transform-origin: 300px 176px; animation: balancin-giro 4s linear infinite; }
+.balancin-gota { animation: balancin-gota 1.6s ease-in infinite; opacity: 0; }
+.balancin-gota.g2 { animation-delay: 0.53s; }
+.balancin-gota.g3 { animation-delay: 1.06s; }
+.balancin-nivel { transform-origin: 380px 222px; animation: balancin-nivel 6s ease-in-out infinite; }
+
+@keyframes balancin-viga { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes balancin-varilla { 0%, 100% { transform: translateY(-18px); } 50% { transform: translateY(18px); } }
+@keyframes balancin-giro { to { transform: rotate(360deg); } }
+@keyframes balancin-gota {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(34px); }
+}
+@keyframes balancin-nivel { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+@keyframes proceso-carga { 0% { left: -35%; } 100% { left: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .balancin-viga, .balancin-varilla, .balancin-manivela, .balancin-gota, .balancin-nivel, .proceso-barra span { animation: none; }
+  .balancin-gota { opacity: 1; }
+}
+.proceso .proceso-tarjeta h1,
+.proceso .proceso-tarjeta p { text-align: center; margin-left: auto; margin-right: auto; max-width: none; }
+.proceso .proceso-tarjeta .proceso-texto { max-width: 520px; }

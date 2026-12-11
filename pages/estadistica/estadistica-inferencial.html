@@ -13,17 +13,11 @@
     })();
   </script>
   <link rel="stylesheet" href="../../assets/css/estadistica-inferencial.css">
-  <script defer src="../../assets/js/plotly.min.js"></script>
   <script defer src="../../assets/js/common.js"></script>
   <script defer src="../../assets/js/sidebar.js"></script>
   <script defer src="../../assets/js/aviso.js"></script>
-  <script defer src="../../assets/js/resumen-cifras.js?v=3"></script>
-  <script defer src="../../assets/js/estadistica-inferencial.js"></script>
-  <script defer src="../../assets/js/modelo-discreto.js"></script>
-  <script defer src="../../assets/js/variable-continua.js"></script>
-  <script defer src="../../assets/js/modelo-continuo.js"></script>
-  <script defer src="../../assets/js/inferencial-ampliacion.js"></script>
-  <script defer src="../../assets/js/indice-lateral.js"></script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../assets/css/en-proceso.css">
 </head>
 
 <body class="has-sidebar">
@@ -160,329 +154,63 @@
         </div>
       </header>
 
-      <main id="contenido">
-        <section class="page-hero" aria-labelledby="inferencial-titulo">
-          <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
-            <source src="../../assets/video/video-inferencial.mp4" type="video/mp4">
-            Tu navegador no puede reproducir el video.
-          </video>
-          <div class="hero-overlay" aria-hidden="true"></div>
-          <div class="container hero-content">
-            <p class="section-kicker">04 / Análisis estadístico · 4.2</p>
-            <h1 id="inferencial-titulo">Estadística inferencial.</h1>
-            <p class="aside-meta">Brasil · Enero de 2023</p>
-            <p class="page-lead">Modelos de probabilidad para la producción terrestre de petróleo por pozo: variables
-              aleatorias discretas y continuas, pruebas de ajuste, estimación e intervalos de confianza.</p>
-          </div>
-        </section>
+      <main id="contenido" class="proceso">
+        <section class="proceso-tarjeta" aria-labelledby="proceso-titulo">
+          <p class="proceso-kicker">Proyecto de Estadística · Pozos terrestres de Brasil</p>
+          <h1 id="proceso-titulo">En proceso</h1>
+          <p class="proceso-titulo-seccion">Estadística inferencial</p>
+          <svg viewBox="30 62 410 188" role="img" aria-label="Balancín petrolero animado extrayendo petróleo hacia un tanque">
+            <rect x="0" y="228" width="440" height="22" fill="#E4DCCB"/>
+            <line x1="0" y1="228" x2="440" y2="228" stroke="#8C6D46" stroke-width="2"/>
+            <!-- Pozo y cabezal -->
+            <rect x="70" y="212" width="28" height="16" rx="2" fill="#0B221E"/>
+            <rect x="64" y="206" width="40" height="8" rx="2" fill="#2C3531"/>
+            <!-- Tubería al tanque -->
+            <path d="M104 214 H352 V196" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Gotas de petróleo cayendo al tanque -->
+            <g fill="#0B221E">
+              <path class="balancin-gota" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+              <path class="balancin-gota g2" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+              <path class="balancin-gota g3" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+            </g>
+            <path d="M352 196 V150 H380 V158" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Tanque -->
+            <rect x="350" y="190" width="60" height="38" rx="4" fill="#F5F0E6" stroke="#0B221E" stroke-width="2.5"/>
+            <rect class="balancin-nivel" x="353" y="198" width="54" height="27" rx="2" fill="#C9930A"/>
+            <!-- Base (poste de Sansón) -->
+            <path d="M178 228 L210 96 L242 228" fill="none" stroke="#0B221E" stroke-width="7" stroke-linejoin="round"/>
+            <line x1="188" y1="190" x2="232" y2="190" stroke="#0B221E" stroke-width="5"/>
+            <rect x="150" y="222" width="200" height="8" rx="2" fill="#0B221E"/>
+            <!-- Manivela y contrapeso -->
+            <g class="balancin-manivela">
+              <rect x="294" y="146" width="12" height="60" rx="5" fill="#8C6D46"/>
+              <circle cx="300" cy="150" r="13" fill="#C9930A" stroke="#0B221E" stroke-width="2"/>
+            </g>
+            <circle cx="300" cy="176" r="7" fill="#0B221E"/>
+            <rect x="286" y="182" width="28" height="44" rx="3" fill="#2C3531"/>
+            <!-- Varilla de bombeo -->
+            <g class="balancin-varilla">
+              <line x1="84" y1="110" x2="84" y2="208" stroke="#2C3531" stroke-width="3"/>
+            </g>
+            <!-- Viga balancín con cabeza de caballo -->
+            <g class="balancin-viga">
+              <rect x="88" y="86" width="226" height="13" rx="4" fill="#0B221E"/>
+              <path d="M88 76 Q66 92 88 116 L100 116 L100 76 Z" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
+              <line x1="300" y1="99" x2="300" y2="148" stroke="#8C6D46" stroke-width="5"/>
+              <circle cx="210" cy="92" r="8" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
+            </g>
+          </svg>
 
-        <section class="section resumen-clave" id="resumen-inferencial" aria-labelledby="resumen-inferencial-titulo">
-          <div class="container">
-            <p class="section-kicker">En cifras</p>
-            <h2 id="resumen-inferencial-titulo" class="subsection-title">Resumen de la inferencial</h2>
-            <dl class="stat-metrics resumen-metrics">
-              <div>
-                <dt>Muestra · n</dt>
-                <dd><span class="metric-value" data-target="5308" data-decimals="0">5.308</span> <span
-                    class="metric-unit">pozos</span></dd>
-              </div>
-              <div>
-                <dt>Media de Y · IC 95 %</dt>
-                <dd><span class="metric-value" data-target="12.98" data-decimals="2">12,98</span> <span
-                    class="metric-unit">[12,02; 13,93]</span></dd>
-              </div>
-              <div>
-                <dt>Mediana observada de Y</dt>
-                <dd><span class="metric-value" data-target="4.99" data-decimals="2">4,99</span> <span
-                    class="metric-unit">bbl/día</span></dd>
-              </div>
-              <div>
-                <dt>Modelo continuo elegido</dt>
-                <dd>Lognormal <span class="metric-unit">r = 0,993</span></dd>
-              </div>
-            </dl>
-
-
-
-            <h3 class="tdf-subtitle">Veredicto por modelo</h3>
-            <p class="section-intro">Cifras tomadas de los scripts de R (<code>R Inferencial/</code>). Cada modelo se
-              evalúa sobre su propia variable, por eso el tamaño muestral cambia de una tarjeta a otra.</p>
-            <details class="var-card" open>
-              <summary><span class="var-card-tipo">Cualitativa ordinal · Nivel de Producción · n = 5.470</span><span
-                  class="var-card-titulo">Uniforme</span><span class="var-card-preview var-card-veredicto">χ² = 1.587,64
-                  · gl 2 · p &lt; 0,001 · se rechaza</span></summary>
-              <p>La hipótesis de equiprobabilidad (1/3 por estrato) se rechaza. El 53,53 % de los pozos produce 5
-                bbl/día o menos, el 90,09 % queda bajo 25 bbl/día y solo el 9,91 % (542 pozos) supera ese umbral: la
-                producción terrestre se concentra en los estratos bajo y medio.</p>
-            </details>
-            <details class="var-card" open>
-              <summary><span class="var-card-tipo">Discreta · Estado Operacional · n = 4.496</span><span
-                  class="var-card-titulo">Binomial</span><span class="var-card-preview var-card-veredicto">χ² = 213,26 ·
-                  gl 1 · p &lt; 0,001 · se rechaza</span></summary>
-              <p>B(2; p̂ = 0,4334). El test rechaza la igualdad exacta por el tamaño muestral, pero el modelo reproduce
-                la forma unimodal centrada en Maduro: 59,85 % observado frente a 49,11 % teórico, con Nuevo en 26,73 %
-                (32,11 % teórico) y Antiguo en 13,41 % (18,78 % teórico).</p>
-            </details>
-            <details class="var-card" open>
-              <summary><span class="var-card-tipo">Continua · Agua por pozo · n = 4.926</span><span
-                  class="var-card-titulo">Exponencial</span><span class="var-card-preview var-card-veredicto">λ̂₁ =
-                  0,0242 · λ̂₂ = 0,0039 · dos zonas</span></summary>
-              <p>Un solo exponencial no recoge los dos regímenes; con corte en 150 bbl/día cada zona se ajusta por
-                separado. Zona 1 (57,67 %, x̄₁ = 41,38 bbl/día) y Zona 2 (42,33 %, x̄₂ = 404,59 bbl/día). La media
-                global se estima en [189,78; 200,68] bbl/día con 95 % de confianza.</p>
-            </details>
-            <details class="var-card" open>
-              <summary><span class="var-card-tipo">Continua · Concentración de metano · n = 4.019</span><span
-                  class="var-card-titulo">Normal</span><span class="var-card-preview var-card-veredicto">μ̂₁ = 66,80 % ·
-                  μ̂₂ = 85,03 % · dos poblaciones</span></summary>
-              <p>Una sola normal no recoge la bimodalidad del metano; con corte en 74 % cada zona es simétrica. Zona 1
-                [56–74 %] (39,91 %, σ̂₁ = 3,08 %) y Zona 2 (&gt; 74 % – 99 %] (60,09 %, σ̂₂ = 6,22 %). En la Zona 1 la
-                media (66,80 %) y la mediana (66,97 %) casi coinciden; la media global queda en [77,44; 78,08] % con 95
-                % de confianza.</p>
-            </details>
-            <details class="var-card" open>
-              <summary><span class="var-card-tipo">Continua · Petróleo por pozo · n = 5.146</span><span
-                  class="var-card-titulo">Log-Normal (elegido)</span><span
-                  class="var-card-preview var-card-veredicto">μ̂ = 1,5063 · σ̂ = 1,5040 · mediana 4,51 bbl/día</span>
-              </summary>
-              <p>Es el modelo elegido para el óleo: capta la cola derecha y la concentración inicial (50,60 % de los
-                pozos bajo 5 bbl/día frente al 53,50 % teórico). La mediana teórica (4,51 bbl/día) acompaña a la
-                observada (4,90 bbl/día) y su intervalo al 95 % es [4,33; 4,70] bbl/día.</p>
-            </details>
-            <details class="var-card" open>
-              <summary><span class="var-card-tipo">Discreta · Días de parada y pozos por campo · n = 4.404 pozos y 165
-                  campos</span><span class="var-card-titulo">Poisson y Geométrico</span><span
-                  class="var-card-preview var-card-veredicto">Poisson λ̂₁ = 0,2740 · Geométrico p̂₁ = 0,6392</span>
-              </summary>
-              <p>Ambos modelos se ajustan por zonas. Poisson, con corte en 3 días de parada: Zona 1 (81,45 %, IC 95 %
-                [0,2571; 0,2917]) predice 76,03 % de pozos sin interrupciones frente al 81,85 % observado, y Zona 2
-                (18,55 %, λ̂₂ = 4,9119). Geométrico, con corte en 3 pozos por campo: Zona 1 (75,15 %, IC 95 % [0,5919;
-                0,6947]) y Zona 2 (24,85 %, p̂₂ = 0,1898).</p>
-            </details>
-            <noscript>
-              <p class="status status-error">Las tablas y gráficas de esta página se generan con JavaScript. Las cifras
-                clave están en este resumen; para ver el resto, activa JavaScript y abre la página desde un servidor
-                (python3 -m http.server).</p>
-            </noscript>
-          </div>
-        </section>
-
-        <section class="section modelos-seccion" id="modelos-distribucion"
-          aria-labelledby="modelos-distribucion-titulo">
-          <div class="container">
-            <p class="section-kicker">4.2 · Modelos de probabilidad</p>
-            <h2 id="modelos-distribucion-titulo" class="subsection-title">Distribuciones de probabilidad aplicadas</h2>
-            <p class="section-intro">Distribuciones candidatas para describir el comportamiento de las variables de
-              producción. Cada tarjeta enlaza con el análisis donde se ajusta el modelo y se evalúa su bondad.</p>
-            <!-- Enlace de cada tarjeta: cambia el href="#" del <a class="modelo-card-enlace"> por la URL del análisis. -->
-            <div class="modelos-grid" id="modelos-grid">
-              <article class="modelo-card">
-                <div class="modelo-card-figura"><svg class="modelo-svg"
-                    viewBox="0 0 320 150" aria-hidden="true" focusable="false">
-                    <circle cx="210" cy="80" r="56" fill="#fef3c7" opacity="0.85" />
-                    <circle cx="22" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <rect x="46" y="104" width="20" height="16" rx="6" fill="#e6a82e" />
-                    <circle cx="56" cy="92" r="4" fill="#0e2f29" />
-                    <rect x="81" y="86" width="20" height="34" rx="6" fill="#0e2f29" />
-                    <circle cx="91" cy="74" r="4" fill="#e6a82e" />
-                    <rect x="116" y="64" width="20" height="56" rx="6" fill="#e6a82e" />
-                    <circle cx="126" cy="52" r="4" fill="#0e2f29" />
-                    <rect x="151" y="50" width="20" height="70" rx="6" fill="#0e2f29" />
-                    <circle cx="161" cy="38" r="4" fill="#e6a82e" />
-                    <rect x="186" y="60" width="20" height="60" rx="6" fill="#e6a82e" />
-                    <circle cx="196" cy="48" r="4" fill="#0e2f29" />
-                    <rect x="221" y="80" width="20" height="40" rx="6" fill="#0e2f29" />
-                    <circle cx="231" cy="68" r="4" fill="#e6a82e" />
-                    <rect x="256" y="98" width="20" height="22" rx="6" fill="#e6a82e" />
-                    <circle cx="266" cy="86" r="4" fill="#0e2f29" />
-                    <line x1="32" y1="120" x2="288" y2="120" stroke="#0e2f29" stroke-width="2.5"
-                      stroke-linecap="round" />
-                  </svg></div>
-                <div class="modelo-card-cuerpo">
-                  <h3 class="modelo-card-titulo">Modelo Binomial</h3>
-                  <p class="modelo-card-variable">Variable: Estado Operacional</p><a class="modelo-card-enlace"
-                    href="https://rpubs.com/Alejandra_/1479814" target="_blank" rel="noopener">Ver análisis completo <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-              <article class="modelo-card">
-                <div class="modelo-card-figura"><svg class="modelo-svg"
-                    viewBox="0 0 320 150" aria-hidden="true" focusable="false">
-                    <circle cx="210" cy="80" r="56" fill="#fef3c7" opacity="0.85" />
-                    <circle cx="22" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <rect x="62" y="56" width="48" height="64" rx="6" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2.5" />
-                    <circle cx="86" cy="132" r="3" fill="#0e2f29" />
-                    <rect x="136" y="56" width="48" height="64" rx="6" fill="#0e2f29" stroke="#0e2f29"
-                      stroke-width="2.5" />
-                    <circle cx="160" cy="132" r="3" fill="#0e2f29" />
-                    <rect x="210" y="56" width="48" height="64" rx="6" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2.5" />
-                    <circle cx="234" cy="132" r="3" fill="#0e2f29" />
-                    <line x1="32" y1="120" x2="288" y2="120" stroke="#0e2f29" stroke-width="2.5"
-                      stroke-linecap="round" />
-                  </svg></div>
-                <div class="modelo-card-cuerpo">
-                  <h3 class="modelo-card-titulo">Modelo Uniforme</h3>
-                  <p class="modelo-card-variable">Variable: Nivel de Producción</p><a class="modelo-card-enlace"
-                    href="https://rpubs.com/Alejandra_/1479820" target="_blank" rel="noopener">Ver análisis completo <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-              <article class="modelo-card">
-                <div class="modelo-card-figura"><svg class="modelo-svg"
-                    viewBox="0 0 320 150" aria-hidden="true" focusable="false">
-                    <circle cx="210" cy="80" r="56" fill="#fef3c7" opacity="0.85" />
-                    <circle cx="22" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <rect x="38" y="46" width="38" height="72" rx="4" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2" />
-                    <rect x="82" y="62" width="38" height="56" rx="4" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2" />
-                    <rect x="126" y="76" width="38" height="42" rx="4" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2" />
-                    <rect x="170" y="88" width="38" height="30" rx="4" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2" />
-                    <rect x="214" y="98" width="38" height="20" rx="4" fill="#e6a82e" stroke="#0e2f29"
-                      stroke-width="2" />
-                    <path d="M40 44 C 92 44 120 106 278 112" fill="none" stroke="#0e2f29" stroke-width="3"
-                      stroke-linecap="round" />
-                    <circle cx="40" cy="44" r="5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                  </svg></div>
-                <div class="modelo-card-cuerpo">
-                  <h3 class="modelo-card-titulo">Modelo Exponencial</h3>
-                  <p class="modelo-card-variable">Variable: Años Activo</p><a class="modelo-card-enlace"
-                    href="https://rpubs.com/Alejandra_/1479822" target="_blank" rel="noopener">Ver
-                    análisis completo <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-              <article class="modelo-card">
-                <div class="modelo-card-figura"><svg class="modelo-svg"
-                    viewBox="0 0 320 150" aria-hidden="true" focusable="false">
-                    <circle cx="210" cy="80" r="56" fill="#fef3c7" opacity="0.85" />
-                    <circle cx="22" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <path d="M46 118 C 96 118 104 44 160 44 L160 118 Z" fill="#e6a82e" />
-                    <path d="M274 118 C 224 118 216 44 160 44 L160 118 Z" fill="#0e2f29" />
-                    <path d="M46 118 C 96 118 104 44 160 44 C 216 44 224 118 274 118" fill="none" stroke="#0e2f29"
-                      stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                    <line x1="32" y1="118" x2="288" y2="118" stroke="#0e2f29" stroke-width="2.5"
-                      stroke-linecap="round" />
-                  </svg></div>
-                <div class="modelo-card-cuerpo">
-                  <h3 class="modelo-card-titulo">Modelo Normal</h3>
-                  <p class="modelo-card-variable">Variable: Longitud</p><a class="modelo-card-enlace"
-                    href="https://rpubs.com/Alejandra_/1479823" target="_blank" rel="noopener">Ver
-                    análisis completo <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-              <article class="modelo-card">
-                <div class="modelo-card-figura"><svg class="modelo-svg"
-                    viewBox="0 0 320 150" aria-hidden="true" focusable="false">
-                    <circle cx="210" cy="80" r="56" fill="#fef3c7" opacity="0.85" />
-                    <circle cx="22" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <line x1="60" y1="34" x2="60" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="100" y1="34" x2="100" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="140" y1="34" x2="140" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="180" y1="34" x2="180" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="220" y1="34" x2="220" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="260" y1="34" x2="260" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="44" y1="40" x2="276" y2="40" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="44" y1="60" x2="276" y2="60" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="44" y1="80" x2="276" y2="80" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="44" y1="100" x2="276" y2="100" stroke="#e7e0d2" stroke-width="1" />
-                    <line x1="44" y1="120" x2="276" y2="120" stroke="#e7e0d2" stroke-width="1" />
-                    <path d="M44 118 C 74 116 82 46 122 46 C 168 46 186 112 282 116 L282 118 Z" fill="#e6a82e"
-                      opacity="0.18" />
-                    <path d="M44 118 C 74 116 82 46 122 46 C 168 46 186 112 282 116" fill="none" stroke="#0e2f29"
-                      stroke-width="3" stroke-linecap="round" />
-                    <circle cx="122" cy="46" r="5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                    <circle cx="172" cy="76" r="5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                    <circle cx="236" cy="106" r="5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                  </svg></div>
-                <div class="modelo-card-cuerpo">
-                  <h3 class="modelo-card-titulo">Modelo Log-Normal</h3>
-                  <p class="modelo-card-variable">Variable: Producción Acumulada</p><a class="modelo-card-enlace"
-                    href="https://rpubs.com/Alejandra_/1479824" target="_blank" rel="noopener">Ver análisis completo <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-              <article class="modelo-card">
-                <div class="modelo-card-figura"><svg class="modelo-svg"
-                    viewBox="0 0 320 150" aria-hidden="true" focusable="false">
-                    <circle cx="210" cy="80" r="56" fill="#fef3c7" opacity="0.85" />
-                    <circle cx="22" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="22" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="30" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="26" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="34" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <circle cx="38" cy="42" r="1.9" fill="#0e2f29" opacity="0.32" />
-                    <line x1="52" y1="120" x2="52" y2="46" stroke="#e6a82e" stroke-width="3" stroke-linecap="round" />
-                    <circle cx="52" cy="46" r="5.5" fill="#fef3c7" stroke="#e6a82e" stroke-width="2.5" />
-                    <line x1="85" y1="120" x2="85" y2="58" stroke="#0e2f29" stroke-width="3" stroke-linecap="round" />
-                    <circle cx="85" cy="58" r="5.5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                    <line x1="118" y1="120" x2="118" y2="74" stroke="#e6a82e" stroke-width="3" stroke-linecap="round" />
-                    <circle cx="118" cy="74" r="5.5" fill="#fef3c7" stroke="#e6a82e" stroke-width="2.5" />
-                    <line x1="151" y1="120" x2="151" y2="88" stroke="#0e2f29" stroke-width="3" stroke-linecap="round" />
-                    <circle cx="151" cy="88" r="5.5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                    <line x1="184" y1="120" x2="184" y2="98" stroke="#e6a82e" stroke-width="3" stroke-linecap="round" />
-                    <circle cx="184" cy="98" r="5.5" fill="#fef3c7" stroke="#e6a82e" stroke-width="2.5" />
-                    <line x1="217" y1="120" x2="217" y2="106" stroke="#0e2f29" stroke-width="3"
-                      stroke-linecap="round" />
-                    <circle cx="217" cy="106" r="5.5" fill="#fef3c7" stroke="#0e2f29" stroke-width="2.5" />
-                    <line x1="250" y1="120" x2="250" y2="111" stroke="#e6a82e" stroke-width="3"
-                      stroke-linecap="round" />
-                    <circle cx="250" cy="111" r="5.5" fill="#fef3c7" stroke="#e6a82e" stroke-width="2.5" />
-                    <line x1="32" y1="120" x2="288" y2="120" stroke="#0e2f29" stroke-width="2.5"
-                      stroke-linecap="round" />
-                  </svg></div>
-                <div class="modelo-card-cuerpo">
-                  <h3 class="modelo-card-titulo">Modelo Poisson y Geométrico</h3>
-                  <p class="modelo-card-variable">Variable: Range</p><a class="modelo-card-enlace"
-                    href="https://rpubs.com/Alejandra_/1479825" target="_blank" rel="noopener">Ver análisis
-                    completo <span aria-hidden="true">→</span></a>
-                </div>
-              </article>
-            </div>
-          </div>
+          <p class="proceso-texto">Estamos extrayendo los resultados de esta sección. Se publicará cuando haya sido revisada por el docente.</p>
+          <div class="proceso-barra" aria-hidden="true"><span></span></div>
+          <p class="proceso-barra-texto">Trabajo en curso</p>
+          <ul class="proceso-enlaces" aria-label="Secciones disponibles">
+            <li><a href="../../index.html">Inicio</a></li>
+            <li><a href="../general/introduccion.html">Introducción</a></li>
+            <li><a href="../general/mapa.html">Mapa web</a></li>
+            <li><a href="../estadistica/estadistica.html">Estadística descriptiva</a></li>
+            <li><a href="../general/equipo.html">Equipo</a></li>
+          </ul>
         </section>
       </main>
 

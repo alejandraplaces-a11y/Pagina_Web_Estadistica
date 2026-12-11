@@ -157,7 +157,6 @@
                 <div class="indice-grupo">
                   <p class="indice-grupo-titulo" id="indice-grupo-1">Encuadre</p>
                   <ul class="indice-lista" aria-labelledby="indice-grupo-1">
-                    <li><a href="#resumen-inicial"><span class="indice-numero">—</span><span>Resumen en cifras<span class="indice-estado"></span></span></a></li>
                     <li><a href="#poblacion-individuo"><span class="indice-numero">4.1.1</span><span>Población, individuo y muestra<span class="indice-estado"></span></span></a></li>
                   </ul>
                 </div>
@@ -181,19 +180,12 @@
 
         <section class="section" id="poblacion-individuo" aria-labelledby="poblacion-titulo">
           <div class="container">
-            <p class="section-kicker">4.1.1</p>
-            <h2 id="poblacion-titulo">Población e individuo</h2>
-            <p id="estado-estadistica" class="status" role="status" hidden>Calculando la delimitación del estudio…</p>
+            <p class="section-kicker">4.1.1 – 4.1.2 · Metodología estadística</p>
+            <h2 id="poblacion-titulo">Población, individuo y muestra</h2>
+            <p class="section-intro">Elementos del estudio en forma textual y simbólica.</p>
 
             <div id="contenido-estadistica">
-              <dl class="stat-metrics">
-                <div><dt>Pozos de la muestra · n</dt><dd id="total-pozos">5.308</dd></div>
-                <div><dt>Registros del archivo · R</dt><dd id="total-registros">5.471</dd></div>
-                <div><dt>Estados representados</dt><dd id="total-estados">9</dd></div>
-                <div><dt>Período observado</dt><dd id="periodo-estadistica">Enero 2023</dd></div>
-              </dl>
-
-              <div class="method-grid">
+              <div class="method-grid elementos-estudio">
                 <article class="method-card">
                   <p class="method-card-tag">Población</p>
                   <h3 class="method-card-title">Población de estudio</h3>
@@ -208,20 +200,8 @@
                   <p class="method-symbolic" aria-label="Pozo p sub i pertenece a la población P">p<sub>i</sub> ∈ 𝒫</p>
                   <p class="stat-notation">Un identificador de pozo define una unidad, aunque aparezca en varias filas.</p>
                 </article>
-              </div>
-
-              
-              <p class="section-kicker section-kicker-spaced">4.1.2</p>
-              <h2 class="subsection-title">Muestra: método y tamaño</h2>
-              
-              <dl class="stat-metrics sample-metrics">
-                <div><dt>Tamaño de la muestra · n</dt><dd><span id="muestra-n">5.308</span> <span class="metric-unit">pozos</span></dd></div>
-                <div><dt>Pozos productores de óleo · n<sub>Y</sub></dt><dd><span id="muestra-productores">4.888</span> <span class="metric-unit">pozos</span></dd></div>
-              </dl>
-
-              <div class="method-grid">
                 <article class="method-card">
-                  <p class="method-card-tag">Método</p>
+           ~       <p class="method-card-tag">Método</p>
                   <h3 class="method-card-title">Muestreo por corte temporal</h3>
                   <p>Muestreo no probabilístico: se toman todos los pozos de un mes cerrado, sin excluir los que tienen producción igual a cero. Enero de 2023 se eligió porque es un corte publicado y cerrado (actualizado el 13/03/2023), con un valor por pozo y mes. La independencia entre pozos no se comprueba: se asume para modelar, aunque los pozos de un mismo campo se parecen.</p>
                 </article>
@@ -233,12 +213,11 @@
                   <p class="stat-notation">Como N no se fija, en 4.2 no se aplica corrección por población finita.</p>
                 </article>
               </div>
-
             </div>
           </div>
         </section>
 
-        <section class="section" id="variables" aria-labelledby="variables-titulo">
+        <section class="section" id="documentacion" aria-labelledby="documentacion-titulo">
           <div class="container">
             <p class="section-kicker">4.1.3</p>
             <h2 id="variables-titulo">Variables</h2>

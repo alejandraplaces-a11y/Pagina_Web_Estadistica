@@ -1,4 +1,4 @@
-/* Fondo fijo de curvas de nivel topográficas y marcadores de pozos.
+/* Fondo fijo de curvas de nivel topográficas (sin marcadores de pozos).
  * No modifica ningún componente de contenido; sólo inyecta un <canvas>
  * detrás de la página y hace transparentes los contenedores generales.
  * Las isolíneas y los pozos fluyen con una animación continua y suave.
@@ -566,6 +566,7 @@
         for (let j = 0; j < paths.length; j++) strokePath(ctx, paths[j].points, paths[j].closed);
       }
 
+      // Torres, balancines y gotas de petróleo animados sobre las curvas de nivel.
       drawWells(ctx, wells, t, cssW, cssH);
     }
     return { draw: draw };
@@ -671,7 +672,7 @@
     let resizeTimer;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { draw(t); }, DEBOUNCE_MS);
+      resizeTimer = setTimeout(function () { engine.draw(t); }, DEBOUNCE_MS);
     }, { passive: true });
   }
 

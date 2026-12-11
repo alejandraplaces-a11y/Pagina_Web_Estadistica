@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../../assets/css/paginas.css">
   <script defer src="../../assets/js/sidebar.js"></script>
   <script defer src="../../assets/js/aviso.js"></script>
-  <script defer src="../../assets/js/resumen-cifras.js?v=3"></script>
+  <link rel="stylesheet" href="../../assets/css/en-proceso.css">
 </head>
 
 <body class="has-sidebar">
@@ -111,28 +111,68 @@
             <span class="brand-caption">Proyecto de Estadística</span>
           </a>
           <nav class="site-nav" aria-label="Navegación principal">
-            <a href="#resumen-cifras">Resumen</a>
-            <a href="#descriptivas">Descriptivas</a>
-            <a href="#inferenciales">Inferenciales</a>
-            <a href="#regresion-conclusion">Regresión</a>
-            <a href="#limitaciones">Limitaciones</a>
-            <a href="#machine-learning-conclusion">Machine Learning</a>
-          </nav>
+        <a href="../../index.html">Inicio</a>
+      </nav>
         </div>
       </header>
 
-      <main id="contenido">
-        <section class="page-hero" aria-labelledby="conclusiones-titulo">
-          <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
-            <source src="../../assets/video/video-conclusiones.mp4" type="video/mp4">
-            Tu navegador no puede reproducir el video.
-          </video>
-          <div class="container hero-content">
-            <p class="section-kicker">05 / Cierre</p>
-            <h1 id="conclusiones-titulo">Conclusiones.</h1>
-            <p class="aside-meta">Brasil · Enero de 2023</p>
-            <p class="page-lead">Resumen de los resultados descriptivos e inferenciales sobre la producción de óleo, agua y gas por pozo, y de lo que queda pendiente.</p>
-          </div>
+      <main id="contenido" class="proceso">
+        <section class="proceso-tarjeta" aria-labelledby="proceso-titulo">
+          <p class="proceso-kicker">Proyecto de Estadística · Pozos terrestres de Brasil</p>
+          <h1 id="proceso-titulo">En proceso</h1>
+          <p class="proceso-titulo-seccion">Conclusiones</p>
+          <svg viewBox="30 62 410 188" role="img" aria-label="Balancín petrolero animado extrayendo petróleo hacia un tanque">
+            <rect x="0" y="228" width="440" height="22" fill="#E4DCCB"/>
+            <line x1="0" y1="228" x2="440" y2="228" stroke="#8C6D46" stroke-width="2"/>
+            <!-- Pozo y cabezal -->
+            <rect x="70" y="212" width="28" height="16" rx="2" fill="#0B221E"/>
+            <rect x="64" y="206" width="40" height="8" rx="2" fill="#2C3531"/>
+            <!-- Tubería al tanque -->
+            <path d="M104 214 H352 V196" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Gotas de petróleo cayendo al tanque -->
+            <g fill="#0B221E">
+              <path class="balancin-gota" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+              <path class="balancin-gota g2" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+              <path class="balancin-gota g3" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
+            </g>
+            <path d="M352 196 V150 H380 V158" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Tanque -->
+            <rect x="350" y="190" width="60" height="38" rx="4" fill="#F5F0E6" stroke="#0B221E" stroke-width="2.5"/>
+            <rect class="balancin-nivel" x="353" y="198" width="54" height="27" rx="2" fill="#C9930A"/>
+            <!-- Base (poste de Sansón) -->
+            <path d="M178 228 L210 96 L242 228" fill="none" stroke="#0B221E" stroke-width="7" stroke-linejoin="round"/>
+            <line x1="188" y1="190" x2="232" y2="190" stroke="#0B221E" stroke-width="5"/>
+            <rect x="150" y="222" width="200" height="8" rx="2" fill="#0B221E"/>
+            <!-- Manivela y contrapeso -->
+            <g class="balancin-manivela">
+              <rect x="294" y="146" width="12" height="60" rx="5" fill="#8C6D46"/>
+              <circle cx="300" cy="150" r="13" fill="#C9930A" stroke="#0B221E" stroke-width="2"/>
+            </g>
+            <circle cx="300" cy="176" r="7" fill="#0B221E"/>
+            <rect x="286" y="182" width="28" height="44" rx="3" fill="#2C3531"/>
+            <!-- Varilla de bombeo -->
+            <g class="balancin-varilla">
+              <line x1="84" y1="110" x2="84" y2="208" stroke="#2C3531" stroke-width="3"/>
+            </g>
+            <!-- Viga balancín con cabeza de caballo -->
+            <g class="balancin-viga">
+              <rect x="88" y="86" width="226" height="13" rx="4" fill="#0B221E"/>
+              <path d="M88 76 Q66 92 88 116 L100 116 L100 76 Z" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
+              <line x1="300" y1="99" x2="300" y2="148" stroke="#8C6D46" stroke-width="5"/>
+              <circle cx="210" cy="92" r="8" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
+            </g>
+          </svg>
+
+          <p class="proceso-texto">Estamos extrayendo los resultados de esta sección. Se publicará cuando haya sido revisada por el docente.</p>
+          <div class="proceso-barra" aria-hidden="true"><span></span></div>
+          <p class="proceso-barra-texto">Trabajo en curso</p>
+          <ul class="proceso-enlaces" aria-label="Secciones disponibles">
+            <li><a href="../../index.html">Inicio</a></li>
+            <li><a href="../general/introduccion.html">Introducción</a></li>
+            <li><a href="../general/mapa.html">Mapa web</a></li>
+            <li><a href="../estadistica/estadistica.html">Estadística descriptiva</a></li>
+            <li><a href="../general/equipo.html">Equipo</a></li>
+          </ul>
         </section>
 
         <section class="section" id="resumen-cifras" aria-labelledby="resumen-cifras-titulo">

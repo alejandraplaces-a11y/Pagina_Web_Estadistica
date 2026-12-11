@@ -39,6 +39,7 @@ Se carga el archivo de producción de petróleo y gas natural por pozo **en tier
 library(readr)
 library(dplyr)
 library(gt)
+library(DT)
 
 autor <- "Grupo Brasil"   # cambia aquí el nombre del autor o del grupo
 
@@ -114,6 +115,36 @@ pozos <- registros %>%
 cat("Pozos consolidados:", nrow(pozos), "\n")
 ```
 
+
+## Tabla completa
+
+Base de datos original de la ANP tal como viene en el archivo: todas las filas del período 2023/01 y todas sus columnas, antes de cualquier limpieza. Los nombres de las columnas unen el encabezado y los subencabezados del archivo.
+
+```{r}
+# Nombres de columna: encabezado + subencabezados (las tres primeras filas del archivo)
+encabezados <- datos_brasil[1:3, ]
+nombres_columnas <- sapply(encabezados, function(col) {
+  partes <- gsub("\\s+", " ", col[!is.na(col)])
+  if (length(partes) == 0) "Sin nombre" else paste(partes, collapse = " · ")
+})
+nombres_columnas <- make.unique(nombres_columnas, sep = " ")
+
+tabla_completa <- datos_brasil %>%
+  filter(X8 == "2023/01")
+names(tabla_completa) <- nombres_columnas
+
+cat("Tabla completa:", nrow(tabla_completa), "filas y", ncol(tabla_completa), "columnas\n")
+
+datatable(
+  tabla_completa,
+  caption  = "Tabla completa: producción terrestre por pozo, ANP, enero de 2023",
+  rownames = FALSE,
+  filter   = "top",
+  options  = list(pageLength = 10, scrollX = TRUE, autoWidth = TRUE,
+                  language = list(url = "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"))
+)
+```
+
 # Extracción y Limpieza de la Variable
 
 Se realiza el aislamiento y limpieza de la variable **Horas de producción registradas** (columna `Tempo de Produção`: para los pozos con varias filas se toma el máximo de horas). Se descartan los pozos sin dato (`NA`).
@@ -140,6 +171,29 @@ cat("Observaciones válidas:", n, "\n")
 cat("Sin dato:", sum(is.na(pozos$horas)), "\n")
 cat("Valores únicos:", length(unique(x_raw)), "\n")
 cat("Ceros:", sum(x_raw == 0), "\n")
+```
+
+
+## Tabla limpia
+
+Base depurada que se usa en el análisis: un pozo por fila (las filas repetidas de un mismo pozo ya están consolidadas), sin datos faltantes en la variable **Horas de producción registradas**.
+
+```{r}
+tabla_limpia <- pozos %>%
+  filter(!is.na(horas)) %>%
+  select(pozo, estado, campo, horas)
+
+cat("Tabla limpia:", nrow(tabla_limpia), "filas y", ncol(tabla_limpia), "columnas\n")
+
+datatable(
+  tabla_limpia,
+  caption  = "Tabla limpia: Horas de producción registradas",
+  rownames = FALSE,
+  colnames = c("Pozo", "Estado", "Campo", "Horas de producción registradas"),
+  filter   = "top",
+  options  = list(pageLength = 10, scrollX = TRUE,
+                  language = list(url = "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"))
+)
 ```
 
 # Identificación de la Variable
@@ -207,78 +261,92 @@ tabla_id %>%
 
 # Tabla de Distribución de Frecuencias
 
-La variable está **muy sesgada a la derecha**: hay muchos pozos con valores pequeños y unos pocos con valores muy altos. Por eso se usa una clase aparte **{0}** para los pozos con valor cero y, para los pozos con valor positivo, clases de **igual ancho en log₁₀** con el número de clases de **Sturges** (k = 1 + log₂ n). La marca de clase es la media geométrica de sus límites, √(Li · Ls), que es el centro de la clase en escala logarítmica.
+La tabla se construye con clases de **igual amplitud**: el número de clases sigue la regla de **Sturges**, k = 1 + log₂(n), y la amplitud es (máximo − mínimo) / k. Cada clase incluye su límite inferior (Li) y excluye el superior (Ls), salvo la última, que es cerrada. La marca de clase es el punto medio, (Li + Ls) / 2.
 
 ```{r}
-# 1. Clase {0}: pozos sin producción
-ceros     <- sum(x_raw == 0)
-positivos <- x_raw[x_raw > 0]
+# 1. Regla de Sturges
+k        <- ceiling(1 + log2(n))
+amplitud <- (max(x_raw) - min(x_raw)) / k
+cortes   <- seq(min(x_raw), max(x_raw), length.out = k + 1)
+clase    <- cut(x_raw, breaks = cortes, right = FALSE,
+                include.lowest = TRUE, labels = FALSE)
 
-# 2. Regla de Sturges sobre log10 de los valores positivos
-base   <- log10(positivos)
-k      <- ceiling(1 + log2(length(base)))
-cortes <- seq(min(base), max(base), length.out = k + 1)
-clase  <- cut(base, breaks = cortes, right = FALSE, include.lowest = TRUE, labels = FALSE)
+cat("Amplitud de clase:", f_num(amplitud), "h/mes\n")
 
-lim_inf <- 10^cortes[1:k]
-lim_sup <- 10^cortes[2:(k + 1)]
-
-tabla_final <- data.frame(
-  Clase         = c("{0}", paste0("[", f_num(lim_inf), " ; ", f_num(lim_sup), ifelse(1:k == k, "]", ")"))),
-  Lim_inf       = c(0, lim_inf),
-  Lim_sup       = c(0, lim_sup),
-  Marca_xi      = c(0, sqrt(lim_inf * lim_sup)),
-  Frecuencia_ni = c(ceros, tabulate(clase, nbins = k))
-)
-
-# 3. Porcentaje y frecuencias acumuladas
-tabla_final <- tabla_final %>%
-  mutate(
-    Porcentaje_hi = (Frecuencia_ni / sum(Frecuencia_ni)) * 100,
-    Frecuencia_Ni = cumsum(Frecuencia_ni),
-    Porcentaje_Hi = cumsum(Porcentaje_hi)
-  )
+# 2. Límites, marca de clase y frecuencia absoluta de cada clase
+Li <- cortes[1:k]
+Ls <- cortes[2:(k + 1)]
+MC <- (Li + Ls) / 2
+ni <- tabulate(clase, nbins = k)
+numero_clase <- 1:k
 
 cat("Número de clases de Sturges (k):", k, "\n")
 
-# 4. Fila TOTAL y formateo
-resultado <- bind_rows(
-  tabla_final %>% transmute(
-    Li            = f_num(Lim_inf),
-    Ls            = f_num(Lim_sup),
-    Marca_xi      = f_num(Marca_xi),
-    Frecuencia_ni,
-    Porcentaje_hi = sprintf("%.2f", Porcentaje_hi),
-    Frecuencia_Ni = as.character(Frecuencia_Ni),
-    Porcentaje_Hi = sprintf("%.2f", Porcentaje_Hi)
+# 4. Frecuencias relativas y acumuladas (crecientes y decrecientes)
+tdf <- data.frame(
+  Clase = numero_clase,
+  Li    = Li,
+  Ls    = Ls,
+  MC    = MC,
+  ni    = ni
+) %>%
+  mutate(
+    hi          = ni / sum(ni) * 100,
+    Ni_creciente    = cumsum(ni),
+    Ni_decreciente  = rev(cumsum(rev(ni))),
+    Hi_creciente    = cumsum(hi),
+    Hi_decreciente  = rev(cumsum(rev(hi)))
+  )
+
+# 5. Formateo y fila TOTAL
+tdf_mostrar <- bind_rows(
+  tdf %>% transmute(
+    Clase          = as.character(Clase),
+    Li             = f_num(Li),
+    Ls             = f_num(Ls),
+    MC             = f_num(MC),
+    ni,
+    hi             = sprintf("%.2f", hi),
+    Ni_creciente   = as.character(Ni_creciente),
+    Ni_decreciente = as.character(Ni_decreciente),
+    Hi_creciente   = sprintf("%.2f", Hi_creciente),
+    Hi_decreciente = sprintf("%.2f", Hi_decreciente)
   ),
   data.frame(
-    Li            = "TOTAL",
-    Ls            = "",
-    Marca_xi      = "",
-    Frecuencia_ni = sum(tabla_final$Frecuencia_ni),
-    Porcentaje_hi = sprintf("%.2f", sum(tabla_final$Porcentaje_hi)),
-    Frecuencia_Ni = "—",
-    Porcentaje_Hi = "—"
+    Clase = "TOTAL", Li = "", Ls = "", MC = "",
+    ni = sum(tdf$ni), hi = sprintf("%.2f", sum(tdf$hi)),
+    Ni_creciente = "", Ni_decreciente = "", Hi_creciente = "", Hi_decreciente = ""
   )
 )
 
-# 5. Tabla GT
-resultado %>%
+# 6. Tabla GT
+tdf_mostrar %>%
   gt() %>%
   tab_header(
     title    = md("**Tabla N°1: Distribución de Frecuencias**"),
     subtitle = md("*Variable Cuantitativa Continua: Horas de producción registradas (h/mes)*")
   ) %>%
-  cols_label(
-    Li            = md("**Li**"),
-    Ls            = md("**Ls**"),
-    Marca_xi      = md("**Marca (xi)**"),
-    Frecuencia_ni = md("**Frecuencia (ni)**"),
-    Porcentaje_hi = md("**Porcentaje (hi%)**"),
-    Frecuencia_Ni = md("**Frec. acumulada (Ni)**"),
-    Porcentaje_Hi = md("**Porc. acumulado (Hi%)**")
+  tab_spanner(label = md("**Clase**"), columns = c(Li, Ls)) %>%
+  tab_style(
+    style = list(
+      cell_fill(color = "#F2C14E"),
+      cell_text(color = "#0B221E", weight = "bold")
+    ),
+    locations = cells_column_spanners()
   ) %>%
+  cols_label(
+    Clase          = md("**N°**"),
+    Li             = md("**Li**"),
+    Ls             = md("**Ls**"),
+    MC             = md("**MC**"),
+    ni             = md("**ni**"),
+    hi             = md("**hi (%)**"),
+    Ni_creciente   = md("**Ni ↑**"),
+    Ni_decreciente = md("**Ni ↓**"),
+    Hi_creciente   = md("**Hi ↑ (%)**"),
+    Hi_decreciente = md("**Hi ↓ (%)**")
+  ) %>%
+  cols_align(align = "center", columns = everything()) %>%
   tab_style(
     style = list(
       cell_fill(color = "#F2C14E"),
@@ -292,17 +360,14 @@ resultado %>%
   ) %>%
   tab_style(
     style = cell_fill(color = "#EDEAE4"),
-    locations = cells_body(rows = seq(1, nrow(resultado), by = 2))
+    locations = cells_body(rows = seq(1, nrow(tdf_mostrar), by = 2))
   ) %>%
   tab_style(
     style = list(
       cell_fill(color = "#FBEFC8"),
       cell_text(weight = "bold")
     ),
-    locations = cells_body(
-      rows    = Li == "TOTAL",
-      columns = everything()
-    )
+    locations = cells_body(rows = Clase == "TOTAL")
   ) %>%
   tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
   tab_style(
@@ -310,203 +375,229 @@ resultado %>%
     locations = cells_source_notes()
   ) %>%
   tab_options(
-    table.width                = pct(85),
+    table.width                = pct(100),
     heading.title.font.size    = px(16),
     heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
+    table.font.size            = px(12),
     data_row.padding           = px(6)
   )
 ```
 
+Ni ↑ y Hi ↑ son las frecuencias acumuladas **crecientes** (pozos con valor menor que Ls); Ni ↓ y Hi ↓ son las acumuladas **decrecientes** (pozos con valor mayor o igual que Li).
+
 # Representación Gráfica
 
-Se presentan cinco gráficas en tonos amarillo y verde claro para la variable continua **Horas de producción registradas**. En el histograma y el polígono, la barra verde es la clase {0} y las amarillas son las clases de igual ancho en log₁₀.
+Se presentan siete gráficas: cuatro histogramas (frecuencia absoluta y porcentual, cada uno en escala local y global), dos gráficas de ojivas (creciente y decreciente, en frecuencia absoluta y porcentual) y el diagrama de caja. En la escala **local** el eje vertical llega hasta la clase más alta; en la **global**, hasta el total (n pozos o 100 %).
 
-## Gráfica N°1 — Histograma de frecuencias absolutas
+```{r}
+etiquetas_clase <- paste0(f_num(tdf$Li), " – ", f_num(tdf$Ls))
+```
+
+## Gráfica N°1 — Histograma de frecuencias absolutas (local)
 
 ```{r, fig.height = 7}
 par(mar = c(12, 6, 5, 2))
-colores_hist <- ifelse(tabla_final$Clase == "{0}", "#0d2b24", "#F2C14E")
-bp1 <- barplot(tabla_final$Frecuencia_ni,
-               space     = 0,
-               main      = "",
-               ylab      = "",
-               col       = colores_hist,
-               border    = "#8C6D46",
-               ylim      = c(0, max(tabla_final$Frecuencia_ni) * 1.15),
-               names.arg = tabla_final$Clase,
-               cex.names = 0.7,
-               las       = 2)
+bp1 <- barplot(tdf$ni, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, max(tdf$ni) * 1.15),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
 
-mtext("Frecuencia (ni)",          side = 2, line = 4.5, cex = 1)
+mtext("Frecuencia absoluta (ni)",    side = 2, line = 4.5, cex = 1)
 mtext("Horas de producción registradas (h/mes)", side = 1, line = 10.5, cex = 1)
-mtext("Gráfica N°1: Histograma de la Variable Horas de producción registradas",
+mtext("Gráfica N°1: Histograma de Frecuencias Absolutas (local) de la Variable Horas de producción registradas",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 
-text(x = bp1, y = tabla_final$Frecuencia_ni,
-     labels = format(tabla_final$Frecuencia_ni, big.mark = ","),
-     pos = 3, cex = 0.7, col = "#C9930A")
+text(x = bp1, y = tdf$ni, labels = format(tdf$ni, big.mark = ","),
+     pos = 3, cex = 0.7, col = "#8C6D46")
 ```
 
-## Gráfica N°2 — Polígono de frecuencias porcentuales
+## Gráfica N°2 — Histograma de frecuencias absolutas (global)
 
 ```{r, fig.height = 7}
 par(mar = c(12, 6, 5, 2))
-bp2 <- barplot(tabla_final$Porcentaje_hi,
-               space     = 0,
-               main      = "",
-               ylab      = "Porcentaje (hi%)",
-               col       = "#EDEAE4",
-               border    = "#D8D2C5",
-               ylim      = c(0, max(tabla_final$Porcentaje_hi) * 1.2),
-               names.arg = tabla_final$Clase,
-               cex.names = 0.7,
-               las       = 2)
-lines(bp2, tabla_final$Porcentaje_hi, type = "b", pch = 19, lwd = 2, col = "#8C6D46")
+bp2 <- barplot(tdf$ni, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, n),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
 
+mtext("Frecuencia absoluta (ni)",    side = 2, line = 4.5, cex = 1)
 mtext("Horas de producción registradas (h/mes)", side = 1, line = 10.5, cex = 1)
-mtext("Gráfica N°2: Polígono de Frecuencias Porcentuales de la Variable Horas de producción registradas",
+mtext("Gráfica N°2: Histograma de Frecuencias Absolutas (global) de la Variable Horas de producción registradas",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 
-text(x = bp2, y = tabla_final$Porcentaje_hi,
-     labels = paste0(round(tabla_final$Porcentaje_hi, 2), "%"),
-     pos = 3, cex = 0.65, col = "#C9930A")
+text(x = bp2, y = tdf$ni, labels = format(tdf$ni, big.mark = ","),
+     pos = 3, cex = 0.7, col = "#8C6D46")
 ```
 
-## Gráfica N°3 — Ojiva creciente (Hi%)
+## Gráfica N°3 — Histograma de frecuencias porcentuales (local)
 
 ```{r, fig.height = 7}
-par(mar = c(10, 6, 5, 2))
-plot(seq_len(nrow(tabla_final)), tabla_final$Porcentaje_Hi,
-     type = "n", xaxt = "n",
-     xlab = "", ylab = "Porcentaje acumulado (Hi%)",
-     ylim = c(0, 105), main = "")
-grid(col = "#D8D2C5")
-lines(seq_len(nrow(tabla_final)), tabla_final$Porcentaje_Hi,
-      type = "b", pch = 19, lwd = 2, col = "#8C6D46")
-abline(h = 50, lty = 2, col = "#0d2b24")
-axis(1, at = seq_len(nrow(tabla_final)), labels = f_num(tabla_final$Lim_sup),
-     las = 2, cex.axis = 0.7)
+par(mar = c(12, 6, 5, 2))
+bp3 <- barplot(tdf$hi, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, max(tdf$hi) * 1.15),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
 
-mtext("Límite superior de clase (h/mes)", side = 1, line = 8, cex = 1)
-mtext("Gráfica N°3: Ojiva Creciente de la Variable Horas de producción registradas",
+mtext("Frecuencia porcentual (hi %)", side = 2, line = 4.5, cex = 1)
+mtext("Horas de producción registradas (h/mes)",  side = 1, line = 10.5, cex = 1)
+mtext("Gráfica N°3: Histograma de Frecuencias Porcentuales (local) de la Variable Horas de producción registradas",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+
+text(x = bp3, y = tdf$hi, labels = paste0(sprintf("%.2f", tdf$hi), "%"),
+     pos = 3, cex = 0.65, col = "#8C6D46")
 ```
 
-## Gráfica N°4 — Ojiva decreciente (Hi%)
+## Gráfica N°4 — Histograma de frecuencias porcentuales (global)
 
 ```{r, fig.height = 7}
-par(mar = c(10, 6, 5, 2))
-hi_dec <- 100 - c(0, head(tabla_final$Porcentaje_Hi, -1))
-plot(seq_len(nrow(tabla_final)), hi_dec,
-     type = "n", xaxt = "n",
-     xlab = "", ylab = "Porcentaje acumulado descendente (Hi%)",
-     ylim = c(0, 105), main = "")
-grid(col = "#D8D2C5")
-lines(seq_len(nrow(tabla_final)), hi_dec,
-      type = "b", pch = 19, lwd = 2, col = "#8C6D46")
-abline(h = 50, lty = 2, col = "#0d2b24")
-axis(1, at = seq_len(nrow(tabla_final)), labels = f_num(tabla_final$Lim_sup),
-     las = 2, cex.axis = 0.7)
+par(mar = c(12, 6, 5, 2))
+bp4 <- barplot(tdf$hi, space = 0,
+               main = "", ylab = "",
+               col = "#F2C14E", border = "#8C6D46",
+               ylim = c(0, 100),
+               names.arg = etiquetas_clase, cex.names = 0.7, las = 2)
 
-mtext("Límite superior de clase (h/mes)", side = 1, line = 8, cex = 1)
-mtext("Gráfica N°4: Ojiva Decreciente de la Variable Horas de producción registradas",
+mtext("Frecuencia porcentual (hi %)", side = 2, line = 4.5, cex = 1)
+mtext("Horas de producción registradas (h/mes)",  side = 1, line = 10.5, cex = 1)
+mtext("Gráfica N°4: Histograma de Frecuencias Porcentuales (global) de la Variable Horas de producción registradas",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+
+text(x = bp4, y = tdf$hi, labels = paste0(sprintf("%.2f", tdf$hi), "%"),
+     pos = 3, cex = 0.65, col = "#8C6D46")
 ```
 
-## Gráfica N°5 — Diagrama de caja
+## Gráfica N°5 — Ojivas creciente y decreciente (frecuencia absoluta)
+
+La ojiva creciente se dibuja en el límite superior de cada clase y la decreciente en el límite inferior; las dos se cruzan a la altura de n / 2, cerca de la mediana.
+
+```{r, fig.height = 7}
+limites  <- c(tdf$Li[1], tdf$Ls)
+posicion <- seq_along(limites)
+ojiva_creciente   <- c(0, tdf$Ni_creciente)
+ojiva_decreciente <- c(tdf$Ni_decreciente, 0)
+
+par(mar = c(10, 6, 5, 2))
+plot(posicion, ojiva_creciente, type = "b", pch = 19, lwd = 2, col = "#0d2b24",
+     xaxt = "n", xlab = "", ylab = "", main = "", ylim = c(0, n * 1.05))
+lines(posicion, ojiva_decreciente, type = "b", pch = 17, lwd = 2, lty = 2, col = "#C9930A")
+grid(col = "#D8D2C5")
+axis(1, at = posicion, labels = f_num(limites), las = 2, cex.axis = 0.7)
+
+mtext("Frecuencia acumulada (Ni)",       side = 2, line = 4.5, cex = 1)
+mtext("Horas de producción registradas (h/mes)",     side = 1, line = 8, cex = 1)
+mtext("Gráfica N°5: Ojivas Creciente y Decreciente (Ni) de la Variable Horas de producción registradas",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+legend("right", legend = c("Ojiva creciente", "Ojiva decreciente"),
+       col = c("#0d2b24", "#C9930A"), lty = c(1, 2), pch = c(19, 17),
+       lwd = 2, bty = "n", cex = 0.85)
+```
+
+## Gráfica N°6 — Ojivas creciente y decreciente (frecuencia porcentual)
+
+```{r, fig.height = 7}
+ojiva_creciente_pct   <- c(0, tdf$Hi_creciente)
+ojiva_decreciente_pct <- c(tdf$Hi_decreciente, 0)
+
+par(mar = c(10, 6, 5, 2))
+plot(posicion, ojiva_creciente_pct, type = "b", pch = 19, lwd = 2, col = "#0d2b24",
+     xaxt = "n", xlab = "", ylab = "", main = "", ylim = c(0, 105))
+lines(posicion, ojiva_decreciente_pct, type = "b", pch = 17, lwd = 2, lty = 2, col = "#C9930A")
+abline(h = 50, lty = 3, col = "#8C6D46")
+grid(col = "#D8D2C5")
+axis(1, at = posicion, labels = f_num(limites), las = 2, cex.axis = 0.7)
+
+mtext("Frecuencia porcentual acumulada (Hi %)", side = 2, line = 4.5, cex = 1)
+mtext("Horas de producción registradas (h/mes)",            side = 1, line = 8, cex = 1)
+mtext("Gráfica N°6: Ojivas Creciente y Decreciente (Hi %) de la Variable Horas de producción registradas",
+      side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
+legend("right", legend = c("Ojiva creciente", "Ojiva decreciente"),
+       col = c("#0d2b24", "#C9930A"), lty = c(1, 2), pch = c(19, 17),
+       lwd = 2, bty = "n", cex = 0.85)
+```
+
+## Gráfica N°7 — Diagrama de caja
 
 ```{r}
 par(mar = c(6, 4, 5, 2))
-boxplot(x_raw[x_raw > 0], horizontal = TRUE, log = "x",
+boxplot(x_raw, horizontal = TRUE,
         col = "#FBEFC8", border = "#0d2b24",
         outcol = "#8C6D46", pch = 19, cex = 0.5)
 
-mtext("Horas de producción registradas (h/mes, escala logarítmica; solo valores > 0)", side = 1, line = 3.5, cex = 1)
-mtext("Gráfica N°5: Diagrama de Caja de la Variable Horas de producción registradas",
+mtext("Horas de producción registradas (h/mes)", side = 1, line = 3.5, cex = 1)
+mtext("Gráfica N°7: Diagrama de Caja de la Variable Horas de producción registradas",
       side = 3, line = 2, adj = 0.5, cex = 0.9, font = 2, col = "#0d2b24")
 ```
 
 # Tabla de Indicadores
 
-Para la variable cuantitativa continua **Horas de producción registradas** se calculan las medidas de tendencia central, dispersión y forma. La varianza y la desviación estándar son muestrales (n − 1); la asimetría y la curtosis son los coeficientes ajustados por tamaño de muestra (la curtosis se informa como exceso sobre la normal, que vale 0). Los valores atípicos se cuentan con la regla de 1,5 veces el rango intercuartílico.
+Para la variable cuantitativa continua **Horas de producción registradas** se calculan las medidas de tendencia central (media, mediana y moda), de dispersión (varianza, desviación estándar y coeficiente de variación) y de forma (asimetría y curtosis), además del número de valores atípicos.
 
 ```{r}
-# Tendencia central y dispersión
-media    <- mean(x_raw)
-mediana  <- median(x_raw)
+# Tendencia central
+media   <- mean(x_raw)
+mediana <- median(x_raw)
+# Moda: marca de clase de la clase modal (la de mayor frecuencia)
+fila_modal <- which.max(tdf$ni)
+moda       <- tdf$MC[fila_modal]
+
+# Dispersión
 varianza <- var(x_raw)
 desv     <- sd(x_raw)
 cv       <- desv / media * 100
 
-# Forma: asimetría (G1) y curtosis en exceso (G2) ajustadas
+# Forma: coeficiente de asimetría y curtosis
 m2 <- mean((x_raw - media)^2)
 m3 <- mean((x_raw - media)^3)
 m4 <- mean((x_raw - media)^4)
 asimetria <- (m3 / m2^1.5) * sqrt(n * (n - 1)) / (n - 2)
 curtosis  <- ((n + 1) * (m4 / m2^2 - 3) + 6) * (n - 1) / ((n - 2) * (n - 3))
 
-# Cuartiles y valores atípicos (regla 1,5 · RIC)
+# Valores atípicos: fuera de [Q1 - 1,5·RIC ; Q3 + 1,5·RIC]
 q1  <- unname(quantile(x_raw, 0.25))
 q3  <- unname(quantile(x_raw, 0.75))
 ric <- q3 - q1
-limite_inferior <- q1 - 1.5 * ric
-limite_superior <- q3 + 1.5 * ric
-atipicos <- sum(x_raw < limite_inferior | x_raw > limite_superior)
+atipicos <- sum(x_raw < q1 - 1.5 * ric | x_raw > q3 + 1.5 * ric)
 
-# Moda: marca de la clase modal (la clase con mayor frecuencia)
-fila_modal <- which.max(tabla_final$Frecuencia_ni)
-moda_texto <- if (tabla_final$Clase[fila_modal] == "{0}") {
-  paste0("0 h/mes (clase {0}, ", format(tabla_final$Frecuencia_ni[fila_modal], big.mark = ","), " pozos)")
+# Homogeneidad: conjunto homogéneo si C.V. <= 30 %
+tipo_conjunto <- if (cv <= 30) "homogéneo" else "heterogéneo"
+
+# Zona donde se concentran los valores, según el signo de la asimetría
+zona <- if (asimetria > 0.5) {
+  "en la parte inferior (valores bajos)"
+} else if (asimetria < -0.5) {
+  "en la parte superior (valores altos)"
 } else {
-  paste0(f_num(tabla_final$Marca_xi[fila_modal]), " h/mes (clase modal ", tabla_final$Clase[fila_modal], ")")
+  "en la parte central"
 }
 
-# Tabla de indicadores en formato largo
+# Tabla de indicadores (horizontal)
 tabla_indicadores <- data.frame(
-  Indicador = c(
-    "Variable",
-    "Tipo de variable",
-    "Rango [mín ; máx]",
-    "Moda (Mo)",
-    "Mediana (Me)",
-    "Media (X̄)",
-    "Varianza (V)",
-    "Desv. Estándar (Sd)",
-    "Coef. Variación (CV%)",
-    "Asimetría (As)",
-    "Curtosis (K)",
-    "Cuartiles (Q1 ; Q3)",
-    "Valores atípicos"
-  ),
-  Valor = c(
-    "Horas de producción registradas",
-    "Cuantitativa Continua",
-    paste0("[", f_num(min(x_raw)), " ; ", f_num(max(x_raw)), "] h/mes"),
-    moda_texto,
-    paste(f_num(mediana), "h/mes"),
-    paste(f_num(media), "h/mes"),
-    f_num(varianza),
-    paste(f_num(desv), "h/mes"),
-    paste0(sprintf("%.2f", cv), "%"),
-    f_num(asimetria, 4),
-    f_num(curtosis, 4),
-    paste0(f_num(q1), " ; ", f_num(q3)),
-    paste0(format(atipicos, big.mark = ","), " (", sprintf("%.2f", atipicos / n * 100), "%)")
-  )
+  "Variable"         = "Horas de producción registradas",
+  "n"                = format(n, big.mark = ","),
+  "Mínimo"           = f_num(min(x_raw)),
+  "Máximo"           = f_num(max(x_raw)),
+  "Media"            = f_num(media),
+  "Mediana"          = f_num(mediana),
+  "Moda"             = f_num(moda),
+  "Varianza"         = f_num(varianza),
+  "Desv. estándar"   = f_num(desv),
+  "C.V. (%)"         = sprintf("%.2f", cv),
+  "Asimetría"        = sprintf("%.2f", asimetria),
+  "Curtosis"         = sprintf("%.2f", curtosis),
+  "Valores atípicos" = format(atipicos, big.mark = ","),
+  check.names = FALSE
 )
 
-# Tabla GT de indicadores
 tabla_indicadores %>%
   gt() %>%
   tab_header(
     title    = md("**Tabla N°2: Indicadores Estadísticos**"),
-    subtitle = md("*Variable Cuantitativa Continua: Horas de producción registradas*")
+    subtitle = md("*Variable Cuantitativa Continua: Horas de producción registradas (h/mes)*")
   ) %>%
-  cols_label(
-    Indicador = md("**Indicador**"),
-    Valor     = md("**Valor**")
-  ) %>%
+  cols_align(align = "center", columns = everything()) %>%
   tab_style(
     style = list(
       cell_fill(color = "#F2C14E"),
@@ -522,39 +613,22 @@ tabla_indicadores %>%
     style = cell_fill(color = "#EDEAE4"),
     locations = cells_body(rows = seq(1, nrow(tabla_indicadores), by = 2))
   ) %>%
-  tab_style(
-    style = list(
-      cell_fill(color = "#FBEFC8"),
-      cell_text(weight = "bold")
-    ),
-    locations = cells_body(
-      rows    = Indicador %in% c("Media (X̄)", "Mediana (Me)", "Moda (Mo)"),
-      columns = everything()
-    )
-  ) %>%
-  tab_style(
-    style = cell_text(style = "italic", color = "#2C3531"),
-    locations = cells_body(
-      rows    = Valor == "—",
-      columns = Valor
-    )
-  ) %>%
   tab_source_note(source_note = md(paste0("*Autor: ", autor, "*"))) %>%
   tab_style(
     style = cell_text(color = "#8C6D46"),
     locations = cells_source_notes()
   ) %>%
   tab_options(
-    table.width                = pct(65),
+    table.width                = pct(100),
     heading.title.font.size    = px(16),
     heading.subtitle.font.size = px(12),
-    table.font.size            = px(13),
+    table.font.size            = px(12),
     data_row.padding           = px(6)
   )
 ```
 
 # Conclusión
 
-La variable **Horas de producción registradas** es una variable cuantitativa continua medida en `r format(n, big.mark = ",")` pozos con dato. Sus valores van de `r f_num(min(x_raw))` a `r f_num(max(x_raw))` h/mes; la media es `r f_num(media)` y la mediana `r f_num(mediana)` h/mes. La asimetría vale `r f_num(asimetria, 2)`, es decir, la distribución tiene asimetría `r if (asimetria > 0.5) "positiva (cola larga hacia los valores altos)" else if (asimetria < -0.5) "negativa (cola hacia los valores bajos)" else "leve: es aproximadamente simétrica"`, y la curtosis en exceso de `r f_num(curtosis, 2)` indica una distribución `r if (curtosis > 0.5) "leptocúrtica (más concentrada y con colas más pesadas que la normal)" else if (curtosis < -0.5) "platicúrtica (más aplanada que la normal)" else "cercana a la mesocúrtica"`. Se detectan `r format(atipicos, big.mark = ",")` valores atípicos con la regla de 1,5 · RIC. Muchos pozos se acercan a las 744 horas del mes completo, mientras otros produjeron solo una fracción del mes.
+La variable **Horas de producción registradas** fluctúa entre `r f_num(min(x_raw))` y `r f_num(max(x_raw))` h/mes, y sus valores giran en torno a una media de `r f_num(media)` h/mes (mediana de `r f_num(mediana)` h/mes), con una desviación estándar de `r f_num(desv)` h/mes, siendo un conjunto de valores **`r tipo_conjunto`** (C.V. = `r sprintf("%.2f", cv)` %). Los valores se concentran `r zona` de la variable, con `r format(atipicos, big.mark = ",")` valores atípicos. Por lo tanto, el comportamiento de la variable es **beneficioso**: la mayoría de los pozos produjo casi todo el mes (la mediana, 738 h, está cerca de las 744 h de enero).
 
 *Autor: `r autor`*

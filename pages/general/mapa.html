@@ -10,6 +10,7 @@
       try { if (localStorage.getItem('sidebar-expanded') === '1') document.documentElement.classList.add('sidebar-expanded'); } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="../../assets/css/leaflet.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <link rel="stylesheet" href="../../assets/css/estadistica.css">
   <link rel="stylesheet" href="../../assets/css/mapa-pozos.css">
@@ -121,7 +122,7 @@
           <div class="hero-overlay" aria-hidden="true"></div>
           <div class="container hero-content">
             <p class="section-kicker">Visualización geoespacial</p>
-            <h1 id="mapa-titulo">Mapa de la <span>producción terrestre</span></h1>
+            <h1 id="mapa-titulo">Mapa interactivo de la <span>producción terrestre</span></h1>
             <p class="aside-meta">Brasil · Enero de 2023</p>
             <p class="page-lead">5.308 pozos terrestres georreferenciados: distribución por cuenca, estado operativo y producción de óleo y gas.</p>
           </div>
