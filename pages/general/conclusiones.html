@@ -498,7 +498,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Discreta · X</p>
-                <h4>Días completos de producción</h4>
+                <h3 class="method-card-title">Días completos de producción</h3>
                 <ul class="lista-simple">
                   <li>Distribución con dos picos: 356 pozos con 0 días y 1.594 con 31 días; media 24,0 días.</li>
                   <li>Binomial (χ² = 656.869, gl 13) y beta-binomial (χ² = 3.444,5, gl 29) se rechazan; la beta-binomial capta la sobredispersión mucho mejor.</li>
@@ -506,7 +506,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Discreta · pozos por campo</p>
-                <h4>221 campos</h4>
+                <h3 class="method-card-title">221 campos</h3>
                 <ul class="lista-simple">
                   <li>La binomial negativa (χ² = 45,4, gl 19) ajusta mucho mejor que Poisson (χ² = 3.134,9, gl 17).</li>
                   <li>Ambas se rechazan con α = 0,05.</li>
@@ -514,7 +514,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Continua · Y</p>
-                <h4>Óleo por pozo productor (n = 4.888)</h4>
+                <h3 class="method-card-title">Óleo por pozo productor (n = 4.888)</h3>
                 <ul class="lista-simple">
                   <li>La lognormal es el mejor modelo (r = 0,993; χ² = 130,5, gl 6) frente a gamma (1.495,5) y Weibull (764,8), pero se rechaza.</li>
                   <li>En una submuestra aleatoria de n = 300 (semilla 2023) no se rechaza (χ² = 5,74, gl 3, p = 0,125) y solo el 27,8 % de 500 submuestras la rechaza: el rechazo con n completo se debe en buena parte a la sensibilidad del χ² a un n grande.</li>
@@ -523,7 +523,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Continua · agua</p>
-                <h4>Agua por pozo productor (n = 4.955)</h4>
+                <h3 class="method-card-title">Agua por pozo productor (n = 4.955)</h3>
                 <ul class="lista-simple">
                   <li>El mejor modelo es la gamma (r = 0,996; χ² = 75,9, gl 11), no la lognormal (χ² = 1.929,9).</li>
                   <li>También se rechaza.</li>
@@ -531,7 +531,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Intervalos de confianza</p>
-                <h4>IC del 95 % y validación con 2023</h4>
+                <h3 class="method-card-title">IC del 95 % y validación con 2023</h3>
                 <ul class="lista-simple">
                   <li>Media de Y: [12,02; 13,93] bbl/día.</li>
                   <li>Con todo 2023 (12 archivos ANP, 63.583 pozo-mes productores): la media anual, 13,58, cae dentro del IC; 10 de 12 medias mensuales caen dentro (julio y septiembre no).</li>
@@ -549,7 +549,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Regresión simple · 165 campos</p>
-                <h4>Óleo del campo frente a sus pozos</h4>
+                <h3 class="method-card-title">Óleo del campo frente a sus pozos</h3>
                 <ul class="lista-simple">
                   <li>El modelo potencial ŷ = 8,818·x<sup>1,057</sup> tiene la correlación más fuerte (r = 0,801; R² = 0,642; no determinación 0,358).</li>
                   <li>El IC del 95 % de b, [0,935; 1,179], contiene el 1: el óleo es proporcional al número de pozos, unos 8,8 bbl/día por pozo en mediana.</li>
@@ -559,7 +559,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Regresión múltiple</p>
-                <h4>y = f(pozos, gas)</h4>
+                <h3 class="method-card-title">y = f(pozos, gas)</h3>
                 <ul class="lista-simple">
                   <li>Modelo recomendado: ln ŷ = 3,051 + 0,678·ln x₁ + 0,326·ln x₂, es decir, ŷ = 21,14·x₁<sup>0,678</sup>·x₂<sup>0,327</sup>, con R² = 0,809 (ajustado 0,807). Ningún campo supera D de Cook &gt; 1; cinco superan el umbral de revisión D &gt; 4/n = 0,024 (el mayor, PA-1ENV25DAM_AM-T-84_AM-T-85, D = 0,148), sin que el ajuste dependa de ellos.</li>
                   <li>Con el gas constante, un 10 % más de pozos se asocia con un 6,8 % más de óleo; con los pozos constantes, un 10 % más de gas, con un 3,3 % más.</li>
@@ -577,7 +577,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Limitaciones</p>
-                <h4>Alcance de los resultados</h4>
+                <h3 class="method-card-title">Alcance de los resultados</h3>
                 <ul class="lista-simple">
                   <li>Un solo mes como muestra: no es probabilística, es un corte temporal.</li>
                   <li>Posible dependencia entre pozos del mismo campo u operador.</li>
@@ -585,7 +585,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Trabajo futuro</p>
-                <h4>Pendiente</h4>
+                <h3 class="method-card-title">Pendiente</h3>
                 <ul class="lista-simple">
                   <li>Modelo de mezcla (pozos parados vs. activos) para los días completos de producción.</li>
                   <li>Series temporales de producción mensual (sección 4.3.3).</li>
@@ -602,7 +602,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Regresión: producción de óleo</p>
-                <h4>Random Forest, R² en log = 0,853</h4>
+                <h3 class="method-card-title">Random Forest, R² en log = 0,853</h3>
                 <ul class="lista-simple">
                   <li>Mejora del 1,5 % frente al modelo base (persistencia): la producción de un pozo cambia poco de un mes a otro.</li>
                   <li>Error promedio de 3,4 bbl/día frente a un pozo típico de 5,8 bbl/día.</li>
@@ -611,7 +611,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Clasificación: cambio de producción</p>
-                <h4>Gradient Boosting, 55 % de pozos anticipados</h4>
+                <h3 class="method-card-title">Gradient Boosting, 55 % de pozos anticipados</h3>
                 <ul class="lista-simple">
                   <li>Antecipa 167 de 304 pozos que dejan de producir óleo (55 %), frente a 0 de la persistencia.</li>
                   <li>Mayor sensibilidad para detectar pozos que se detienen, a cambio de más falsos positivos.</li>

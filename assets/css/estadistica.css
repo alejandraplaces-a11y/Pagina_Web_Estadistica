@@ -38,7 +38,6 @@
 .section.cream { background: var(--paper-2); }
 .section h2 { margin-top: 16px; }
 
-.section .subsection-title { margin-top: 10px; font-family: var(--serif); font-size: clamp(32px, 3.6vw, 56px); font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
 
 .section-kicker-spaced { margin-top: 48px; }
 
@@ -81,11 +80,10 @@
 .method-grid article.method-card.teal { border-top-color: var(--basin-2); background: var(--paper-2); }
 
 .method-grid article .method-card-tag { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--oil-deep); }
-.method-grid article .method-card h4 { margin: 10px 0 12px; font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
-.method-grid article .method-card code { overflow-wrap: anywhere; }
-.method-grid article .method-card p { max-width: 46ch; }
+.method-grid article.method-card code { overflow-wrap: anywhere; }
+.method-grid article.method-card p { max-width: 46ch; }
 
-.method-grid article .method-card .method-symbolic {
+.method-grid article.method-card .method-symbolic {
   margin: 16px 0 12px;
   padding: 14px 16px;
   background: var(--paper);
@@ -98,7 +96,7 @@
   max-width: none;
 }
 
-.method-grid article .method-card .stat-notation { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; max-width: none; }
+.method-grid article.method-card .stat-notation { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; max-width: none; }
 
 /* Tablas de distribución de frecuencias */
 .table-scroll { margin-top: 18px; overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
@@ -108,7 +106,7 @@
 .data-table th { border-top: 0; background: var(--paper-2); font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--oil-deep); }
 .data-table tbody tr:hover { background: var(--paper-2); }
 .data-table .numero { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tdf-subtitle { margin-top: 34px; font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--ink); }
+.tdf-subtitle { margin-top: 34px; font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--ink); }
 
 /* Gráficas */
 .chart-card { margin-top: 22px; padding: 24px 24px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
@@ -208,13 +206,13 @@
 .indice-lateral details[open] summary::after { transform: rotate(180deg); }
 .indice-contenido { max-height: 60vh; overflow-y: auto; padding-bottom: 16px; }
 .indice-grupo + .indice-grupo { margin-top: 18px; }
-.indice-grupo-titulo { margin: 0 0 6px; font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.indice-grupo-titulo { margin: 0 0 6px; font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
 .indice-lista { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
 .indice-lista a { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 6px; margin-left: -1px; padding: 7px 10px 7px 12px; border-left: 2px solid transparent; font-size: 13px; line-height: 1.4; color: var(--ink-soft); text-decoration: none; }
 .indice-lista a:hover { color: var(--ink); background: rgba(11, 34, 30, 0.05); }
 .indice-lista a.is-active, .indice-lista a[aria-current="location"] { border-left-color: var(--oil); background: rgba(140, 109, 70, 0.08); color: var(--ink); font-weight: 600; }
 .indice-numero { font-family: var(--sans); font-size: 11px; color: var(--oil-deep); padding-top: 1px; }
-.indice-estado { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--paper); font-size: 10px; font-weight: 600; color: var(--ink-soft); vertical-align: 1px; }
+.indice-estado { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--paper); font-size: 11px; font-weight: 600; color: var(--ink-soft); vertical-align: 1px; }
 
 @media (min-width: 900px) {
   .descriptiva-cuerpo.con-indice { grid-template-columns: minmax(0, 1fr) clamp(220px, 20vw, 280px); align-items: start; }
@@ -541,7 +539,7 @@
   color: #F8F5EE;
   border-bottom: 1px solid #2B3235;
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: .08em;
   line-height: 1.4;

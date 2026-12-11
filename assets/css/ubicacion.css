@@ -74,6 +74,9 @@
   color: #2C3531;
 }
 
+/* La leyenda vive dentro del marco oscuro del mapa. */
+.map-frame .map-caption { color: #d7dde0; }
+
 @media (max-width: 760px) {
   .mapa-svg {
     min-width: 760px;

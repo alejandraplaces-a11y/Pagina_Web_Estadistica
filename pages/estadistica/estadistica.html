@@ -196,14 +196,14 @@
               <div class="method-grid">
                 <article class="method-card">
                   <p class="method-card-tag">Población</p>
-                  <h4>Población de estudio</h4>
+                  <h3 class="method-card-title">Población de estudio</h3>
                   <p>Pozos terrestres de petróleo y gas natural de Brasil. Su tamaño N no es fijo: cambia cada mes con los pozos que entran o salen de producción, por eso no se usa como marco finito.</p>
                   <p class="method-symbolic" aria-label="Población P igual al conjunto de pozos terrestres de Brasil">𝒫 = {pozos terrestres de Brasil}</p>
                   <p class="stat-notation">N = |𝒫| no se fija; el archivo no garantiza cobertura nacional.</p>
                 </article>
                 <article class="method-card teal">
                   <p class="method-card-tag">Individuo</p>
-                  <h4>Unidad estadística</h4>
+                  <h3 class="method-card-title">Unidad estadística</h3>
                   <p>Cada pozo terrestre identificado mediante <code>Nome Poço</code>.</p>
                   <p class="method-symbolic" aria-label="Pozo p sub i pertenece a la población P">p<sub>i</sub> ∈ 𝒫</p>
                   <p class="stat-notation">Un identificador de pozo define una unidad, aunque aparezca en varias filas.</p>
@@ -222,12 +222,12 @@
               <div class="method-grid">
                 <article class="method-card">
                   <p class="method-card-tag">Método</p>
-                  <h4>Muestreo por corte temporal</h4>
+                  <h3 class="method-card-title">Muestreo por corte temporal</h3>
                   <p>Muestreo no probabilístico: se toman todos los pozos de un mes cerrado, sin excluir los que tienen producción igual a cero. Enero de 2023 se eligió porque es un corte publicado y cerrado (actualizado el 13/03/2023), con un valor por pozo y mes. La independencia entre pozos no se comprueba: se asume para modelar, aunque los pozos de un mismo campo se parecen.</p>
                 </article>
                 <article class="method-card teal">
                   <p class="method-card-tag">Notación</p>
-                  <h4>Representación simbólica</h4>
+                  <h3 class="method-card-title">Representación simbólica</h3>
                   <p class="method-symbolic" aria-label="La muestra S es un subconjunto de la población P">𝒮 ⊂ 𝒫; n = |𝒮| = <span id="muestra-notacion-n">5.308</span></p>
                   <p class="stat-notation">𝒮: pozos con reporte en enero de 2023; 𝒫: pozos terrestres de Brasil.</p>
                   <p class="stat-notation">Como N no se fija, en 4.2 no se aplica corrección por población finita.</p>

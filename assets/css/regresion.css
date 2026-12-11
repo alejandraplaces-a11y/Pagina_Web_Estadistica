@@ -30,8 +30,8 @@
 .reg-miga a:hover { color: var(--ink); text-decoration: underline; }
 
 .regression-group { margin-top: 40px; }
-.regression-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 28px); font-weight: 500; letter-spacing: -0.02em; color: #0B251E; }
-.regression-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #E5A93B; color: #0B251E; font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.regression-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; color: #0B251E; }
+.regression-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #E5A93B; color: #0B251E; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .regression-group-desc { margin-top: 8px; max-width: 660px; color: var(--ink-soft); line-height: 1.7; }
 
 .regression-grid { display: grid; align-items: start; gap: 22px; margin-top: 22px; }
@@ -47,7 +47,6 @@
 
 .card-bottom-info { display: flex; flex: 1; flex-direction: column; padding: 16px 18px 18px; }
 .card-header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.card-title { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #0B251E; }
 .toggle-card-btn { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #0B251E; color: #F5F0E6; cursor: pointer; transition: background 0.2s ease; }
 .toggle-card-btn:hover { background: #1F4A40; }
 .toggle-card-btn:focus-visible { outline: 2px solid #E5A93B; outline-offset: 2px; }

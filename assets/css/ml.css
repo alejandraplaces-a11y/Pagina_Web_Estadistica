@@ -11,7 +11,6 @@
   margin-bottom: 24px;
   background: #fff;
 }
-.method-card h3 { margin-top: 0; font-size: 1.1rem; }
 .method-card dl { margin: 8px 0; }
 .method-card dt { font-weight: 600; font-size: 0.85rem; color: #555; }
 .method-card dd { margin: 4px 0 0; font-size: 0.95rem; }
@@ -80,7 +79,7 @@
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  color: var(--oil);
+  color: var(--oil-deep);
 }
 .colab-link {
   display: flex;
@@ -93,7 +92,7 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.colab-link:hover { color: var(--oil); }
+.colab-link:hover { color: var(--oil-deep); }
 
 /* Ajustes de hero video para páginas ML */
 .page-hero {

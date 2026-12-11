@@ -2,23 +2,10 @@
   --bg-page: #f6f2ea;
   --text-primary: #1a1f1c;
   --text-muted: #5a605d;
-  --accent-terracotta: #b86b28;
+  --accent-terracotta: #9a5a20;
   --card-border: #e5dec9;
   --card-shadow: 0 4px 16px rgba(34, 25, 10, 0.03);
   --card-shadow-hover: 0 14px 32px rgba(34, 25, 10, 0.08);
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background-color: var(--bg-page);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  color: var(--text-primary);
-  line-height: 1.5;
 }
 
 .container {
@@ -48,9 +35,6 @@ body {
 }
 
 .title {
-  font-size: 2.5rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
   margin-bottom: 16px;
 }
 
@@ -168,7 +152,7 @@ body {
 .badge {
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--brand-color);
+  color: var(--ink);
   background-color: var(--brand-bg);
   padding: 4px 10px;
   border-radius: 6px;
@@ -176,8 +160,6 @@ body {
 }
 
 .card-title {
-  font-size: 1.1rem;
-  font-weight: 700;
   margin-bottom: 8px;
 }
 
@@ -191,7 +173,7 @@ body {
 .card-link {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--brand-color);
+  color: var(--ink);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -217,11 +199,6 @@ body {
   }
 }
 
-@media (max-width: 600px) {
-  .title {
-    font-size: 2rem;
-  }
-}
 
 /* Fondo en canvas: contenedores generales transparentes; el hero con video
    conserva su fondo y superposición originales. */
