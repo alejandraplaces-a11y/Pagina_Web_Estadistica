@@ -13,6 +13,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../assets/css/estadistica.css">
   <link rel="stylesheet" href="../../assets/css/ubicacion.css">
   <script defer src="../../assets/js/common.js"></script>
   <script defer src="../../assets/js/main.js"></script>
@@ -48,7 +49,7 @@
           <li>
             <a class="sidebar-link" href="mapa.html">
               <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14m6-12v14"/></svg>
-              <span class="sidebar-link-label">Mapa Web</span>
+              <span class="sidebar-link-label">Mapa interactivo</span>
             </a>
           </li>
           <li>
@@ -113,12 +114,27 @@
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
         <a href="#planteamiento">Planteamiento</a>
+        <a href="#ubicacion">Ubicación</a>
         <a href="#objetivos">Objetivos</a>
       </nav>
     </div>
   </header>
 
   <main id="contenido">
+    <section class="page-hero" aria-labelledby="introduccion-titulo">
+      <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+        <source src="../../assets/video/video-completo.mp4" type="video/mp4">
+        Tu navegador no puede reproducir el video.
+      </video>
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <p class="section-kicker">01 / Introducción</p>
+        <h1 id="introduccion-titulo">Introducción.</h1>
+        <p class="aside-meta">Brasil · Enero de 2023</p>
+        <p class="page-lead">Planteamiento del problema, ubicación geográfica de la producción terrestre y objetivos del análisis estadístico.</p>
+      </div>
+    </section>
+
     <section class="section context-section" id="planteamiento" aria-labelledby="planteamiento-title">
       <div class="container context-grid">
         <div class="context-aside" data-reveal>
@@ -136,6 +152,23 @@
         </div>
       </div>
     </section>
+
+    <section class="section" id="ubicacion" aria-labelledby="ubicacion-title">
+      <div class="container">
+        <div class="method-head" data-reveal>
+          <p class="section-kicker">Ubicación geográfica</p>
+          <h2 id="ubicacion-title">Ubicación geográfica.</h2>
+          <p>La producción terrestre de Brasil se distribuye entre sus Estados. El mapa resume el óleo producido y los pozos únicos por Estado en enero de 2023, según los datos abiertos de la ANP.</p>
+        </div>
+
+        <figure class="map-frame">
+          <div class="map-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Brasil · producción terrestre por Estado</span></div>
+          <img src="../../assets/img/MAPA_BRAZIL.jpg" alt="Mapa de Brasil con la producción terrestre de petróleo por Estado en enero de 2023" width="3509" height="2480" loading="lazy">
+          <figcaption class="map-caption">Datos obtenidos de la ANP · 2023_01_producao_Terra.csv · Agregados por Estado.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="section method-section" id="objetivos" aria-labelledby="objetivos-title">
       <div class="container">
         <div class="method-head" data-reveal>

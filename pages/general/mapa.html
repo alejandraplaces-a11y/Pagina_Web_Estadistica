@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mapa de la producción terrestre de hidrocarburos en Brasil por Estado, enero de 2023.">
+  <meta name="description" content="Mapa interactivo de los pozos terrestres de petróleo y gas en Brasil, enero de 2023.">
   <title>Mapa · Producción terrestre de petróleo en Brasil</title>
   <script>
     (function () {
@@ -12,6 +12,7 @@
   </script>
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <link rel="stylesheet" href="../../assets/css/estadistica.css">
+  <link rel="stylesheet" href="../../assets/css/mapa-pozos.css">
   <script defer src="../../assets/js/sidebar.js"></script>
   <script defer src="../../assets/js/aviso.js"></script>
 </head>
@@ -46,7 +47,7 @@
           <li>
             <a class="sidebar-link is-active" href="mapa.html">
               <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14m6-12v14"/></svg>
-              <span class="sidebar-link-label">Mapa Web</span>
+              <span class="sidebar-link-label">Mapa interactivo</span>
             </a>
           </li>
           <li>
@@ -122,16 +123,28 @@
             <p class="section-kicker">Visualización geoespacial</p>
             <h1 id="mapa-titulo">Mapa de la <span>producción terrestre</span></h1>
             <p class="aside-meta">Brasil · Enero de 2023</p>
-            <p class="page-lead">Óleo producido y pozos únicos por Estado en la producción terrestre de Brasil.</p>
+            <p class="page-lead">5.308 pozos terrestres georreferenciados: distribución por cuenca, estado operativo y producción de óleo y gas.</p>
           </div>
         </section>
 
-        <section class="map-stage container" aria-label="Mapa de producción por Estado">
-          <figure class="map-frame">
-            <div class="map-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Brasil · producción terrestre por Estado</span></div>
-            <img src="../../assets/img/MAPA_BRAZIL_2.jpg" alt="Mapa de Brasil con la producción terrestre de petróleo por Estado en enero de 2023" width="3509" height="2480" loading="lazy">
-            <figcaption class="map-caption">Datos obtenidos de la ANP · 2023_01_producao_Terra.csv · Agregados por Estado.</figcaption>
-          </figure>
+        <!-- Mapa interactivo de pozos -->
+        <section class="mapa-pozos" aria-labelledby="mapa-pozos-titulo">
+          <div class="container">
+            <header class="mapa-pozos-header">
+              <p class="section-kicker">Mapa interactivo · enero de 2023</p>
+              <h2 id="mapa-pozos-titulo">Pozos terrestres de petróleo y gas en Brasil.</h2>
+              <p class="mapa-pozos-intro">Explora los pozos terrestres de petróleo y gas en Brasil (enero de 2023). Visualiza la distribución geográfica por cuenca y consulta los registros por estado operativo.</p>
+            </header>
+
+            <div class="mapa-ventana">
+              <div class="mapa-ventana-barra" aria-hidden="true">
+                <span class="mapa-ventana-puntos"><i></i><i></i><i></i></span>
+                <span class="mapa-ventana-url">anp.gov.br/producao-terra-2023</span>
+              </div>
+              <iframe class="mapa-ventana-visor" src="../mapa/mapa_pozos_brasil_anp.html" title="Mapa interactivo de pozos terrestres de petróleo y gas en Brasil, enero de 2023"></iframe>
+            </div>
+            <p class="mapa-fuente">Datos obtenidos de la ANP (Brasil, enero 2023) · Procesados con R y QGIS</p>
+          </div>
         </section>
       </main>
 
@@ -148,7 +161,7 @@
               <a href="https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/producao-de-petroleo-e-gas-natural-por-poco" target="_blank" rel="noopener noreferrer">
                 ANP (Brasil) — Dados Abertos
               </a>
-              <br>Agregación por Estado
+              <br>Pozos georreferenciados
             </p>
           </div>
         </div>

@@ -50,7 +50,7 @@
           <li>
             <a class="sidebar-link" href="../general/mapa.html">
               <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14m6-12v14"/></svg>
-              <span class="sidebar-link-label">Mapa Web</span>
+              <span class="sidebar-link-label">Mapa interactivo</span>
             </a>
           </li>
           <li>
@@ -145,7 +145,7 @@
               <div><dt>Pozos sin óleo</dt><dd><span class="metric-value" data-target="420" data-decimals="0">420</span> <span class="metric-unit">(7,9 %)</span></dd></div>
               <div><dt>Pozos con grado API</dt><dd><span class="metric-value" data-target="4435" data-decimals="0">4.435</span> <span class="metric-unit">(83,6 %)</span></dd></div>
             </dl>
-            <noscript><p class="status status-error">Algunas animaciones de esta página usan JavaScript. Las cifras clave están en este resumen, las tablas de variables e indicadores se abren en páginas aparte y el análisis de cada variable está en RPubs.</p></noscript>
+            <noscript><p class="status status-error">Algunas animaciones de esta página usan JavaScript. Las cifras clave están en este resumen, la tabla de variables y la de indicadores están integradas en esta página y el análisis de cada variable está en RPubs.</p></noscript>
           </div>
         </section>
 
@@ -165,12 +165,12 @@
                   <p class="indice-grupo-titulo" id="indice-grupo-2">Variables</p>
                   <ul class="indice-lista" aria-labelledby="indice-grupo-2">
                     <li><a href="#variables"><span class="indice-numero">4.1.3</span><span>Tabla de variables<span class="indice-estado"></span></span></a></li>
+                    <li><a href="#indicadores"><span class="indice-numero">4.1.6</span><span>Tabla de indicadores<span class="indice-estado"></span></span></a></li>
                     <li><a href="#analisis-variables"><span class="indice-numero">4.1.4</span><span>TDF y GDF por variable<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-nominal"><span class="indice-numero">A</span><span>Cualitativas nominales<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-ordinal"><span class="indice-numero">B</span><span>Cualitativas ordinales<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-discreta"><span class="indice-numero">C</span><span>Cuantitativas discretas<span class="indice-estado"></span></span></a></li>
                     <li><a href="#grupo-continua"><span class="indice-numero">D</span><span>Cuantitativas continuas<span class="indice-estado"></span></span></a></li>
-                    <li><a href="#indicadores"><span class="indice-numero">4.1.6</span><span>Tabla de indicadores<span class="indice-estado"></span></span></a></li>
                   </ul>
                 </div>
               </nav>
@@ -242,9 +242,1220 @@
           <div class="container">
             <p class="section-kicker">4.1.3</p>
             <h2 id="variables-titulo">Variables</h2>
-            <p class="section-intro">Variables documentadas del archivo por pozo (n = 5.308), con la Tabela de Poços para las de categoría, dirección y coordenadas: tipo, subtipo, dominio, rango observado, escala, fuente del dato y unidad.</p>
 
-            <p class="variables-tabla-enlace"><button type="button" onclick="window.open('variables-tabla.html', '_blank')">Tabla de variables</button></p>
+            <div class="tabla-variables-integrada">
+              <div class="tabla-variables-scroll" role="region" aria-label="Tabla de variables del estudio" tabindex="0">
+                <table class="tabla-variables-editorial">
+                  <caption>Variables del estudio por pozo y por campo, enero de 2023</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="col-numero">N°</th>
+                      <th scope="col">Nombre</th>
+                      <th scope="col">Nombre específico</th>
+                      <th scope="col">Nombre en código</th>
+                      <th scope="col">Descripción</th>
+                      <th scope="col">Tipo</th>
+                      <th scope="col">Subtipo</th>
+                      <th scope="col">Dominio</th>
+                      <th scope="col">Rango</th>
+                      <th scope="col">Instrumento de medida</th>
+                      <th scope="col">Sistema de medidas</th>
+                      <th scope="col">Escala de medición</th>
+                      <th scope="col">Variable de interés</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="col-numero">1</td>
+                      <td>Estado</td>
+                      <td><span class="variable-pill">Estado</span></td>
+                      <td><span class="variable-code">estado</span></td>
+                      <td>Unidad federativa (estado) donde se ubica el pozo</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ unidades federativas de Brasil}</span></td>
+                      <td>R = {Alagoas, Amazonas, Bahia, Ceará, Espírito Santo, Maranhão, Paraná, Rio Grande do Norte, Sergipe}</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Topónimo (nombre geográfico)</td>
+                      <td>Nominal</td>
+                      <td>Sí, compara la producción entre estados.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">2</td>
+                      <td>Bacia</td>
+                      <td><span class="variable-pill">Cuenca</span></td>
+                      <td><span class="variable-code">cuenca</span></td>
+                      <td>Cuenca sedimentaria donde está el pozo</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ cuencas sedimentarias de Brasil}</span></td>
+                      <td>R = {Alagoas, Amazonas, Barreirinhas, Camamu, Espírito Santo, Paraná, Parnaíba, Potiguar, Recôncavo, Sergipe, Solimões, Tucano Sul}</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Topónimo (nombre geológico)</td>
+                      <td>Nominal</td>
+                      <td>Sí, compara la producción entre cuencas.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">3</td>
+                      <td>Nome Poço · ANP</td>
+                      <td><span class="variable-pill">Nombre_pozo</span></td>
+                      <td><span class="variable-code">pozo</span></td>
+                      <td>Código único del pozo asignado por la ANP</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ códigos de pozo de la ANP}</span></td>
+                      <td>R = {y | y ∈ códigos de pozo ∧ y ∈ al conjunto de datos} (5.308)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Adimensional (código único)</td>
+                      <td>Nominal</td>
+                      <td>No, es el identificador del pozo: define la unidad estadística.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">4</td>
+                      <td>Nome Poço · Operador</td>
+                      <td><span class="variable-pill">Código_pozo_operador</span></td>
+                      <td><span class="variable-code">pozo_operador</span></td>
+                      <td>Código interno con que el operador identifica el pozo</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ códigos alfanuméricos de operador}</span></td>
+                      <td>R = {y | y ∈ códigos de operador ∧ y ∈ al conjunto de datos} (5.308)</td>
+                      <td>Registro interno del operador</td>
+                      <td>Adimensional (código único)</td>
+                      <td>Nominal</td>
+                      <td>No, repite el identificador del pozo con el código del operador.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">5</td>
+                      <td>Campo</td>
+                      <td><span class="variable-pill">Campo</span></td>
+                      <td><span class="variable-code">campo</span></td>
+                      <td>Campo de producción; si el pozo aporta a varios, el de mayor óleo</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ campos con contrato de concesión de la ANP}</span></td>
+                      <td>R = {y | y ∈ campos ∧ y ∈ al conjunto de datos} (213 por pozo; 221 contando todas las filas)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Topónimo (nombre del campo)</td>
+                      <td>Nominal</td>
+                      <td>Sí, agrupa los pozos para la regresión por campo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">6</td>
+                      <td>Operador</td>
+                      <td><span class="variable-pill">Operador</span></td>
+                      <td><span class="variable-code">operador</span></td>
+                      <td>Empresa que opera el pozo</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ empresas autorizadas por la ANP}</span></td>
+                      <td>R = {y | y ∈ empresas ∧ y ∈ al conjunto de datos} (39)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Razón social (texto)</td>
+                      <td>Nominal</td>
+                      <td>Sí, compara la producción entre empresas.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">7</td>
+                      <td>Número do Contrato</td>
+                      <td><span class="variable-pill">Número_contrato</span></td>
+                      <td><span class="variable-code">numero_contrato</span></td>
+                      <td>Código del contrato de concesión</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ códigos de contrato de la ANP}</span></td>
+                      <td>R = {y | y ∈ contratos ∧ y ∈ al conjunto de datos} (201)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Adimensional (código único)</td>
+                      <td>Nominal</td>
+                      <td>No, es un código administrativo del contrato.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">8</td>
+                      <td>Período</td>
+                      <td><span class="variable-pill">Período</span></td>
+                      <td><span class="variable-code">periodo</span></td>
+                      <td>Mes al que corresponde la producción</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-discreta">Discreta</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ meses (aaaa/mm)}</span></td>
+                      <td>R = {2023/01}</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Calendario gregoriano (aaaa/mm)</td>
+                      <td>Intervalo</td>
+                      <td>No, es constante: solo delimita la muestra.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">9</td>
+                      <td>Óleo (bbl/dia)</td>
+                      <td><span class="variable-pill">Óleo</span></td>
+                      <td><span class="variable-code">oleo</span></td>
+                      <td>Volumen medio diario de petróleo sin condensado</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 1.102,8289}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                      <td>Razón</td>
+                      <td>Sí, es la variable principal: descriptiva, modelo lognormal y regresión.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">10</td>
+                      <td>Condensado (bbl/dia)</td>
+                      <td><span class="variable-pill">Condensado</span></td>
+                      <td><span class="variable-code">condensado</span></td>
+                      <td>Volumen medio diario de condensado</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 722,7292}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                      <td>Razón</td>
+                      <td>Sí, completa la producción de líquidos del pozo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">11</td>
+                      <td>Petróleo (bbl/dia)</td>
+                      <td><span class="variable-pill">Petróleo</span></td>
+                      <td><span class="variable-code">petroleo</span></td>
+                      <td>Óleo + condensado</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 1.102,8289}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                      <td>Razón</td>
+                      <td>No, es redundante: óleo + condensado.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">12</td>
+                      <td>Gás Natural · Associado</td>
+                      <td><span class="variable-pill">Gas_asociado</span></td>
+                      <td><span class="variable-code">gas_asociado</span></td>
+                      <td>Gas producido junto con el petróleo</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 550,6889}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                      <td>Razón</td>
+                      <td>Sí, mide el gas que sale junto con el petróleo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">13</td>
+                      <td>Gás Natural · Não Associado</td>
+                      <td><span class="variable-pill">Gas_no_asociado</span></td>
+                      <td><span class="variable-code">gas_no_asociado</span></td>
+                      <td>Gas de yacimientos de gas</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 499,6123}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                      <td>Razón</td>
+                      <td>Sí, separa los pozos de gas de los de petróleo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">14</td>
+                      <td>Gás Natural · Gás Total</td>
+                      <td><span class="variable-pill">Gas_total</span></td>
+                      <td><span class="variable-code">gas_total</span></td>
+                      <td>Gas asociado + gas no asociado</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 550,6889}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                      <td>Razón</td>
+                      <td>Sí, es la variable x₂ de la regresión múltiple.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">15</td>
+                      <td>Volume Gás Royalties (Mm³/dia)</td>
+                      <td><span class="variable-pill">Gas_regalías</span></td>
+                      <td><span class="variable-code">gas_regalias</span></td>
+                      <td>Base de cálculo de las regalías del gas</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 15.487,982}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema métrico (miles de m³ por día, Mm³/día)</td>
+                      <td>Razón</td>
+                      <td>No, es una base de cálculo de regalías, no una medida de producción.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">16</td>
+                      <td>Água (bbl/dia)</td>
+                      <td><span class="variable-pill">Agua</span></td>
+                      <td><span class="variable-code">agua</span></td>
+                      <td>Volumen medio diario de agua producida</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x ≥ 0}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 5.074,2289}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Sistema anglosajón (barriles por día, bbl/día)</td>
+                      <td>Razón</td>
+                      <td>Sí, es la segunda variable continua de la inferencial (modelo gamma).</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">17</td>
+                      <td>Instalação Destino</td>
+                      <td><span class="variable-pill">Instalación_destino</span></td>
+                      <td><span class="variable-code">instalacion_destino</span></td>
+                      <td>Nombre de la instalación que recibe la producción</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ instalaciones registradas en la ANP}</span></td>
+                      <td>R = {y | y ∈ instalaciones ∧ y ∈ al conjunto de datos} (319)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Nombre propio (texto)</td>
+                      <td>Nominal</td>
+                      <td>No, es un nombre propio casi único por pozo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">18</td>
+                      <td>Tipo Instalação</td>
+                      <td><span class="variable-pill">Tipo_instalación</span></td>
+                      <td><span class="variable-code">tipo_instalacion</span></td>
+                      <td>Tipo de instalación que recibe la producción</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ tipos de instalación de la ANP}</span></td>
+                      <td>R = {INSTALACAO EMB/DESEMB, UEP}</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Clasificación de instalaciones</td>
+                      <td>Nominal</td>
+                      <td>Sí, describe a dónde va la producción.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">19</td>
+                      <td>Tempo de Produção (hs por mês)</td>
+                      <td><span class="variable-pill">Tiempo_producción</span></td>
+                      <td><span class="variable-code">horas</span></td>
+                      <td>Horas en que el pozo produjo durante el mes</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | 0 ≤ x ≤ 744}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 744}</td>
+                      <td>Medición fiscal del operador declarada a la ANP</td>
+                      <td>Horas por mes (h/mes)</td>
+                      <td>Razón</td>
+                      <td>Sí, de ella sale la variable discreta días de producción.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">20</td>
+                      <td>Período da Carga</td>
+                      <td><span class="variable-pill">Período_carga</span></td>
+                      <td><span class="variable-code">periodo_carga</span></td>
+                      <td>Mes en que el operador cargó el registro en el sistema de la ANP</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-discreta">Discreta</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ meses (aaaa/mm)}</span></td>
+                      <td>R = {y | 2015/07 ≤ y ≤ 2022/02} (11 valores)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Calendario gregoriano (aaaa/mm)</td>
+                      <td>Intervalo</td>
+                      <td>No, es una fecha administrativa de carga.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">21</td>
+                      <td>Corrente</td>
+                      <td><span class="variable-pill">Corriente</span></td>
+                      <td><span class="variable-code">corriente</span></td>
+                      <td>Corriente de crudo a la que se entrega la producción</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ corrientes de crudo de la ANP}</span></td>
+                      <td>R = {y | y ∈ corrientes ∧ y ∈ al conjunto de datos} (39)</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Nombre de corriente (texto)</td>
+                      <td>Nominal</td>
+                      <td>No, se resume en el grado API y la clase de crudo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">22</td>
+                      <td>Grau API</td>
+                      <td><span class="variable-pill">Grado_API</span></td>
+                      <td><span class="variable-code">api</span></td>
+                      <td>Densidad del crudo: 141,5 / densidad relativa − 131,5</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ}</span></td>
+                      <td>R = {y ∈ ℝ | 13,20 ≤ y ≤ 64,64}</td>
+                      <td>Análisis de laboratorio de la corriente</td>
+                      <td>Grados API (°API)</td>
+                      <td>Intervalo</td>
+                      <td>Sí, define la calidad del crudo y la clase de crudo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">23</td>
+                      <td>Fração de Destilados (Leves, Médios, Pesados)</td>
+                      <td><span class="variable-pill">Fracción_destilados</span></td>
+                      <td><span class="variable-code">fraccion_destilados</span></td>
+                      <td>Porcentaje del crudo que destila en cada rango de temperatura</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | 0 ≤ x ≤ 100}</span></td>
+                      <td>Livianos: 7,28 ≤ y ≤ 100 · Medios: 0 ≤ y ≤ 75,1 · Pesados: 0 ≤ y ≤ 81,51</td>
+                      <td>Análisis de laboratorio de la corriente (destilación)</td>
+                      <td>Porcentaje (%)</td>
+                      <td>Razón</td>
+                      <td>No, es un análisis por corriente, no por pozo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">24</td>
+                      <td>% em Volumes (Metano … Gás Carbônico)</td>
+                      <td><span class="variable-pill">Composición_gas</span></td>
+                      <td><span class="variable-code">composicion_gas</span></td>
+                      <td>Porcentaje en volumen de 16 componentes del gas, de metano a gas carbónico</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | 0 ≤ x ≤ 100}</span></td>
+                      <td>Metano: 56,17 ≤ y ≤ 98,62 · resto de componentes: 0 ≤ y ≤ 23,76</td>
+                      <td>Análisis de laboratorio del gas (cromatografía)</td>
+                      <td>Porcentaje en volumen (%)</td>
+                      <td>Razón</td>
+                      <td>No, es un análisis por corriente, con muchos nulos.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">25</td>
+                      <td>Densidade GLP Gás</td>
+                      <td><span class="variable-pill">Densidad_GLP_gas</span></td>
+                      <td><span class="variable-code">densidad_glp_gas</span></td>
+                      <td>Densidad del gas licuado de petróleo en estado gaseoso</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x &gt; 0}</span></td>
+                      <td>R = {y ∈ ℝ | 1,9406 ≤ y ≤ 2,4486}</td>
+                      <td>Análisis de laboratorio del gas</td>
+                      <td>kg/m³ (el archivo no la indica)</td>
+                      <td>Razón</td>
+                      <td>No, es una propiedad del gas por corriente.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">26</td>
+                      <td>Densidade GLP Líquido</td>
+                      <td><span class="variable-pill">Densidad_GLP_líquido</span></td>
+                      <td><span class="variable-code">densidad_glp_liquido</span></td>
+                      <td>Densidad del gas licuado de petróleo en estado líquido</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x &gt; 0}</span></td>
+                      <td>R = {y ∈ ℝ | 520,9388 ≤ y ≤ 580,8302}</td>
+                      <td>Análisis de laboratorio del gas</td>
+                      <td>kg/m³ (el archivo no la indica)</td>
+                      <td>Razón</td>
+                      <td>No, es una propiedad del gas por corriente.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">27</td>
+                      <td>PCS GP (kJ/m³)</td>
+                      <td><span class="variable-pill">Poder_calorífico_gas</span></td>
+                      <td><span class="variable-code">pcs_gas</span></td>
+                      <td>Energía que libera el gas al quemarse por completo</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x &gt; 0}</span></td>
+                      <td>R = {y ∈ ℝ | 26.309,0136 ≤ y ≤ 42.742,2362}</td>
+                      <td>Análisis de laboratorio del gas</td>
+                      <td>Sistema Internacional (kJ/m³)</td>
+                      <td>Razón</td>
+                      <td>No, es una propiedad del gas por corriente.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">28</td>
+                      <td>Data de atualização</td>
+                      <td><span class="variable-pill">Fecha_actualización</span></td>
+                      <td><span class="variable-code">fecha_actualizacion</span></td>
+                      <td>Fecha de publicación del archivo</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-discreta">Discreta</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ fechas (dd/mm/aaaa)}</span></td>
+                      <td>R = {13/03/2023}</td>
+                      <td>Registro administrativo de la ANP</td>
+                      <td>Calendario gregoriano (dd/mm/aaaa)</td>
+                      <td>Intervalo</td>
+                      <td>No, es constante: fecha de publicación del archivo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">29</td>
+                      <td>— (derivada de Grau API)</td>
+                      <td><span class="variable-pill">Clase_crudo</span></td>
+                      <td><span class="variable-code">clase_api</span></td>
+                      <td>Pesado: API &lt; 22,3°; mediano: 22,3° a 31,1°; ligero: API &gt; 31,1°</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-ordinal">Ordinal</span></td>
+                      <td><span class="variable-dominio">D = {Pesado, Mediano, Ligero}</span></td>
+                      <td>R = {Pesado &lt; Mediano &lt; Ligero}</td>
+                      <td>Clasificación a partir del grado API</td>
+                      <td>Clasificación por grado API</td>
+                      <td>Ordinal</td>
+                      <td>Sí, es la variable ordinal del estudio.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">30</td>
+                      <td>— (derivada de Tempo de Produção)</td>
+                      <td><span class="variable-pill">Días_producción</span></td>
+                      <td><span class="variable-code">dias</span></td>
+                      <td>⌊horas / 24⌋</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-discreta">Discreta</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℕ | 0 ≤ x ≤ 31}</span></td>
+                      <td>R = {0, 1, 2, …, 31}</td>
+                      <td>Cálculo a partir de las horas</td>
+                      <td>Días (conteo)</td>
+                      <td>Razón</td>
+                      <td>Sí, es la variable discreta de la inferencial (binomial y beta-binomial).</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">31</td>
+                      <td>CATEGORIA (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Categoría_pozo</span></td>
+                      <td><span class="variable-code">categoria</span></td>
+                      <td>Propósito con que se perforó el pozo</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ categorías de pozo de la ANP}</span></td>
+                      <td>R = {Desenvolvimento, Extensão, Pioneiro, Especial, Injeção, Pioneiro Adjacente, Jazida Mais Profunda, Jazida Mais Rasa}</td>
+                      <td>Registro administrativo de la ANP (Tabela de Poços)</td>
+                      <td>Clasificación de pozos de la ANP</td>
+                      <td>Nominal</td>
+                      <td>Sí, distingue pozos de desarrollo, exploración e inyección.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">32</td>
+                      <td>DIRECAO (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Dirección_pozo</span></td>
+                      <td><span class="variable-code">direccion</span></td>
+                      <td>Trayectoria de la perforación</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {Vertical, Direcional, Horizontal}</span></td>
+                      <td>R = {y | y ∈ {Vertical, Direcional, Horizontal} ∧ y ∈ al conjunto de datos}</td>
+                      <td>Registro administrativo de la ANP (Tabela de Poços)</td>
+                      <td>Clasificación de trayectoria</td>
+                      <td>Nominal</td>
+                      <td>Sí, compara pozos verticales, direccionales y horizontales.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">33</td>
+                      <td>SITUACAO (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Situación_pozo</span></td>
+                      <td><span class="variable-code">situacion</span></td>
+                      <td>Estado operativo del pozo al 15/11/2026</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal</span></td>
+                      <td><span class="variable-dominio">D = {x | x ∈ situaciones de pozo de la ANP}</span></td>
+                      <td>R = {y | y ∈ situaciones ∧ y ∈ al conjunto de datos} (12)</td>
+                      <td>Registro administrativo de la ANP (Tabela de Poços)</td>
+                      <td>Clasificación operativa de la ANP</td>
+                      <td>Nominal</td>
+                      <td>No, es la situación al 15/11/2026, no la de enero de 2023.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">34</td>
+                      <td>LATITUDE_BASE_DD (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Latitud</span></td>
+                      <td><span class="variable-code">latitud</span></td>
+                      <td>Latitud de la base del pozo, en grados decimales</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | −90 ≤ x ≤ 90}</span></td>
+                      <td>R = {y ∈ ℝ | −24,7303 ≤ y ≤ −2,5817}</td>
+                      <td>Receptor GNSS/GPS y topografía (datum SIRGAS2000)</td>
+                      <td>Grados decimales (°)</td>
+                      <td>Intervalo</td>
+                      <td>Sí, ubica cada pozo en el mapa.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">35</td>
+                      <td>LONGITUDE_BASE_DD (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Longitud</span></td>
+                      <td><span class="variable-code">longitud</span></td>
+                      <td>Longitud de la base del pozo, en grados decimales</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | −180 ≤ x ≤ 180}</span></td>
+                      <td>R = {y ∈ ℝ | −65,6630 ≤ y ≤ −35,5797}</td>
+                      <td>Receptor GNSS/GPS y topografía (datum SIRGAS2000)</td>
+                      <td>Grados decimales (°)</td>
+                      <td>Intervalo</td>
+                      <td>Sí, ubica cada pozo en el mapa.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">36</td>
+                      <td>COTA_ALTIMETRICA_M (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Altitud</span></td>
+                      <td><span class="variable-code">altitud_m</span></td>
+                      <td>Elevación del terreno en la boca del pozo sobre el nivel del mar</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 397,5}</td>
+                      <td>Topografía</td>
+                      <td>Sistema métrico (metros sobre el nivel del mar)</td>
+                      <td>Intervalo</td>
+                      <td>Sí, describe el terreno donde está cada pozo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">37</td>
+                      <td>PROFUNDIDADE_SONDADOR_M (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Profundidad_perforada</span></td>
+                      <td><span class="variable-code">profundidad_m</span></td>
+                      <td>Profundidad final del pozo medida por el perforador</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ | x &gt; 0}</span></td>
+                      <td>R = {y ∈ ℝ | 181,4 ≤ y ≤ 4.618}</td>
+                      <td>Registro de perforación (sonda)</td>
+                      <td>Sistema métrico (metros)</td>
+                      <td>Razón</td>
+                      <td>Sí, permite relacionar la profundidad con la producción.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">38</td>
+                      <td>PROFUNDIDADE_VERTICAL_M (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Profundidad_vertical</span></td>
+                      <td><span class="variable-code">profundidad_vertical_m</span></td>
+                      <td>Profundidad vertical referida al nivel del mar</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ}</span></td>
+                      <td>R = {y ∈ ℝ | −4.110,38 ≤ y ≤ 7.363,6}</td>
+                      <td>Registro de perforación (sonda)</td>
+                      <td>Sistema métrico (metros)</td>
+                      <td>Intervalo</td>
+                      <td>No, está referida al nivel del mar y tiene valores negativos.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">39</td>
+                      <td>MESA_ROTATIVA (Tabela de Poços)</td>
+                      <td><span class="variable-pill">Elevación_mesa_rotatoria</span></td>
+                      <td><span class="variable-code">mesa_rotativa_m</span></td>
+                      <td>Altura de la mesa de perforación sobre el nivel del mar</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-continua">Continua</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℝ}</span></td>
+                      <td>R = {y ∈ ℝ | 0 ≤ y ≤ 1.009}</td>
+                      <td>Topografía</td>
+                      <td>Sistema métrico (metros sobre el nivel del mar)</td>
+                      <td>Intervalo</td>
+                      <td>No, solo sirve para revisar la altitud.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">40</td>
+                      <td>— (derivada de los días de producción)</td>
+                      <td><span class="variable-pill">Nivel_actividad</span></td>
+                      <td><span class="variable-code">actividad</span></td>
+                      <td>Actividad del pozo en enero: inactivo (0 días), parcial (1 a 30 días), continuo (31 días)</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-ordinal">Ordinal</span></td>
+                      <td><span class="variable-dominio">D = {Inactivo, Parcial, Continuo}</span></td>
+                      <td>R = {Inactivo &lt; Parcial &lt; Continuo}</td>
+                      <td>Cálculo a partir de los días de producción</td>
+                      <td>Clasificación por días</td>
+                      <td>Ordinal</td>
+                      <td>Sí, resume la actividad del pozo en el mes.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">41</td>
+                      <td>— (derivada del óleo)</td>
+                      <td><span class="variable-pill">Nivel_producción</span></td>
+                      <td><span class="variable-code">nivel_oleo</span></td>
+                      <td>Producción por cuartiles: bajo ≤ 1,45 bbl/día (Q₁), medio, alto &gt; 10,64 bbl/día (Q₃)</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-ordinal">Ordinal</span></td>
+                      <td><span class="variable-dominio">D = {Bajo, Medio, Alto}</span></td>
+                      <td>R = {Bajo &lt; Medio &lt; Alto}</td>
+                      <td>Cálculo a partir del óleo</td>
+                      <td>Clasificación por cuartiles</td>
+                      <td>Ordinal</td>
+                      <td>Sí, agrupa los pozos por cuartiles de producción.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">42</td>
+                      <td>— (derivada de la profundidad perforada)</td>
+                      <td><span class="variable-pill">Clase_profundidad</span></td>
+                      <td><span class="variable-code">clase_profundidad</span></td>
+                      <td>Profundidad del pozo: somero ≤ 1.000 m, intermedio &gt; 1.000 y ≤ 3.000 m, profundo &gt; 3.000 m (criterio del grupo)</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-ordinal">Ordinal</span></td>
+                      <td><span class="variable-dominio">D = {Somero, Intermedio, Profundo}</span></td>
+                      <td>R = {Somero &lt; Intermedio &lt; Profundo}</td>
+                      <td>Cálculo a partir de la profundidad perforada</td>
+                      <td>Clasificación por profundidad</td>
+                      <td>Ordinal</td>
+                      <td>Sí, permite comparar la producción según la profundidad.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">43</td>
+                      <td>— (derivada del óleo)</td>
+                      <td><span class="variable-pill">Produce_óleo</span></td>
+                      <td><span class="variable-code">produce_oleo</span></td>
+                      <td>Indica si el pozo reportó óleo en enero: Sí cuando el óleo es mayor que 0, No cuando es 0</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal (dicotómica)</span></td>
+                      <td><span class="variable-dominio">D = {Sí, No}</span></td>
+                      <td>R = {Sí, No}</td>
+                      <td>Cálculo a partir del óleo</td>
+                      <td>Clasificación binaria</td>
+                      <td>Nominal</td>
+                      <td>Sí, separa los pozos productores de óleo (n<sub>Y</sub> = 4.888).</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">44</td>
+                      <td>— (derivada de Gás Total)</td>
+                      <td><span class="variable-pill">Produce_gas</span></td>
+                      <td><span class="variable-code">produce_gas</span></td>
+                      <td>Indica si el pozo reportó gas natural en enero: Sí cuando el gas total es mayor que 0, No cuando es 0</td>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-nominal">Nominal (dicotómica)</span></td>
+                      <td><span class="variable-dominio">D = {Sí, No}</span></td>
+                      <td>R = {Sí, No}</td>
+                      <td>Cálculo a partir del gas total</td>
+                      <td>Clasificación binaria</td>
+                      <td>Nominal</td>
+                      <td>Sí, muestra qué pozos producen gas además de petróleo.</td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">45</td>
+                      <td>— (derivada de Campo y Nome Poço)</td>
+                      <td><span class="variable-pill">Pozos_por_campo</span></td>
+                      <td><span class="variable-code">pozos_por_campo</span></td>
+                      <td>Número de pozos distintos que producen en cada campo (unidad: el campo, n = 221)</td>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span></td>
+                      <td><span class="badge badge-subtipo badge-discreta">Discreta</span></td>
+                      <td><span class="variable-dominio">D = {x ∈ ℕ | x ≥ 1}</span></td>
+                      <td>R = {y ∈ ℕ | 1 ≤ y ≤ 950}</td>
+                      <td>Conteo a partir del archivo de producción</td>
+                      <td>Conteo (pozos)</td>
+                      <td>Razón</td>
+                      <td>Sí, es la variable x de la regresión por campo.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="tabla-variables-pie">
+                <a class="tabla-variables-pie-enlace" href="https://docs.google.com/spreadsheets/d/1J3N2S8Nvl-i1z8ABkFogf-ULuZgGut3b/edit?usp=sharing&ouid=110778767454648033243&rtpof=true&sd=true" target="_blank" rel="noopener noreferrer">Abrir en página completa <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="indicadores" aria-labelledby="indicadores-titulo">
+          <div class="container">
+            <p class="section-kicker">4.1.6</p>
+            <h2 id="indicadores-titulo">Indicadores</h2>
+            <div class="tabla-indicadores-integrada">
+              <div class="tabla-indicadores-scroll" role="region" aria-label="Tabla de indicadores por variable" tabindex="0">
+                <table class="tabla-indicadores-editorial">
+                  <caption>Indicadores de las 27 variables analizadas, pozos terrestres de Brasil, enero de 2023</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="col-numero">N°</th>
+                      <th scope="col">Nombre original</th>
+                      <th scope="col">Nombre</th>
+                      <th scope="col">Tipo</th>
+                      <th scope="col">Rango [mín : máx]</th>
+                      <th scope="col">Media</th>
+                      <th scope="col">Mediana</th>
+                      <th scope="col">Moda</th>
+                      <th scope="col">Varianza</th>
+                      <th scope="col">Desv. est.</th>
+                      <th scope="col">C.V. (%)</th>
+                      <th scope="col">Asimetría</th>
+                      <th scope="col">Curtosis</th>
+                      <th scope="col">Valores atípicos</th>
+                      <th scope="col">Análisis</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="tabla-indicadores-grupo">
+                      <th scope="rowgroup" colspan="15">Cualitativas nominales</th>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">1</td>
+                      <td><span class="variable-pill">Estado</span></td>
+                      <th scope="row">Estado</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>9 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Rio Grande do Norte (60,2 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1477747" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">2</td>
+                      <td><span class="variable-pill">Bacia</span></td>
+                      <th scope="row">Cuenca</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>12 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Potiguar (64,0 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478053" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">3</td>
+                      <td><span class="variable-pill">Campo</span></td>
+                      <th scope="row">Campo principal</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>213 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>ESTREITO (17,9 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478058" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">4</td>
+                      <td><span class="variable-pill">Operador</span></td>
+                      <th scope="row">Operador principal</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>39 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Petrobras (58,4 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478059" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">5</td>
+                      <td><span class="variable-pill">Tipo Instalação</span></td>
+                      <th scope="row">Tipo de instalación</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>2 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Instalación de embarque/desembarque (99,6 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478060" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">6</td>
+                      <td><span class="variable-pill">Derivada de Óleo</span></td>
+                      <th scope="row">Produce óleo</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>2 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Sí (92,1 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478061" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">7</td>
+                      <td><span class="variable-pill">Derivada de Gás Total</span></td>
+                      <th scope="row">Produce gas total</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>2 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Sí (95,5 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478062" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">8</td>
+                      <td><span class="variable-pill">CATEGORIA</span></td>
+                      <th scope="row">Categoría del pozo</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>8 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Desarrollo (90,6 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478063" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">9</td>
+                      <td><span class="variable-pill">DIRECAO</span></td>
+                      <th scope="row">Dirección del pozo</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-nominal">nominal</span></td>
+                      <td>3 categorías</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Vertical (76,0 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478064" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr class="tabla-indicadores-grupo">
+                      <th scope="rowgroup" colspan="15">Cualitativas ordinales</th>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">10</td>
+                      <td><span class="variable-pill">Derivada de Grau API</span></td>
+                      <th scope="row">Clase de crudo por API</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-ordinal">ordinal</span></td>
+                      <td>Pesado &lt; Mediano &lt; Ligero</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Mediano (74,3 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478065" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">11</td>
+                      <td><span class="variable-pill">Derivada de Tempo de Produção</span></td>
+                      <th scope="row">Nivel de actividad en el mes</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-ordinal">ordinal</span></td>
+                      <td>Inactivo &lt; Parcial &lt; Continuo</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Parcial (63,3 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478086" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">12</td>
+                      <td><span class="variable-pill">Derivada de Óleo (cuartiles)</span></td>
+                      <th scope="row">Nivel de producción de óleo</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-ordinal">ordinal</span></td>
+                      <td>Bajo &lt; Medio &lt; Alto</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Medio (50,0 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478066" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">13</td>
+                      <td><span class="variable-pill">Derivada de PROFUNDIDADE_SONDADOR_M</span></td>
+                      <th scope="row">Clase de profundidad</th>
+                      <td><span class="badge badge-tipo badge-cualitativa">Cualitativa</span> <span class="badge badge-subtipo badge-ordinal">ordinal</span></td>
+                      <td>Somero &lt; Intermedio &lt; Profundo</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>Somero (68,8 %)</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478067" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr class="tabla-indicadores-grupo">
+                      <th scope="rowgroup" colspan="15">Cuantitativas discretas</th>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">14</td>
+                      <td><span class="variable-pill">Derivada de Tempo de Produção</span></td>
+                      <th scope="row">Días equivalentes completos</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-discreta">discreta</span></td>
+                      <td>[0,00 : 31,00] días</td>
+                      <td class="numero">24,00</td>
+                      <td class="numero">30,00</td>
+                      <td class="numero">31</td>
+                      <td class="numero">106,68</td>
+                      <td class="numero">10,33</td>
+                      <td class="numero">43,03 %</td>
+                      <td class="numero">-1,37</td>
+                      <td class="numero">0,32</td>
+                      <td class="numero">508 (9,6 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478068" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">15</td>
+                      <td><span class="variable-pill">Derivada de Campo</span></td>
+                      <th scope="row">Pozos por campo</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-discreta">discreta</span></td>
+                      <td>[1,00 : 950,00] pozos</td>
+                      <td class="numero">24,76</td>
+                      <td class="numero">3,00</td>
+                      <td class="numero">1</td>
+                      <td class="numero">8.214,16</td>
+                      <td class="numero">90,63</td>
+                      <td class="numero">366,11 %</td>
+                      <td class="numero">7,64</td>
+                      <td class="numero">66,19</td>
+                      <td class="numero">24 (10,9 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478069" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr class="tabla-indicadores-grupo">
+                      <th scope="rowgroup" colspan="15">Cuantitativas continuas</th>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">16</td>
+                      <td><span class="variable-pill">Tempo de Produção</span></td>
+                      <th scope="row">Horas de producción registradas</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,00 : 744,00] h/mes</td>
+                      <td class="numero">585,38</td>
+                      <td class="numero">738,00</td>
+                      <td class="numero">587,51</td>
+                      <td class="numero">61.530,74</td>
+                      <td class="numero">248,05</td>
+                      <td class="numero">42,37 %</td>
+                      <td class="numero">-1,38</td>
+                      <td class="numero">0,36</td>
+                      <td class="numero">615 (11,6 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478070" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">17</td>
+                      <td><span class="variable-pill">Óleo (bbl/dia)</span></td>
+                      <th scope="row">Óleo por pozo</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,0000 : 1.102,8289] bbl/día</td>
+                      <td class="numero">11,9485</td>
+                      <td class="numero">4,4195</td>
+                      <td class="numero">7,5094</td>
+                      <td class="numero">1.087,8526</td>
+                      <td class="numero">32,9826</td>
+                      <td class="numero">276,04 %</td>
+                      <td class="numero">12,36</td>
+                      <td class="numero">276,96</td>
+                      <td class="numero">539 (10,2 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478071" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">18</td>
+                      <td><span class="variable-pill">Condensado (bbl/dia)</span></td>
+                      <th scope="row">Condensado por pozo</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,0000 : 722,7292] bbl/día</td>
+                      <td class="numero">0,6996</td>
+                      <td class="numero">0,0000</td>
+                      <td class="numero">0 (clase {0})</td>
+                      <td class="numero">203,4969</td>
+                      <td class="numero">14,2652</td>
+                      <td class="numero">2.039,19 %</td>
+                      <td class="numero">34,52</td>
+                      <td class="numero">1.475,38</td>
+                      <td class="numero">99 (1,9 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478072" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">19</td>
+                      <td><span class="variable-pill">Gás Natural · Associado</span></td>
+                      <th scope="row">Gas natural asociado</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,0000 : 550,6889] Mm³/día</td>
+                      <td class="numero">2,0100</td>
+                      <td class="numero">0,0043</td>
+                      <td class="numero">0,0016</td>
+                      <td class="numero">441,3909</td>
+                      <td class="numero">21,0093</td>
+                      <td class="numero">1.045,22 %</td>
+                      <td class="numero">15,25</td>
+                      <td class="numero">274,22</td>
+                      <td class="numero">924 (17,4 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478073" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">20</td>
+                      <td><span class="variable-pill">Gás Natural · Não Associado</span></td>
+                      <th scope="row">Gas natural no asociado</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,0000 : 499,6123] Mm³/día</td>
+                      <td class="numero">1,7814</td>
+                      <td class="numero">0,0000</td>
+                      <td class="numero">0 (clase {0})</td>
+                      <td class="numero">309,2166</td>
+                      <td class="numero">17,5846</td>
+                      <td class="numero">987,10 %</td>
+                      <td class="numero">15,53</td>
+                      <td class="numero">302,01</td>
+                      <td class="numero">227 (4,3 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478074" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">21</td>
+                      <td><span class="variable-pill">Gás Natural · Gás Total</span></td>
+                      <th scope="row">Gas natural total</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,0000 : 550,6889] Mm³/día</td>
+                      <td class="numero">3,7915</td>
+                      <td class="numero">0,0057</td>
+                      <td class="numero">0,0016</td>
+                      <td class="numero">743,4445</td>
+                      <td class="numero">27,2662</td>
+                      <td class="numero">719,14 %</td>
+                      <td class="numero">10,94</td>
+                      <td class="numero">144,45</td>
+                      <td class="numero">993 (18,7 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478075" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">22</td>
+                      <td><span class="variable-pill">Água (bbl/dia)</span></td>
+                      <th scope="row">Agua por pozo</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,0000 : 5.074,2289] bbl/día</td>
+                      <td class="numero">244,6466</td>
+                      <td class="numero">99,8821</td>
+                      <td class="numero">241,6387</td>
+                      <td class="numero">161.128,5553</td>
+                      <td class="numero">401,4082</td>
+                      <td class="numero">164,08 %</td>
+                      <td class="numero">4,26</td>
+                      <td class="numero">27,08</td>
+                      <td class="numero">290 (5,5 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478076" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">23</td>
+                      <td><span class="variable-pill">Grau API</span></td>
+                      <th scope="row">Grado API</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[13,20 : 64,64] °API</td>
+                      <td class="numero">25,20</td>
+                      <td class="numero">23,20</td>
+                      <td class="numero">22,39</td>
+                      <td class="numero">49,52</td>
+                      <td class="numero">7,04</td>
+                      <td>— (intervalo)</td>
+                      <td class="numero">1,67</td>
+                      <td class="numero">3,84</td>
+                      <td class="numero">1.211 (27,3 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478077" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">24</td>
+                      <td><span class="variable-pill">LATITUDE_BASE_DD</span></td>
+                      <th scope="row">Latitud</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[-24,7303 : -2,5817] °</td>
+                      <td class="numero">-7,7615</td>
+                      <td class="numero">-5,3912</td>
+                      <td class="numero">-4,9547</td>
+                      <td class="numero">15,6562</td>
+                      <td class="numero">3,9568</td>
+                      <td>— (intervalo)</td>
+                      <td class="numero">-1,43</td>
+                      <td class="numero">1,27</td>
+                      <td class="numero">244 (4,6 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478078" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">25</td>
+                      <td><span class="variable-pill">LONGITUDE_BASE_DD</span></td>
+                      <th scope="row">Longitud</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[-65,6630 : -35,5797] °</td>
+                      <td class="numero">-37,7583</td>
+                      <td class="numero">-37,1015</td>
+                      <td class="numero">-36,6541</td>
+                      <td class="numero">11,0902</td>
+                      <td class="numero">3,3302</td>
+                      <td>— (intervalo)</td>
+                      <td class="numero">-7,26</td>
+                      <td class="numero">56,00</td>
+                      <td class="numero">423 (8,0 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478079" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">26</td>
+                      <td><span class="variable-pill">COTA_ALTIMETRICA_M</span></td>
+                      <th scope="row">Altitud del terreno</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[0,00 : 397,50] m</td>
+                      <td class="numero">47,14</td>
+                      <td class="numero">37,70</td>
+                      <td class="numero">15,29</td>
+                      <td class="numero">1.576,58</td>
+                      <td class="numero">39,71</td>
+                      <td>— (intervalo)</td>
+                      <td class="numero">1,66</td>
+                      <td class="numero">5,65</td>
+                      <td class="numero">77 (2,4 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478081" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                    <tr>
+                      <td class="col-numero">27</td>
+                      <td><span class="variable-pill">PROFUNDIDADE_SONDADOR_M</span></td>
+                      <th scope="row">Profundidad perforada</th>
+                      <td><span class="badge badge-tipo badge-cuantitativa">Cuantitativa</span> <span class="badge badge-subtipo badge-continua">continua</span></td>
+                      <td>[181,40 : 4.618,00] m</td>
+                      <td class="numero">921,50</td>
+                      <td class="numero">739,00</td>
+                      <td class="numero">339,85</td>
+                      <td class="numero">533.868,66</td>
+                      <td class="numero">730,66</td>
+                      <td class="numero">79,29 %</td>
+                      <td class="numero">1,65</td>
+                      <td class="numero">2,58</td>
+                      <td class="numero">307 (6,4 %)</td>
+                      <td><a href="https://rpubs.com/Alejandra_/1478082" target="_blank" rel="noopener">Ver en RPubs</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="tabla-indicadores-pie">
+                <a class="tabla-indicadores-pie-enlace" href="https://docs.google.com/spreadsheets/d/1Z5y_-u-Ys5oiNy3nJxrf8WHcbVjIz7JS/edit?usp=sharing&ouid=110778767454648033243&rtpof=true&sd=true" target="_blank" rel="noopener noreferrer">Abrir en página completa <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -612,15 +1823,6 @@
             <!-- TARJETAS-VARIABLES:FIN -->
           </div>
         </section>       
-        <section class="section" id="indicadores" aria-labelledby="indicadores-titulo">
-          <div class="container">
-            <p class="section-kicker">4.1.6</p>
-            <h2 id="indicadores-titulo">Indicadores</h2>
-            <p class="section-intro">Indicadores de las 27 variables analizadas, cada uno calculado con los datos válidos de su variable (la unidad es el pozo, n = 5.308; en «Pozos por campo» es el campo, n = 221). En las cualitativas solo aplica la moda (sus frecuencias no se acumulan); en las cuantitativas se informan tendencia central, dispersión, forma y atípicos por rango intercuartílico. El coeficiente de variación no se calcula en escala de intervalo.</p>
-
-            <p class="variables-tabla-enlace"><button type="button" onclick="window.open('indicadores-tabla.html', '_blank')">Tabla de indicadores</button></p>
-          </div>
-        </section>
           </div>
         </div>
       </main>
