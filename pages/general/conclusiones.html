@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../../assets/css/paginas.css">
   <script defer src="../../assets/js/sidebar.js"></script>
   <script defer src="../../assets/js/aviso.js"></script>
-  <link rel="stylesheet" href="../../assets/css/en-proceso.css">
+  <script defer src="../../assets/js/resumen-cifras.js?v=3"></script>
 </head>
 
 <body class="has-sidebar">
@@ -47,7 +47,7 @@
           <li>
             <a class="sidebar-link" href="mapa.html">
               <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14m6-12v14"/></svg>
-              <span class="sidebar-link-label">Mapa interactivo</span>
+              <span class="sidebar-link-label">Mapa Web</span>
             </a>
           </li>
           <li>
@@ -111,68 +111,28 @@
             <span class="brand-caption">Proyecto de Estadística</span>
           </a>
           <nav class="site-nav" aria-label="Navegación principal">
-        <a href="../../index.html">Inicio</a>
-      </nav>
+            <a href="#resumen-cifras">Resumen</a>
+            <a href="#descriptivas">Descriptivas</a>
+            <a href="#inferenciales">Inferenciales</a>
+            <a href="#regresion-conclusion">Regresión</a>
+            <a href="#limitaciones">Limitaciones</a>
+            <a href="#machine-learning-conclusion">Machine Learning</a>
+          </nav>
         </div>
       </header>
 
-      <main id="contenido" class="proceso">
-        <section class="proceso-tarjeta" aria-labelledby="proceso-titulo">
-          <p class="proceso-kicker">Proyecto de Estadística · Pozos terrestres de Brasil</p>
-          <h1 id="proceso-titulo">En proceso</h1>
-          <p class="proceso-titulo-seccion">Conclusiones</p>
-          <svg viewBox="30 62 410 188" role="img" aria-label="Balancín petrolero animado extrayendo petróleo hacia un tanque">
-            <rect x="0" y="228" width="440" height="22" fill="#E4DCCB"/>
-            <line x1="0" y1="228" x2="440" y2="228" stroke="#8C6D46" stroke-width="2"/>
-            <!-- Pozo y cabezal -->
-            <rect x="70" y="212" width="28" height="16" rx="2" fill="#0B221E"/>
-            <rect x="64" y="206" width="40" height="8" rx="2" fill="#2C3531"/>
-            <!-- Tubería al tanque -->
-            <path d="M104 214 H352 V196" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
-            <!-- Gotas de petróleo cayendo al tanque -->
-            <g fill="#0B221E">
-              <path class="balancin-gota" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
-              <path class="balancin-gota g2" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
-              <path class="balancin-gota g3" d="M380 160 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12z"/>
-            </g>
-            <path d="M352 196 V150 H380 V158" fill="none" stroke="#2C3531" stroke-width="6" stroke-linejoin="round"/>
-            <!-- Tanque -->
-            <rect x="350" y="190" width="60" height="38" rx="4" fill="#F5F0E6" stroke="#0B221E" stroke-width="2.5"/>
-            <rect class="balancin-nivel" x="353" y="198" width="54" height="27" rx="2" fill="#C9930A"/>
-            <!-- Base (poste de Sansón) -->
-            <path d="M178 228 L210 96 L242 228" fill="none" stroke="#0B221E" stroke-width="7" stroke-linejoin="round"/>
-            <line x1="188" y1="190" x2="232" y2="190" stroke="#0B221E" stroke-width="5"/>
-            <rect x="150" y="222" width="200" height="8" rx="2" fill="#0B221E"/>
-            <!-- Manivela y contrapeso -->
-            <g class="balancin-manivela">
-              <rect x="294" y="146" width="12" height="60" rx="5" fill="#8C6D46"/>
-              <circle cx="300" cy="150" r="13" fill="#C9930A" stroke="#0B221E" stroke-width="2"/>
-            </g>
-            <circle cx="300" cy="176" r="7" fill="#0B221E"/>
-            <rect x="286" y="182" width="28" height="44" rx="3" fill="#2C3531"/>
-            <!-- Varilla de bombeo -->
-            <g class="balancin-varilla">
-              <line x1="84" y1="110" x2="84" y2="208" stroke="#2C3531" stroke-width="3"/>
-            </g>
-            <!-- Viga balancín con cabeza de caballo -->
-            <g class="balancin-viga">
-              <rect x="88" y="86" width="226" height="13" rx="4" fill="#0B221E"/>
-              <path d="M88 76 Q66 92 88 116 L100 116 L100 76 Z" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
-              <line x1="300" y1="99" x2="300" y2="148" stroke="#8C6D46" stroke-width="5"/>
-              <circle cx="210" cy="92" r="8" fill="#C9930A" stroke="#0B221E" stroke-width="2.5"/>
-            </g>
-          </svg>
-
-          <p class="proceso-texto">Estamos extrayendo los resultados de esta sección. Se publicará cuando haya sido revisada por el docente.</p>
-          <div class="proceso-barra" aria-hidden="true"><span></span></div>
-          <p class="proceso-barra-texto">Trabajo en curso</p>
-          <ul class="proceso-enlaces" aria-label="Secciones disponibles">
-            <li><a href="../../index.html">Inicio</a></li>
-            <li><a href="../general/introduccion.html">Introducción</a></li>
-            <li><a href="../general/mapa.html">Mapa web</a></li>
-            <li><a href="../estadistica/estadistica.html">Estadística descriptiva</a></li>
-            <li><a href="../general/equipo.html">Equipo</a></li>
-          </ul>
+      <main id="contenido">
+        <section class="page-hero" aria-labelledby="conclusiones-titulo">
+          <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+            <source src="../../assets/video/video-conclusiones.mp4" type="video/mp4">
+            Tu navegador no puede reproducir el video.
+          </video>
+          <div class="container hero-content">
+            <p class="section-kicker">05 / Cierre</p>
+            <h1 id="conclusiones-titulo">Conclusiones.</h1>
+            <p class="aside-meta">Brasil · Enero de 2023</p>
+            <p class="page-lead">Resumen de los resultados descriptivos e inferenciales sobre la producción de óleo, agua y gas por pozo, y de lo que queda pendiente.</p>
+          </div>
         </section>
 
         <section class="section" id="resumen-cifras" aria-labelledby="resumen-cifras-titulo">
@@ -538,7 +498,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Discreta · X</p>
-                <h3 class="method-card-title">Días completos de producción</h3>
+                <h4>Días completos de producción</h4>
                 <ul class="lista-simple">
                   <li>Distribución con dos picos: 356 pozos con 0 días y 1.594 con 31 días; media 24,0 días.</li>
                   <li>Binomial (χ² = 656.869, gl 13) y beta-binomial (χ² = 3.444,5, gl 29) se rechazan; la beta-binomial capta la sobredispersión mucho mejor.</li>
@@ -546,7 +506,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Discreta · pozos por campo</p>
-                <h3 class="method-card-title">221 campos</h3>
+                <h4>221 campos</h4>
                 <ul class="lista-simple">
                   <li>La binomial negativa (χ² = 45,4, gl 19) ajusta mucho mejor que Poisson (χ² = 3.134,9, gl 17).</li>
                   <li>Ambas se rechazan con α = 0,05.</li>
@@ -554,7 +514,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Continua · Y</p>
-                <h3 class="method-card-title">Óleo por pozo productor (n = 4.888)</h3>
+                <h4>Óleo por pozo productor (n = 4.888)</h4>
                 <ul class="lista-simple">
                   <li>La lognormal es el mejor modelo (r = 0,993; χ² = 130,5, gl 6) frente a gamma (1.495,5) y Weibull (764,8), pero se rechaza.</li>
                   <li>En una submuestra aleatoria de n = 300 (semilla 2023) no se rechaza (χ² = 5,74, gl 3, p = 0,125) y solo el 27,8 % de 500 submuestras la rechaza: el rechazo con n completo se debe en buena parte a la sensibilidad del χ² a un n grande.</li>
@@ -563,7 +523,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Continua · agua</p>
-                <h3 class="method-card-title">Agua por pozo productor (n = 4.955)</h3>
+                <h4>Agua por pozo productor (n = 4.955)</h4>
                 <ul class="lista-simple">
                   <li>El mejor modelo es la gamma (r = 0,996; χ² = 75,9, gl 11), no la lognormal (χ² = 1.929,9).</li>
                   <li>También se rechaza.</li>
@@ -571,7 +531,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Intervalos de confianza</p>
-                <h3 class="method-card-title">IC del 95 % y validación con 2023</h3>
+                <h4>IC del 95 % y validación con 2023</h4>
                 <ul class="lista-simple">
                   <li>Media de Y: [12,02; 13,93] bbl/día.</li>
                   <li>Con todo 2023 (12 archivos ANP, 63.583 pozo-mes productores): la media anual, 13,58, cae dentro del IC; 10 de 12 medias mensuales caen dentro (julio y septiembre no).</li>
@@ -589,7 +549,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Regresión simple · 165 campos</p>
-                <h3 class="method-card-title">Óleo del campo frente a sus pozos</h3>
+                <h4>Óleo del campo frente a sus pozos</h4>
                 <ul class="lista-simple">
                   <li>El modelo potencial ŷ = 8,818·x<sup>1,057</sup> tiene la correlación más fuerte (r = 0,801; R² = 0,642; no determinación 0,358).</li>
                   <li>El IC del 95 % de b, [0,935; 1,179], contiene el 1: el óleo es proporcional al número de pozos, unos 8,8 bbl/día por pozo en mediana.</li>
@@ -599,7 +559,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Regresión múltiple</p>
-                <h3 class="method-card-title">y = f(pozos, gas)</h3>
+                <h4>y = f(pozos, gas)</h4>
                 <ul class="lista-simple">
                   <li>Modelo recomendado: ln ŷ = 3,051 + 0,678·ln x₁ + 0,326·ln x₂, es decir, ŷ = 21,14·x₁<sup>0,678</sup>·x₂<sup>0,327</sup>, con R² = 0,809 (ajustado 0,807). Ningún campo supera D de Cook &gt; 1; cinco superan el umbral de revisión D &gt; 4/n = 0,024 (el mayor, PA-1ENV25DAM_AM-T-84_AM-T-85, D = 0,148), sin que el ajuste dependa de ellos.</li>
                   <li>Con el gas constante, un 10 % más de pozos se asocia con un 6,8 % más de óleo; con los pozos constantes, un 10 % más de gas, con un 3,3 % más.</li>
@@ -617,7 +577,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Limitaciones</p>
-                <h3 class="method-card-title">Alcance de los resultados</h3>
+                <h4>Alcance de los resultados</h4>
                 <ul class="lista-simple">
                   <li>Un solo mes como muestra: no es probabilística, es un corte temporal.</li>
                   <li>Posible dependencia entre pozos del mismo campo u operador.</li>
@@ -625,7 +585,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Trabajo futuro</p>
-                <h3 class="method-card-title">Pendiente</h3>
+                <h4>Pendiente</h4>
                 <ul class="lista-simple">
                   <li>Modelo de mezcla (pozos parados vs. activos) para los días completos de producción.</li>
                   <li>Series temporales de producción mensual (sección 4.3.3).</li>
@@ -642,7 +602,7 @@
             <div class="method-grid">
               <article class="method-card">
                 <p class="method-card-tag">Regresión: producción de óleo</p>
-                <h3 class="method-card-title">Random Forest, R² en log = 0,853</h3>
+                <h4>Random Forest, R² en log = 0,853</h4>
                 <ul class="lista-simple">
                   <li>Mejora del 1,5 % frente al modelo base (persistencia): la producción de un pozo cambia poco de un mes a otro.</li>
                   <li>Error promedio de 3,4 bbl/día frente a un pozo típico de 5,8 bbl/día.</li>
@@ -651,7 +611,7 @@
               </article>
               <article class="method-card">
                 <p class="method-card-tag">Clasificación: cambio de producción</p>
-                <h3 class="method-card-title">Gradient Boosting, 55 % de pozos anticipados</h3>
+                <h4>Gradient Boosting, 55 % de pozos anticipados</h4>
                 <ul class="lista-simple">
                   <li>Antecipa 167 de 304 pozos que dejan de producir óleo (55 %), frente a 0 de la persistencia.</li>
                   <li>Mayor sensibilidad para detectar pozos que se detienen, a cambio de más falsos positivos.</li>
