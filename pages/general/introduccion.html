@@ -13,7 +13,6 @@
     })();
   </script>
   <link rel="stylesheet" href="../../assets/css/styles.css">
-  <link rel="stylesheet" href="../../assets/css/estadistica.css">
   <link rel="stylesheet" href="../../assets/css/ubicacion.css">
   <script defer src="../../assets/js/common.js"></script>
   <script defer src="../../assets/js/main.js"></script>
@@ -49,7 +48,7 @@
           <li>
             <a class="sidebar-link" href="mapa.html">
               <svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14m6-12v14"/></svg>
-              <span class="sidebar-link-label">Mapa interactivo</span>
+              <span class="sidebar-link-label">Mapa Web</span>
             </a>
           </li>
           <li>
@@ -121,20 +120,6 @@
   </header>
 
   <main id="contenido">
-    <section class="page-hero" aria-labelledby="introduccion-titulo">
-      <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
-        <source src="../../assets/video/video-completo.mp4" type="video/mp4">
-        Tu navegador no puede reproducir el video.
-      </video>
-      <div class="hero-overlay" aria-hidden="true"></div>
-      <div class="container hero-content">
-        <p class="section-kicker">01 / Introducción</p>
-        <h1 id="introduccion-titulo">Introducción.</h1>
-        <p class="aside-meta">Brasil · Enero de 2023</p>
-        <p class="page-lead">Planteamiento del problema, ubicación geográfica de la producción terrestre y objetivos del análisis estadístico.</p>
-      </div>
-    </section>
-
     <section class="section context-section" id="planteamiento" aria-labelledby="planteamiento-title">
       <div class="container context-grid">
         <div class="context-aside" data-reveal>
@@ -153,23 +138,22 @@
         </div>
       </div>
     </section>
-
-    <section class="section" id="ubicacion" aria-labelledby="ubicacion-title">
+    <section class="section ubicacion-section" id="ubicacion" aria-labelledby="ubicacion-title">
       <div class="container">
         <div class="method-head" data-reveal>
           <p class="section-kicker">Ubicación geográfica</p>
-          <h2 id="ubicacion-title">Ubicación geográfica.</h2>
-          <p>La producción terrestre de Brasil se distribuye entre sus Estados. El mapa resume el óleo producido y los pozos únicos por Estado en enero de 2023, según los datos abiertos de la ANP.</p>
+          <h2 id="ubicacion-title">Ubicación geográfica del estudio.</h2>
         </div>
-
-        <figure class="map-frame">
-          <div class="map-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Brasil · producción terrestre por Estado</span></div>
-          <img src="../../assets/img/MAPA_BRAZIL.jpg" alt="Mapa de Brasil con la producción terrestre de petróleo por Estado en enero de 2023" width="3509" height="2480" loading="lazy">
-          <figcaption class="map-caption">Datos obtenidos de la ANP · 2023_01_producao_Terra.csv · Agregados por Estado.</figcaption>
-        </figure>
+        <p class="chart-description" data-reveal>Los 5.308 pozos terrestres registrados por la ANP en enero de 2023 están en 9 estados y se concentran cerca de la costa este: Rio Grande do Norte reúne el 60 % de los pozos, seguido de Bahia, Sergipe y Espírito Santo; hay grupos menores en Ceará, Alagoas, Amazonas, Maranhão y Paraná. El mapa se elaboró en QGIS con las coordenadas de la Tabela de Poços de la ANP (SIRGAS 2000).</p>
+        <div class="map-stage" data-reveal>
+          <figure class="map-frame">
+            <div class="map-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Brasil · pozos terrestres de petróleo y gas natural</span></div>
+            <img src="../../assets/img/MAPA_BRAZIL_3.jpg" alt="Mapa de Brasil elaborado en QGIS con la ubicación de los 5.308 pozos terrestres de petróleo en producción en enero de 2023, los límites estatales, mapas continental y mundial, escala 1:36.000.000 y datum SIRGAS 2000" width="2339" height="1653" loading="lazy">
+            <figcaption class="map-caption">Fuente: ANP (2023), producción por pozo terrestre y Tabela de Poços; mapa base © OpenStreetMap. Elaboración: Grupo Brasil en QGIS.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
-
     <section class="section method-section" id="objetivos" aria-labelledby="objetivos-title">
       <div class="container">
         <div class="method-head" data-reveal>
